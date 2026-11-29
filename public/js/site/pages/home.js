@@ -14,7 +14,7 @@ export const PROMO_URL = 'https://user-id.doofinancial.com/signup/N2278348-a06';
 
 export function openPromo() {
   openSheet({
-    title: t('Promo'),
+    title: t('Iklan'),
     body: `<div class="promo-sheet">
       <img class="promo-sheet-img" src="/img/promo-manchester.jpg" alt="${t('Deposit, Trading & Terbang ke Old Trafford')}" />
       <h2 class="promo-sheet-title">${t('Deposit, Trading & Terbang ke Old Trafford')}</h2>
@@ -81,9 +81,9 @@ export async function renderHome(view, ctx) {
     </section>
 
     <section class="section">
-      <button class="promo-banner" id="home-promo" aria-label="${t('Lihat promo')}" data-promo>
+      <button class="promo-banner" id="home-promo" aria-label="${t('Lihat iklan')}" data-promo>
         <img src="/img/promo-manchester.jpg" alt="${t('Deposit, Trading & Terbang ke Old Trafford')}" loading="lazy" />
-        <span class="promo-badge">${t('Promo')}</span>
+        <span class="promo-badge">${t('Iklan')}</span>
       </button>
     </section>
 
@@ -93,6 +93,17 @@ export async function renderHome(view, ctx) {
         <a class="link-more" href="#/news">${t('Semua')} ${icons.chevronRight}</a>
       </div>
       <div id="home-news">${skeleton(140)}</div>
+    </section>
+
+    <section class="risk-note" id="risk-note">
+      <div class="rn-head">
+        <span class="rn-ico">${icons.shield}</span>
+        <h3>${t('Peringatan Risiko')}</h3>
+      </div>
+      <p>${t('Semua konten di situs ini — berita, analisis teknikal, kalender ekonomi, harga pasar, dan jawaban Entry AI — bersifat informasi dan edukasi, bukan rekomendasi atau ajakan untuk membeli/menjual produk investasi apa pun.')}</p>
+      <p>${t('Trading forex, emas, komoditas, dan instrumen derivatif mengandung risiko tinggi dan dapat mengakibatkan kerugian melebihi modal Anda. Kinerja masa lalu tidak menjamin hasil di masa depan.')}</p>
+      <p>${t('Data harga dan berita berasal dari pihak ketiga (Twelve Data, MQL5, dan media terpercaya) dan dapat tertunda atau tidak akurat. Selalu lakukan riset mandiri dan konsultasikan dengan penasihat keuangan berlisensi sebelum mengambil keputusan.')}</p>
+      <p class="rn-strong">${t('Entry Market tidak bertanggung jawab atas kerugian yang timbul dari penggunaan informasi di situs ini.')}</p>
     </section>
 
     <div class="site-foot">Entry Market | PT. Sosial Grow Media Connection</div>

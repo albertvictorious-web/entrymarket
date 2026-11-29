@@ -1313,3 +1313,31 @@ html[dir="rtl"] .tabbar { direction: rtl; }
 html[dir="rtl"] .promo-facts strong { text-align: start; }
 html[dir="rtl"] .nc-scope,
 html[dir="rtl"] .pill { direction: rtl; }
+
+/* ---------- Risk warning ---------- */
+.risk-note {
+  margin: 22px 0 6px;
+  padding: 16px 16px 14px;
+  border-radius: var(--r);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.09), rgba(245, 158, 11, 0.03));
+}
+.rn-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.rn-ico { display: inline-flex; color: var(--amber); }
+.rn-ico svg { width: 17px; height: 17px; }
+.rn-head h3 {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.risk-note p {
+  margin: 0 0 9px;
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: var(--text-2);
+}
+.risk-note p:last-child { margin-bottom: 0; }
+.risk-note .rn-strong { color: var(--text); font-weight: 600; }

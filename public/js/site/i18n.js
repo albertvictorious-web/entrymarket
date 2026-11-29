@@ -182,7 +182,7 @@ const EN = {
   '{n} jam lalu': '{n} h ago',
   '{n} hari lalu': '{n} d ago',
   'Data grafik belum tersedia': 'Chart data is not available yet',
-  'Promo': 'Promo',
+  'Iklan': 'Advertisement',
   'Deposit, Trading & Terbang ke Old Trafford': 'Deposit, Trade & Fly to Old Trafford',
   'Trading lebih besar, kumpulkan settled lot, dan raih kesempatan memenangkan perjalanan eksklusif ke Manchester untuk mengunjungi Old Trafford, markas kebanggaan Manchester United.':
     'Trade bigger, collect settled lots, and earn a chance to win an exclusive trip to Manchester to visit Old Trafford, the proud home of Manchester United.',
@@ -200,7 +200,17 @@ const EN = {
   'Trip Manchester untuk 1 pemenang': 'Manchester trip for 1 winner',
   'Ikut Trading Sekarang': 'Start Trading Now',
   'Trading derivatif mengandung risiko tinggi.': 'Derivative trading carries high risk.',
-  'Lihat promo': 'View promo',
+  'Lihat iklan': 'View advertisement',
+  'Peringatan Risiko': 'Risk Warning',
+  'Semua konten di situs ini — berita, analisis teknikal, kalender ekonomi, harga pasar, dan jawaban Entry AI — bersifat informasi dan edukasi, bukan rekomendasi atau ajakan untuk membeli/menjual produk investasi apa pun.':
+    'All content on this site — news, technical analysis, the economic calendar, market prices, and Entry AI answers — is informational and educational only, not a recommendation or solicitation to buy or sell any investment product.',
+  'Trading forex, emas, komoditas, dan instrumen derivatif mengandung risiko tinggi dan dapat mengakibatkan kerugian melebihi modal Anda. Kinerja masa lalu tidak menjamin hasil di masa depan.':
+    'Trading forex, gold, commodities, and derivative instruments carries high risk and may result in losses exceeding your capital. Past performance does not guarantee future results.',
+  'Data harga dan berita berasal dari pihak ketiga (Twelve Data, MQL5, dan media terpercaya) dan dapat tertunda atau tidak akurat. Selalu lakukan riset mandiri dan konsultasikan dengan penasihat keuangan berlisensi sebelum mengambil keputusan.':
+    'Price and news data come from third parties (Twelve Data, MQL5, and trusted media) and may be delayed or inaccurate. Always do your own research and consult a licensed financial adviser before making decisions.',
+  'Entry Market tidak bertanggung jawab atas kerugian yang timbul dari penggunaan informasi di situs ini.':
+    'Entry Market is not liable for any losses arising from the use of information on this site.',
+  'Saya mengerti': 'I understand',
 };
 
 const ZH = {
@@ -377,7 +387,7 @@ const ZH = {
   '{n} jam lalu': '{n} 小时前',
   '{n} hari lalu': '{n} 天前',
   'Data grafik belum tersedia': '图表数据暂不可用',
-  'Promo': '活动',
+  'Iklan': '广告',
   'Deposit, Trading & Terbang ke Old Trafford': '入金、交易，飞往老特拉福德',
   'Trading lebih besar, kumpulkan settled lot, dan raih kesempatan memenangkan perjalanan eksklusif ke Manchester untuk mengunjungi Old Trafford, markas kebanggaan Manchester United.':
     '加大交易，累积已结算手数，赢取前往曼彻斯特的专属之旅，参观曼联的荣耀主场老特拉福德。',
@@ -395,7 +405,17 @@ const ZH = {
   'Trip Manchester untuk 1 pemenang': '1 名获胜者的曼彻斯特之旅',
   'Ikut Trading Sekarang': '立即开始交易',
   'Trading derivatif mengandung risiko tinggi.': '衍生品交易存在高风险。',
-  'Lihat promo': '查看活动',
+  'Lihat iklan': '查看广告',
+  'Peringatan Risiko': '风险提示',
+  'Semua konten di situs ini — berita, analisis teknikal, kalender ekonomi, harga pasar, dan jawaban Entry AI — bersifat informasi dan edukasi, bukan rekomendasi atau ajakan untuk membeli/menjual produk investasi apa pun.':
+    '本站所有内容——新闻、技术分析、经济日历、市场价格及 Entry AI 回答——仅供信息与教育用途，不构成任何投资产品的买卖建议或招揽。',
+  'Trading forex, emas, komoditas, dan instrumen derivatif mengandung risiko tinggi dan dapat mengakibatkan kerugian melebihi modal Anda. Kinerja masa lalu tidak menjamin hasil di masa depan.':
+    '外汇、黄金、商品及衍生品交易存在高风险，可能导致损失超过您的本金。过往表现不代表未来结果。',
+  'Data harga dan berita berasal dari pihak ketiga (Twelve Data, MQL5, dan media terpercaya) dan dapat tertunda atau tidak akurat. Selalu lakukan riset mandiri dan konsultasikan dengan penasihat keuangan berlisensi sebelum mengambil keputusan.':
+    '价格与新闻数据来自第三方（Twelve Data、MQL5 及可信媒体），可能存在延迟或不准确。做出决定前请务必自行研究并咨询持牌财务顾问。',
+  'Entry Market tidak bertanggung jawab atas kerugian yang timbul dari penggunaan informasi di situs ini.':
+    'Entry Market 对因使用本站信息而产生的任何损失不承担责任。',
+  'Saya mengerti': '我明白了',
 };
 
 const AR = {
@@ -573,7 +593,7 @@ const AR = {
   '{n} jam lalu': 'قبل {n} ساعة',
   '{n} hari lalu': 'قبل {n} يوم',
   'Data grafik belum tersedia': 'بيانات الرسم غير متاحة بعد',
-  'Promo': 'عرض',
+  'Iklan': 'إعلان',
   'Deposit, Trading & Terbang ke Old Trafford': 'إيداع، تداول، وسفر إلى أولد ترافورد',
   'Trading lebih besar, kumpulkan settled lot, dan raih kesempatan memenangkan perjalanan eksklusif ke Manchester untuk mengunjungi Old Trafford, markas kebanggaan Manchester United.':
     'تداول بحجم أكبر، اجمع اللوتات المسوّاة، واربح فرصة رحلة حصرية إلى مانشستر لزيارة أولد ترافورد، معقل مانشستر يونايتد.',
@@ -591,16 +611,28 @@ const AR = {
   'Trip Manchester untuk 1 pemenang': 'رحلة إلى مانشستر لفائز واحد',
   'Ikut Trading Sekarang': 'ابدأ التداول الآن',
   'Trading derivatif mengandung risiko tinggi.': 'تداول المشتقات ينطوي على مخاطر عالية.',
-  'Lihat promo': 'عرض الحملة',
+  'Lihat iklan': 'عرض الإعلان',
+  'Peringatan Risiko': 'تحذير المخاطر',
+  'Semua konten di situs ini — berita, analisis teknikal, kalender ekonomi, harga pasar, dan jawaban Entry AI — bersifat informasi dan edukasi, bukan rekomendasi atau ajakan untuk membeli/menjual produk investasi apa pun.':
+    'جميع محتويات هذا الموقع — الأخبار والتحليل الفني والتقويم الاقتصادي وأسعار السوق وإجابات Entry AI — لأغراض المعلومات والتعليم فقط، وليست توصية أو دعوة لشراء أو بيع أي منتج استثماري.',
+  'Trading forex, emas, komoditas, dan instrumen derivatif mengandung risiko tinggi dan dapat mengakibatkan kerugian melebihi modal Anda. Kinerja masa lalu tidak menjamin hasil di masa depan.':
+    'تداول الفوركس والذهب والسلع والأدوات المشتقة ينطوي على مخاطر عالية وقد يؤدي إلى خسائر تتجاوز رأس مالك. الأداء السابق لا يضمن النتائج المستقبلية.',
+  'Data harga dan berita berasal dari pihak ketiga (Twelve Data, MQL5, dan media terpercaya) dan dapat tertunda atau tidak akurat. Selalu lakukan riset mandiri dan konsultasikan dengan penasihat keuangan berlisensi sebelum mengambil keputusan.':
+    'بيانات الأسعار والأخبار تأتي من أطراف ثالثة (Twelve Data وMQL5 ووسائل إعلام موثوقة) وقد تكون متأخرة أو غير دقيقة. قم دائمًا ببحثك الخاص واستشر مستشارًا ماليًا مرخصًا قبل اتخاذ القرارات.',
+  'Entry Market tidak bertanggung jawab atas kerugian yang timbul dari penggunaan informasi di situs ini.':
+    'لا يتحمل Entry Market أي مسؤولية عن الخسائر الناشئة عن استخدام المعلومات في هذا الموقع.',
+  'Saya mengerti': 'أفهم ذلك',
 };
 
-const DICT = { id: null, en: EN, zh: ZH, ar: AR };
+/* Bahasa Indonesia adalah teks sumber, jadi tidak butuh kamus. */
+const DICT = { id: {}, en: EN, zh: ZH, ar: AR };
 
 const STORAGE_KEY = 'em_site_lang';
 const listeners = new Set();
 
 function detect() {
-  const saved = localStorage.getItem(STORAGE_KEY);
+  let saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch { saved = null; }
   if (saved && DICT[saved]) return saved;
   const nav = (navigator.language || 'id').toLowerCase();
   if (nav.startsWith('zh')) return 'zh';
@@ -623,9 +655,9 @@ export const i18n = {
     return out;
   },
   set(lang) {
-    if (!DICT[lang] || lang === this.lang) return;
+    if (!DICT[lang]) return;
     this.lang = lang;
-    localStorage.setItem(STORAGE_KEY, lang);
+    try { localStorage.setItem(STORAGE_KEY, lang); } catch { /* storage bisa diblokir */ }
     applyDocument();
     listeners.forEach((fn) => fn(lang));
   },

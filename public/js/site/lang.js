@@ -41,14 +41,23 @@ export function openLangSheet(onPick) {
   backdrop.addEventListener('click', (e) => {
     if (e.target === backdrop || e.target.closest('[data-close]')) close();
   });
-  backdrop.querySelectorAll('[data-lang]').forEach((b) => {
-    b.addEventListener('click', () => {
-      const lang = b.dataset.lang;
-      close();
-      if (lang !== i18n.lang) {
-        i18n.set(lang);
-        if (onPick) onPick(lang);
-      }
+  const pick = (lang) => {
+    close();
+    /* Selalu terapkan pilihan, termasuk kembali ke Bahasa Indonesia. */
+    i18n.set(lang);
+    if (onPick) onPick(lang);
+  };
+
+  backdrop.querySelectorAll('.lang-item').forEach((b) => {
+    b.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      pick(b.dataset.lang);
+    });
+    b.addEventListener('pointerup', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      pick(b.dataset.lang);
     });
   });
 }
