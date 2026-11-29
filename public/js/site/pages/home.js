@@ -49,6 +49,11 @@ export async function renderHome(view, ctx) {
       </div>
     </section>
 
+    <a class="ad-strip" href="${PROMO_URL}" target="_blank" rel="noopener" aria-label="${t('Iklan')} — Doo Financial">
+      <img src="/img/ad-doo-banner.jpg" alt="Doo Financial × Manchester United" loading="lazy" />
+      <span class="ad-strip-tag">${t('Iklan')}</span>
+    </a>
+
     ${tradingTerminal()}
 
     <section class="section">
