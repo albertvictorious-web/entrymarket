@@ -2,6 +2,7 @@ import { api, store } from '../api.js';
 import { icons } from '../icons.js';
 import { toast, openSheet, confirmSheet } from '../ui.js';
 import { esc, initials, fmtDate } from '../utils.js';
+import { t } from '../i18n.js';
 
 export async function renderAccount(view, ctx) {
   if (!store.user) {
@@ -15,46 +16,46 @@ function renderAuth(view, ctx) {
   view.innerHTML = `<div class="page auth-page">
     <div class="auth-hero">
       <img src="/img/logo-lockup-white.png" alt="Entry Market" class="auth-logo" />
-      <h1>Masuk ke Entry Market</h1>
-      <p>Simpan preferensi, riwayat AI, dan akses cepat ke tools trader.</p>
+      <h1>${t('Masuk ke Entry Market')}</h1>
+      <p>${t('Simpan preferensi, riwayat AI, dan akses cepat ke tools trader.')}</p>
     </div>
 
     <div class="seg-tabs" id="auth-tabs">
-      <button class="seg-tab active" data-mode="login">Masuk</button>
-      <button class="seg-tab" data-mode="register">Daftar</button>
+      <button class="seg-tab active" data-mode="login">${t('Masuk')}</button>
+      <button class="seg-tab" data-mode="register">${t('Daftar')}</button>
     </div>
 
     <form class="card auth-form" id="auth-form">
       <div class="field" data-register>
-        <label>Nama lengkap</label>
-        <input name="name" autocomplete="name" placeholder="Nama Anda" />
+        <label>${t('Nama lengkap')}</label>
+        <input name="name" autocomplete="name" placeholder="${t('Nama Anda')}" />
       </div>
       <div class="field">
-        <label>Email</label>
+        <label>${t('Email')}</label>
         <input name="email" type="email" required autocomplete="email" placeholder="nama@email.com" />
       </div>
       <div class="field">
-        <label>Password</label>
-        <input name="password" type="password" required autocomplete="current-password" placeholder="Minimal 8 karakter" />
+        <label>${t('Password')}</label>
+        <input name="password" type="password" required autocomplete="current-password" placeholder="${t('Minimal 8 karakter')}" />
       </div>
       <div class="field-row" data-register>
         <div class="field">
-          <label>Negara</label>
-          <input name="country" placeholder="Indonesia" />
+          <label>${t('Negara')}</label>
+          <input name="country" placeholder="${t('Indonesia')}" />
         </div>
         <div class="field">
-          <label>Pengalaman</label>
+          <label>${t('Pengalaman')}</label>
           <select name="experience">
-            <option value="">Pilih</option>
-            <option>Pemula</option>
-            <option>1–3 tahun</option>
-            <option>3–5 tahun</option>
-            <option>Profesional</option>
+            <option value="">${t('Pilih')}</option>
+            <option value="Pemula">${t('Pemula')}</option>
+            <option value="1–3 tahun">${t('1–3 tahun')}</option>
+            <option value="3–5 tahun">${t('3–5 tahun')}</option>
+            <option value="Profesional">${t('Profesional')}</option>
           </select>
         </div>
       </div>
-      <button class="btn btn-primary btn-block" type="submit" id="auth-submit">Masuk</button>
-      <p class="auth-note">Dengan melanjutkan, Anda menyetujui penggunaan data untuk keperluan akun. Analisis di situs ini bersifat edukasi, bukan rekomendasi trading.</p>
+      <button class="btn btn-primary btn-block" type="submit" id="auth-submit">${t('Masuk')}</button>
+      <p class="auth-note">${t('Dengan melanjutkan, Anda menyetujui penggunaan data untuk keperluan akun. Analisis di situs ini bersifat edukasi, bukan rekomendasi trading.')}</p>
     </form>
 
     <div class="site-foot">Entry Market | PT. Sosial Grow Media Connection</div>
@@ -68,7 +69,7 @@ function renderAuth(view, ctx) {
     view.querySelectorAll('[data-register]').forEach((el) => { el.style.display = mode === 'register' ? '' : 'none'; });
     form.querySelector('[name="name"]').required = mode === 'register';
     form.querySelector('[name="password"]').autocomplete = mode === 'register' ? 'new-password' : 'current-password';
-    submit.textContent = mode === 'register' ? 'Buat Akun' : 'Masuk';
+    submit.textContent = mode === 'register' ? t('Buat Akun') : t('Masuk');
   };
   syncMode();
 
@@ -84,14 +85,14 @@ function renderAuth(view, ctx) {
     e.preventDefault();
     submit.disabled = true;
     const label = submit.textContent;
-    submit.textContent = 'Memproses…';
+    submit.textContent = t('Memproses…');
     try {
       const body = Object.fromEntries(new FormData(form).entries());
       const path = mode === 'register' ? '/traders/register' : '/traders/login';
       const { token, user } = await api.post(path, body);
       store.token = token;
       store.user = user;
-      toast(`Selamat datang, ${user.name.split(' ')[0]}!`, 'success');
+      toast(t('Selamat datang, {name}!', { name: user.name.split(' ')[0] }), 'success');
       ctx.navigate('account');
     } catch (error) {
       toast(error.message, 'error');
@@ -111,58 +112,58 @@ function renderProfile(view, ctx) {
       <div class="profile-tags">
         ${user.experience ? `<span class="pill flat">${esc(user.experience)}</span>` : ''}
         ${user.country ? `<span class="pill flat">${esc(user.country)}</span>` : ''}
-        <span class="pill flat">Member sejak ${user.joinedAt ? fmtDate(user.joinedAt) : '—'}</span>
+        <span class="pill flat">${t('Member sejak {date}', { date: user.joinedAt ? fmtDate(user.joinedAt) : '—' })}</span>
       </div>
     </div>
 
     <div class="menu-list">
       <button class="menu-item" id="edit-profile">
         <span class="mi-ico">${icons.user}</span>
-        <span class="mi-label">Ubah profil</span>
+        <span class="mi-label">${t('Ubah profil')}</span>
         <span class="mi-arrow">${icons.chevronRight}</span>
       </button>
       <button class="menu-item" id="change-password">
         <span class="mi-ico">${icons.lock}</span>
-        <span class="mi-label">Ubah password</span>
+        <span class="mi-label">${t('Ubah password')}</span>
         <span class="mi-arrow">${icons.chevronRight}</span>
       </button>
       <a class="menu-item" href="#/ai">
         <span class="mi-ico">${icons.sparkle}</span>
-        <span class="mi-label">Buka Entry AI</span>
+        <span class="mi-label">${t('Buka Entry AI')}</span>
         <span class="mi-arrow">${icons.chevronRight}</span>
       </a>
       <a class="menu-item" href="/">
         <span class="mi-ico">${icons.shield}</span>
-        <span class="mi-label">Dashboard marketing</span>
+        <span class="mi-label">${t('Dashboard marketing')}</span>
         <span class="mi-arrow">${icons.chevronRight}</span>
       </a>
     </div>
 
-    <button class="btn btn-danger btn-block" id="logout">${icons.logout} Keluar</button>
+    <button class="btn btn-danger btn-block" id="logout">${icons.logout} ${t('Keluar')}</button>
     <div class="site-foot">Entry Market | PT. Sosial Grow Media Connection</div>
   </div>`;
 
   view.querySelector('#logout').addEventListener('click', () => {
-    confirmSheet('Keluar dari akun ini?', () => {
+    confirmSheet(t('Keluar dari akun ini?'), () => {
       store.clear();
-      toast('Anda telah keluar', 'success');
+      toast(t('Anda telah keluar'), 'success');
       ctx.navigate('account');
-    }, { confirmText: 'Keluar', danger: true });
+    }, { confirmText: t('Keluar'), danger: true });
   });
 
   view.querySelector('#edit-profile').addEventListener('click', () => {
     openSheet({
-      title: 'Ubah Profil',
+      title: t('Ubah Profil'),
       body: `<form id="profile-form">
-        <div class="field"><label>Nama</label><input name="name" value="${esc(user.name)}" required /></div>
-        <div class="field"><label>Negara</label><input name="country" value="${esc(user.country || '')}" /></div>
-        <div class="field"><label>Pengalaman</label>
+        <div class="field"><label>${t('Nama')}</label><input name="name" value="${esc(user.name)}" required /></div>
+        <div class="field"><label>${t('Negara')}</label><input name="country" value="${esc(user.country || '')}" /></div>
+        <div class="field"><label>${t('Pengalaman')}</label>
           <select name="experience">
-            ${['', 'Pemula', '1–3 tahun', '3–5 tahun', 'Profesional'].map((o) => `<option value="${o}" ${user.experience === o ? 'selected' : ''}>${o || 'Pilih'}</option>`).join('')}
+            ${['', 'Pemula', '1–3 tahun', '3–5 tahun', 'Profesional'].map((o) => `<option value="${o}" ${user.experience === o ? 'selected' : ''}>${o ? t(o) : t('Pilih')}</option>`).join('')}
           </select>
         </div>
       </form>`,
-      footer: `<button class="btn btn-ghost" data-close>Batal</button><button class="btn btn-primary" id="save-profile">Simpan</button>`,
+      footer: `<button class="btn btn-ghost" data-close>${t('Batal')}</button><button class="btn btn-primary" id="save-profile">${t('Simpan')}</button>`,
       onMount: (sheet, close) => {
         sheet.querySelector('#save-profile').addEventListener('click', async () => {
           const form = sheet.querySelector('#profile-form');
@@ -170,7 +171,7 @@ function renderProfile(view, ctx) {
           try {
             const updated = await api.patch('/traders/me', Object.fromEntries(new FormData(form).entries()));
             store.user = updated;
-            toast('Profil diperbarui', 'success');
+            toast(t('Profil diperbarui'), 'success');
             close();
             ctx.navigate('account');
           } catch (error) { toast(error.message, 'error'); }
@@ -181,19 +182,19 @@ function renderProfile(view, ctx) {
 
   view.querySelector('#change-password').addEventListener('click', () => {
     openSheet({
-      title: 'Ubah Password',
+      title: t('Ubah Password'),
       body: `<form id="pw-form">
-        <div class="field"><label>Password baru</label><input name="password" type="password" minlength="8" required autocomplete="new-password" /></div>
-        <p class="hint">Minimal 8 karakter. Anda tetap masuk di perangkat ini.</p>
+        <div class="field"><label>${t('Password baru')}</label><input name="password" type="password" minlength="8" required autocomplete="new-password" /></div>
+        <p class="hint">${t('Minimal 8 karakter. Anda tetap masuk di perangkat ini.')}</p>
       </form>`,
-      footer: `<button class="btn btn-ghost" data-close>Batal</button><button class="btn btn-primary" id="save-pw">Simpan</button>`,
+      footer: `<button class="btn btn-ghost" data-close>${t('Batal')}</button><button class="btn btn-primary" id="save-pw">${t('Simpan')}</button>`,
       onMount: (sheet, close) => {
         sheet.querySelector('#save-pw').addEventListener('click', async () => {
           const form = sheet.querySelector('#pw-form');
           if (!form.reportValidity()) return;
           try {
             await api.patch('/traders/me', Object.fromEntries(new FormData(form).entries()));
-            toast('Password diperbarui', 'success');
+            toast(t('Password diperbarui'), 'success');
             close();
           } catch (error) { toast(error.message, 'error'); }
         });

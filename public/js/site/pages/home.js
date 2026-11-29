@@ -1,7 +1,8 @@
 import { getQuotes, getAnalysisList, getNews, getCalendar, SESSIONS, sessionState } from '../data.js';
 import { icons } from '../icons.js';
 import { esc, fmtPrice, timeAgo } from '../utils.js';
-import { sparkline, skeleton } from '../ui.js';
+import { sparkline, skeleton, openSheet } from '../ui.js';
+import { t, i18n } from '../i18n.js';
 
 const SIGNAL = {
   buy: { label: 'Buy', cls: 'up' },
@@ -9,63 +10,95 @@ const SIGNAL = {
   neutral: { label: 'Netral', cls: 'flat' },
 };
 
+export const PROMO_URL = 'https://user-id.doofinancial.com/signup/N2278348-a06';
+
+export function openPromo() {
+  openSheet({
+    title: t('Promo'),
+    body: `<div class="promo-sheet">
+      <img class="promo-sheet-img" src="/img/promo-manchester.jpg" alt="${t('Deposit, Trading & Terbang ke Old Trafford')}" />
+      <h2 class="promo-sheet-title">${t('Deposit, Trading & Terbang ke Old Trafford')}</h2>
+      <p>${t('Trading lebih besar, kumpulkan settled lot, dan raih kesempatan memenangkan perjalanan eksklusif ke Manchester untuk mengunjungi Old Trafford, markas kebanggaan Manchester United.')}</p>
+      <p>${t('Program berlangsung 1 Desember 2026 - 28 Februari 2027 dan terbuka bagi nasabah yang memenuhi persyaratan campaign.')}</p>
+      <p>${t('Program ini menggunakan sistem kompetisi berdasarkan total settled lot, bukan undian. Semakin tinggi settled lot yang Anda kumpulkan selama periode campaign, semakin besar peluang Anda menjadi pemenang.')}</p>
+      <p>${t('Pemenang dengan performa trading terbaik akan mendapatkan perjalanan ke Manchester untuk 1 orang pemenang, termasuk kesempatan mengunjungi Old Trafford pada 2027.')}</p>
+      <div class="promo-facts">
+        <div><span>${t('Periode')}</span><strong>${t('1 Des 2026 – 28 Feb 2027')}</strong></div>
+        <div><span>${t('Sistem')}</span><strong>${t('Kompetisi settled lot')}</strong></div>
+        <div><span>${t('Hadiah')}</span><strong>${t('Trip Manchester untuk 1 pemenang')}</strong></div>
+      </div>
+      <a class="btn btn-primary btn-block" href="${PROMO_URL}" target="_blank" rel="noopener">${t('Ikut Trading Sekarang')}</a>
+      <p class="promo-risk">${t('Trading derivatif mengandung risiko tinggi.')}</p>
+    </div>`,
+  });
+}
+
 export async function renderHome(view, ctx) {
   const user = ctx.user;
   view.innerHTML = `<div class="page">
     <section class="hero-home">
       <div class="hero-greet">
-        <span class="hero-eyebrow">${icons.globe} Terminal Trader</span>
-        <h1>${user ? `Halo, ${esc(user.name.split(' ')[0])}` : 'Selamat datang di Entry Market'}</h1>
-        <p>Berita global & lokal, analisis teknikal, kalender ekonomi, dan Entry AI dalam satu tempat.</p>
+        <span class="hero-eyebrow">${icons.globe} ${t('Terminal Trader')}</span>
+        <h1>${user ? t('Halo, {name}', { name: esc(user.name.split(' ')[0]) }) : t('Selamat datang di Entry Market')}</h1>
+        <p>${t('Berita global & lokal, analisis teknikal, kalender ekonomi, dan Entry AI dalam satu tempat.')}</p>
       </div>
       <div class="hero-cta">
-        <a class="btn btn-primary btn-sm" href="#/ai">${icons.sparkle} Tanya Entry AI</a>
-        <a class="btn btn-glass btn-sm" href="#/market">${icons.chart} Lihat Pasar</a>
+        <a class="btn btn-primary btn-sm" href="#/ai">${icons.sparkle} ${t('Tanya Entry AI')}</a>
+        <a class="btn btn-glass btn-sm" href="#/market">${icons.chart} ${t('Lihat Pasar')}</a>
       </div>
     </section>
 
     <section class="section">
       <div class="section-head">
-        <h2>Harga Pasar</h2>
-        <a class="link-more" href="#/market">Semua ${icons.chevronRight}</a>
+        <h2>${t('Harga Pasar')}</h2>
+        <a class="link-more" href="#/market">${t('Semua')} ${icons.chevronRight}</a>
       </div>
       <div class="ticker-strip" id="home-ticker">${skeleton(64)}</div>
     </section>
 
     <section class="section">
       <div class="section-head">
-        <h2>Sesi Trading</h2>
-        <a class="link-more" href="#/tools">Detail ${icons.chevronRight}</a>
+        <h2>${t('Sesi Trading')}</h2>
+        <a class="link-more" href="#/tools">${t('Detail')} ${icons.chevronRight}</a>
       </div>
       <div class="session-chips" id="home-sessions"></div>
     </section>
 
     <section class="section">
       <div class="section-head">
-        <h2>Analisis Hari Ini</h2>
-        <a class="link-more" href="#/market">Analisis ${icons.chevronRight}</a>
+        <h2>${t('Analisis Hari Ini')}</h2>
+        <a class="link-more" href="#/market">${t('Analisis')} ${icons.chevronRight}</a>
       </div>
       <div class="analysis-scroll" id="home-analysis">${skeleton(120)}</div>
     </section>
 
     <section class="section">
       <div class="section-head">
-        <h2>Agenda Ekonomi</h2>
-        <a class="link-more" href="#/calendar">Kalender ${icons.chevronRight}</a>
+        <h2>${t('Agenda Ekonomi')}</h2>
+        <a class="link-more" href="#/calendar">${t('Kalender')} ${icons.chevronRight}</a>
       </div>
       <div class="card" id="home-calendar">${skeleton(110)}</div>
     </section>
 
     <section class="section">
+      <button class="promo-banner" id="home-promo" aria-label="${t('Lihat promo')}" data-promo>
+        <img src="/img/promo-manchester.jpg" alt="${t('Deposit, Trading & Terbang ke Old Trafford')}" loading="lazy" />
+        <span class="promo-badge">${t('Promo')}</span>
+      </button>
+    </section>
+
+    <section class="section">
       <div class="section-head">
-        <h2>Berita Terbaru</h2>
-        <a class="link-more" href="#/news">Semua ${icons.chevronRight}</a>
+        <h2>${t('Berita Terbaru')}</h2>
+        <a class="link-more" href="#/news">${t('Semua')} ${icons.chevronRight}</a>
       </div>
       <div id="home-news">${skeleton(140)}</div>
     </section>
 
     <div class="site-foot">Entry Market | PT. Sosial Grow Media Connection</div>
   </div>`;
+
+  view.querySelector('[data-promo]')?.addEventListener('click', openPromo);
 
   paintSessions(view);
   const timer = setInterval(() => paintSessions(view), 30000);
@@ -85,14 +118,14 @@ function paintSessions(view) {
   box.innerHTML = SESSIONS.map((s) => {
     const { isOpen } = sessionState(s, now);
     const local = new Date(now.toLocaleString('en-US', { timeZone: s.tz }))
-      .toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      .toLocaleTimeString(i18n.locale, { hour: '2-digit', minute: '2-digit' });
     return `<div class="session-chip ${isOpen ? 'open' : ''}">
       <span class="sc-flag">${s.flag}</span>
       <div class="sc-info">
         <strong>${s.name}</strong>
-        <span>${local} lokal</span>
+        <span>${local} ${t('lokal')}</span>
       </div>
-      <span class="sc-state">${isOpen ? 'Open' : 'Closed'}</span>
+      <span class="sc-state">${isOpen ? t('Open') : t('Closed')}</span>
     </div>`;
   }).join('');
 }
@@ -119,18 +152,18 @@ async function loadAnalysis(view) {
   const box = view.querySelector('#home-analysis');
   try {
     const items = await getAnalysisList();
-    if (!items.length) { box.innerHTML = '<div class="empty-sm">Analisis belum tersedia</div>'; return; }
+    if (!items.length) { box.innerHTML = `<div class="empty-sm">${t('Analisis belum tersedia')}</div>`; return; }
     box.innerHTML = items.map((a) => {
       const sig = SIGNAL[a.signal] || SIGNAL.neutral;
       return `<a class="analysis-card" href="#/market">
         <div class="ac-head">
           <strong>${esc(a.short)}</strong>
-          <span class="pill ${sig.cls}">${sig.label}</span>
+          <span class="pill ${sig.cls}">${t(sig.label)}</span>
         </div>
         <div class="ac-price">${fmtPrice(a.price)}</div>
         <div class="ac-chg ${a.percent >= 0 ? 'up' : 'down'}">${a.percent >= 0 ? '+' : ''}${a.percent}%</div>
         <div class="ac-spark">${sparkline(a.series, { width: 200, height: 54, id: `h-${a.short}`, color: a.percent >= 0 ? '#16a34a' : '#e11d48' })}</div>
-        <div class="ac-meta">RSI ${a.rsi14 ?? '—'} · ${esc(a.trend)}</div>
+        <div class="ac-meta">RSI ${a.rsi14 ?? '—'} · ${esc(t(a.trend))}</div>
       </a>`;
     }).join('');
   } catch (e) {
@@ -149,7 +182,7 @@ async function loadCalendar(view) {
         <span class="cm-cur">${esc(e.currency)}</span>
         <span class="cm-event">${esc(e.event)}</span>
         <span class="impact-dot ${e.impact}"></span>
-      </div>`).join('') : '<div class="empty-sm">Tidak ada agenda high impact hari ini</div>';
+      </div>`).join('') : `<div class="empty-sm">${t('Tidak ada agenda high impact hari ini')}</div>`;
   } catch (e) {
     box.innerHTML = `<div class="empty-sm">${esc(e.message)}</div>`;
   }
@@ -171,12 +204,12 @@ async function loadNews(view) {
         <div class="nc-content">
           <div class="nc-top">
             <span class="nc-src">${esc(n.source)}</span>
-            <span class="nc-scope ${n.scope}">${n.scope === 'local' ? 'Lokal' : 'Global'}</span>
+            <span class="nc-scope ${n.scope}">${n.scope === 'local' ? t('Lokal') : t('Global')}</span>
           </div>
           <h3>${esc(n.title)}</h3>
           <span class="nc-time">${timeAgo(n.published)}</span>
         </div>
-      </a>`).join('') || '<div class="empty-sm">Belum ada berita</div>';
+      </a>`).join('') || `<div class="empty-sm">${t('Belum ada berita')}</div>`;
   } catch (e) {
     box.innerHTML = `<div class="empty-sm">${esc(e.message)}</div>`;
   }

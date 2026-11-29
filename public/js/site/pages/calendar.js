@@ -1,26 +1,27 @@
 import { getCalendar } from '../data.js';
 import { esc } from '../utils.js';
 import { skeleton } from '../ui.js';
+import { t, i18n } from '../i18n.js';
 
 const IMPACT_LABEL = { High: 'High', Medium: 'Medium', Low: 'Low', Holiday: 'Holiday' };
 
 export async function renderCalendar(view) {
   view.innerHTML = `<div class="page">
     <div class="page-head">
-      <h1>Kalender Ekonomi</h1>
-      <p>Agenda ekonomi dunia dengan dampak terhadap pasar.</p>
+      <h1>${t('Kalender Ekonomi')}</h1>
+      <p>${t('Agenda ekonomi dunia dengan dampak terhadap pasar.')}</p>
     </div>
 
     <div class="seg-tabs" id="week-tabs">
-      <button class="seg-tab active" data-week="thisweek">Minggu ini</button>
-      <button class="seg-tab" data-week="nextweek">Minggu depan</button>
+      <button class="seg-tab active" data-week="thisweek">${t('Minggu ini')}</button>
+      <button class="seg-tab" data-week="nextweek">${t('Minggu depan')}</button>
     </div>
 
     <div class="chip-scroll" id="impact-chips">
-      <button class="chip active" data-impact="all">Semua</button>
-      <button class="chip" data-impact="high"><i class="impact-dot High"></i> High</button>
-      <button class="chip" data-impact="medium"><i class="impact-dot Medium"></i> Medium</button>
-      <button class="chip" data-impact="low"><i class="impact-dot Low"></i> Low</button>
+      <button class="chip active" data-impact="all">${t('Semua')}</button>
+      <button class="chip" data-impact="high"><i class="impact-dot High"></i> ${t('High')}</button>
+      <button class="chip" data-impact="medium"><i class="impact-dot Medium"></i> ${t('Medium')}</button>
+      <button class="chip" data-impact="low"><i class="impact-dot Low"></i> ${t('Low')}</button>
     </div>
 
     <div class="day-scroll" id="cal-days"></div>
@@ -62,7 +63,7 @@ export async function renderCalendar(view) {
         const dt = new Date(`${d}T00:00:00`);
         const count = (data.all || []).filter((e) => e.date === d).length;
         return `<button class="day-pill${d === day ? ' active' : ''}" data-day="${d}">
-          <span>${dt.toLocaleDateString('id-ID', { weekday: 'short' })}</span>
+          <span>${dt.toLocaleDateString(i18n.locale, { weekday: 'short' })}</span>
           <strong>${dt.getDate()}</strong>
           <i>${count}</i>
         </button>`;
@@ -82,15 +83,15 @@ export async function renderCalendar(view) {
           <div class="cc-head">
             <span class="cc-time">${e.time}</span>
             <span class="cc-cur">${esc(e.currency)}</span>
-            <span class="cc-impact"><i class="impact-dot ${e.impact}"></i>${IMPACT_LABEL[e.impact] || e.impact}</span>
+            <span class="cc-impact"><i class="impact-dot ${e.impact}"></i>${t(IMPACT_LABEL[e.impact] || e.impact)}</span>
           </div>
           <h3>${esc(e.event)}</h3>
           <div class="cc-vals">
-            <div><span>Actual</span><strong>${esc(e.actual || '—')}</strong></div>
-            <div><span>Forecast</span><strong>${esc(e.forecast || '—')}</strong></div>
-            <div><span>Previous</span><strong>${esc(e.previous || '—')}</strong></div>
+            <div><span>${t('Actual')}</span><strong>${esc(e.actual || '—')}</strong></div>
+            <div><span>${t('Forecast')}</span><strong>${esc(e.forecast || '—')}</strong></div>
+            <div><span>${t('Previous')}</span><strong>${esc(e.previous || '—')}</strong></div>
           </div>
-        </div>`).join('') : '<div class="empty">Tidak ada event pada filter ini</div>';
+        </div>`).join('') : `<div class="empty">${t('Tidak ada event pada filter ini')}</div>`;
     } catch (e) {
       body.innerHTML = `<div class="empty">${esc(e.message)}</div>`;
     }

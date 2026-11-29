@@ -9,6 +9,8 @@ import { renderCalendar } from './pages/calendar.js';
 import { renderTools } from './pages/tools.js';
 import { renderAi } from './pages/ai.js';
 import { renderAccount } from './pages/account.js';
+import { t, applyDocument } from './i18n.js';
+import { langButton, openLangSheet } from './lang.js';
 
 const ROUTES = {
   home: { title: 'Beranda', render: renderHome, nav: 'home', icon: 'home' },
@@ -46,8 +48,9 @@ function shell() {
           <img src="/img/logo-lockup-tight.png" alt="Entry Market" class="brand-lockup" />
         </a>
         <div class="topbar-actions">
-          <a class="icon-btn" href="#/calendar" aria-label="Kalender ekonomi">${icons.calendar}</a>
-          <a class="icon-btn" href="#/account" aria-label="Akun">
+          ${langButton()}
+          <a class="icon-btn" href="#/calendar" aria-label="${t('Kalender ekonomi')}">${icons.calendar}</a>
+          <a class="icon-btn" href="#/account" aria-label="${t('Akun')}">
             ${user ? `<span class="avatar-xs">${initials(user.name)}</span>` : icons.user}
           </a>
         </div>
@@ -59,7 +62,7 @@ function shell() {
         ${NAV.map((n) => `
           <a class="tab" data-nav="${n.id}" href="#/${n.id}">
             <span class="tab-ico">${icons[n.icon]}</span>
-            <span class="tab-label">${n.label}</span>
+            <span class="tab-label">${t(n.label)}</span>
           </a>`).join('')}
       </nav>
     </div>`;
@@ -94,9 +97,16 @@ async function navigate(route) {
 }
 
 function boot() {
+  applyDocument();
   root.innerHTML = shell();
+  bindTopbar();
   navigate(routeFromHash());
   hideSplash();
+}
+
+function bindTopbar() {
+  const btn = document.getElementById('lang-btn');
+  if (btn) btn.addEventListener('click', () => openLangSheet(() => boot()));
 }
 
 function hideSplash() {

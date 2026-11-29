@@ -1,17 +1,18 @@
 import { SESSIONS, sessionState, PRODUCTS, CURRENCIES, RATES } from '../data.js';
 import { icons } from '../icons.js';
 import { esc } from '../utils.js';
+import { t, i18n } from '../i18n.js';
 
 export async function renderTools(view) {
   view.innerHTML = `<div class="page">
     <div class="page-head">
-      <h1>Tools Trader</h1>
-      <p>Jam sesi pasar dan kalkulator profit.</p>
+      <h1>${t('Tools Trader')}</h1>
+      <p>${t('Jam sesi pasar dan kalkulator profit.')}</p>
     </div>
 
     <div class="seg-tabs" id="tool-tabs">
-      <button class="seg-tab active" data-tab="sesi">Jam Sesi</button>
-      <button class="seg-tab" data-tab="kalkulator">Kalkulator</button>
+      <button class="seg-tab active" data-tab="sesi">${t('Jam Sesi')}</button>
+      <button class="seg-tab" data-tab="kalkulator">${t('Kalkulator')}</button>
     </div>
 
     <div id="tool-body"></div>
@@ -40,19 +41,19 @@ export async function renderTools(view) {
       <div class="card session-card">
         <div class="sc-head">
           <div>
-            <h3>Jam Sesi Pasar</h3>
+            <h3>${t('Jam Sesi Pasar')}</h3>
             <span class="hint" id="sess-clock"></span>
           </div>
-          <span class="live-dot">Live</span>
+          <span class="live-dot">${t('Live')}</span>
         </div>
         <div class="session-map">
-          <img src="/img/world-map.svg" alt="Peta dunia" />
+          <img src="/img/world-map.svg" alt="${t('Peta dunia')}" />
           ${SESSIONS.map((s) => `<span class="map-pin" data-pin="${s.id}" style="left:${((s.lng + 180) / 360) * 100}%;top:${((90 - s.lat) / 180) * 100}%"><i></i><b>${s.city}</b></span>`).join('')}
         </div>
         <div class="session-rows" id="sess-rows"></div>
       </div>
       <div class="card">
-        <h3 class="card-title">Garis Waktu 24 Jam (WIB)</h3>
+        <h3 class="card-title">${t('Garis Waktu 24 Jam (WIB)')}</h3>
         <div class="session-bars" id="sess-bars"></div>
       </div>`;
 
@@ -60,7 +61,7 @@ export async function renderTools(view) {
       const now = new Date();
       const clock = body.querySelector('#sess-clock');
       if (!clock) return;
-      clock.textContent = `${now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' })} WIB`;
+      clock.textContent = `${now.toLocaleTimeString(i18n.locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' })} WIB`;
 
       body.querySelectorAll('[data-pin]').forEach((pin) => {
         const s = SESSIONS.find((x) => x.id === pin.dataset.pin);
@@ -71,16 +72,16 @@ export async function renderTools(view) {
       rows.innerHTML = SESSIONS.map((s) => {
         const { isOpen } = sessionState(s, now);
         const local = new Date(now.toLocaleString('en-US', { timeZone: s.tz }))
-          .toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+          .toLocaleTimeString(i18n.locale, { hour: '2-digit', minute: '2-digit' });
         const openWib = ((s.open + 7) % 24 + 24) % 24;
         const closeWib = ((s.close + 7) % 24 + 24) % 24;
         return `<div class="session-row ${isOpen ? 'open' : ''}">
           <span class="sr-flag">${s.flag}</span>
           <div class="sr-info">
             <strong>${s.name}</strong>
-            <span>${String(openWib).padStart(2, '0')}:00–${String(closeWib).padStart(2, '0')}:00 WIB · lokal ${local}</span>
+            <span>${String(openWib).padStart(2, '0')}:00–${String(closeWib).padStart(2, '0')}:00 WIB · ${t('lokal')} ${local}</span>
           </div>
-          <span class="sr-state">${isOpen ? 'Open' : 'Closed'}</span>
+          <span class="sr-state">${isOpen ? t('Open') : t('Closed')}</span>
         </div>`;
       }).join('');
 
@@ -109,39 +110,39 @@ export async function renderTools(view) {
   function renderCalculator() {
     body.innerHTML = `
       <div class="card calc-card">
-        <h3 class="card-title">Kalkulator Profit</h3>
+        <h3 class="card-title">${t('Kalkulator Profit')}</h3>
         <div class="field">
-          <label>Produk</label>
+          <label>${t('Produk')}</label>
           <select id="c-product">${PRODUCTS.map((p) => `<option value="${p.id}">${p.label}</option>`).join('')}</select>
         </div>
         <div class="field">
-          <label>Mata Uang Akun</label>
+          <label>${t('Mata Uang Akun')}</label>
           <select id="c-currency">${CURRENCIES.map((c) => `<option value="${c.id}">${c.label}</option>`).join('')}</select>
         </div>
         <div class="field">
-          <label>Jumlah Lot</label>
+          <label>${t('Jumlah Lot')}</label>
           <input id="c-lot" type="number" step="0.01" min="0" value="0.10" inputmode="decimal" />
         </div>
         <div class="field">
-          <label>Arah Posisi</label>
+          <label>${t('Arah Posisi')}</label>
           <div class="side-toggle" id="c-side">
-            <button type="button" data-side="buy" class="active">Buy</button>
-            <button type="button" data-side="sell">Sell</button>
+            <button type="button" data-side="buy" class="active">${t('Buy')}</button>
+            <button type="button" data-side="sell">${t('Sell')}</button>
           </div>
         </div>
         <div class="field-row">
           <div class="field">
-            <label>Open Price</label>
+            <label>${t('Open Price')}</label>
             <input id="c-open" type="number" step="any" min="0" placeholder="0.00" inputmode="decimal" />
           </div>
           <div class="field">
-            <label>Close Price</label>
+            <label>${t('Close Price')}</label>
             <input id="c-close" type="number" step="any" min="0" placeholder="0.00" inputmode="decimal" />
           </div>
         </div>
         <div class="calc-actions">
-          <button class="btn btn-primary" id="c-run">${icons.target} Hitung</button>
-          <button class="btn btn-ghost" id="c-reset">${icons.refresh} Reset</button>
+          <button class="btn btn-primary" id="c-run">${icons.target} ${t('Hitung')}</button>
+          <button class="btn btn-ghost" id="c-reset">${icons.refresh} ${t('Reset')}</button>
         </div>
       </div>
       <div id="c-result"></div>`;
@@ -166,7 +167,7 @@ export async function renderTools(view) {
       const out = $('#c-result');
 
       if (!lot || !open || !close) {
-        out.innerHTML = '<div class="calc-empty">Isi lot, open price, dan close price untuk melihat hasil.</div>';
+        out.innerHTML = `<div class="calc-empty">${t('Isi lot, open price, dan close price untuk melihat hasil.')}</div>`;
         return;
       }
 
@@ -182,18 +183,18 @@ export async function renderTools(view) {
       const win = profit >= 0;
 
       out.innerHTML = `<div class="calc-out ${win ? 'win' : 'loss'}">
-        <span class="co-label">${win ? 'Estimasi Profit' : 'Estimasi Loss'}</span>
+        <span class="co-label">${win ? t('Estimasi Profit') : t('Estimasi Loss')}</span>
         <strong class="co-value">${fmt(profit)}</strong>
-        <span class="co-sub">${side === 'buy' ? 'Buy' : 'Sell'} ${product.id} · ${lot} lot</span>
+        <span class="co-sub">${side === 'buy' ? t('Buy') : t('Sell')} ${product.id} · ${lot} lot</span>
       </div>
       <div class="card calc-detail">
-        <div class="cd-row"><span>Selisih harga</span><b>${diff.toFixed(product.digits)}</b></div>
-        <div class="cd-row"><span>Pips</span><b>${pips.toLocaleString('en-US', { maximumFractionDigits: 1 })}</b></div>
-        <div class="cd-row"><span>Nilai per pip</span><b>${fmt(Math.abs(profit) / Math.max(Math.abs(pips), 1))}</b></div>
-        <div class="cd-row"><span>Kontrak</span><b>${product.contract.toLocaleString('en-US')} / lot</b></div>
-        <div class="cd-row"><span>Profit kotor (${product.quote})</span><b>${product.quote === currency ? fmt(profitQuote) : `${product.quote} ${profitQuote.toLocaleString('en-US', { maximumFractionDigits: 2 })}`}</b></div>
+        <div class="cd-row"><span>${t('Selisih harga')}</span><b>${diff.toFixed(product.digits)}</b></div>
+        <div class="cd-row"><span>${t('Pips')}</span><b>${pips.toLocaleString('en-US', { maximumFractionDigits: 1 })}</b></div>
+        <div class="cd-row"><span>${t('Nilai per pip')}</span><b>${fmt(Math.abs(profit) / Math.max(Math.abs(pips), 1))}</b></div>
+        <div class="cd-row"><span>${t('Kontrak')}</span><b>${product.contract.toLocaleString('en-US')} / lot</b></div>
+        <div class="cd-row"><span>${t('Profit kotor ({quote})', { quote: product.quote })}</span><b>${product.quote === currency ? fmt(profitQuote) : `${product.quote} ${profitQuote.toLocaleString('en-US', { maximumFractionDigits: 2 })}`}</b></div>
       </div>
-      <p class="source-note">Estimasi memakai kurs indikatif. Profit sebenarnya mengikuti harga broker Anda.</p>`;
+      <p class="source-note">${t('Estimasi memakai kurs indikatif. Profit sebenarnya mengikuti harga broker Anda.')}</p>`;
     }
 
     $('#c-run').addEventListener('click', compute);

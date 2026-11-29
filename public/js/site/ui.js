@@ -1,4 +1,5 @@
 import { icons } from './icons.js';
+import { t } from './i18n.js';
 
 export function toast(message, type = 'info') {
   const root = document.getElementById('toast-root');
@@ -25,7 +26,7 @@ export function openSheet({ title, body, footer, onMount }) {
       <div class="sheet-grab"></div>
       <div class="sheet-head">
         <h3>${title}</h3>
-        <button class="icon-btn" data-close aria-label="Tutup">${icons.close}</button>
+        <button class="icon-btn" data-close aria-label="${t('Tutup')}">${icons.close}</button>
       </div>
       <div class="sheet-body">${body}</div>
       ${footer ? `<div class="sheet-foot">${footer}</div>` : ''}
@@ -48,11 +49,11 @@ export function openSheet({ title, body, footer, onMount }) {
   return { close, el: backdrop.querySelector('.sheet') };
 }
 
-export function confirmSheet(message, onConfirm, { confirmText = 'Lanjutkan', danger = false } = {}) {
+export function confirmSheet(message, onConfirm, { confirmText = t('Lanjutkan'), danger = false } = {}) {
   openSheet({
-    title: 'Konfirmasi',
+    title: t('Konfirmasi'),
     body: `<p class="sheet-text">${message}</p>`,
-    footer: `<button class="btn btn-ghost" data-close>Batal</button>
+    footer: `<button class="btn btn-ghost" data-close>${t('Batal')}</button>
              <button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" data-ok>${confirmText}</button>`,
     onMount: (sheet, close) => {
       sheet.querySelector('[data-ok]').addEventListener('click', async () => {
@@ -65,7 +66,7 @@ export function confirmSheet(message, onConfirm, { confirmText = 'Lanjutkan', da
 
 /** Grafik garis SVG sederhana untuk data deret harga. */
 export function sparkline(values, { width = 320, height = 90, color = '#b93fa6', fill = true, id = 'sp' } = {}) {
-  if (!values || values.length < 2) return '<div class="empty-sm">Data grafik belum tersedia</div>';
+  if (!values || values.length < 2) return `<div class="empty-sm">${t('Data grafik belum tersedia')}</div>`;
   const min = Math.min(...values);
   const max = Math.max(...values);
   const span = max - min || 1;

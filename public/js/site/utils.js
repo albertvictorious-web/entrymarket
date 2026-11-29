@@ -1,3 +1,5 @@
+import { i18n, t } from './i18n.js';
+
 export const fmtUSD = (n, digits = 0) =>
   '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
@@ -11,21 +13,21 @@ export const fmtPrice = (v) => {
 };
 
 export const fmtDate = (d, opts = {}) =>
-  new Date(d).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', ...opts });
+  new Date(d).toLocaleDateString(i18n.locale, { day: '2-digit', month: 'short', year: 'numeric', ...opts });
 
 export const fmtTime = (d) =>
-  new Date(d).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  new Date(d).toLocaleTimeString(i18n.locale, { hour: '2-digit', minute: '2-digit' });
 
 export const timeAgo = (d) => {
   if (!d) return '';
   const diff = Date.now() - new Date(d).getTime();
   const m = Math.floor(diff / 60000);
-  if (m < 1) return 'baru saja';
-  if (m < 60) return `${m} menit lalu`;
+  if (m < 1) return t('baru saja');
+  if (m < 60) return t('{n} menit lalu', { n: m });
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h} jam lalu`;
+  if (h < 24) return t('{n} jam lalu', { n: h });
   const days = Math.floor(h / 24);
-  if (days < 30) return `${days} hari lalu`;
+  if (days < 30) return t('{n} hari lalu', { n: days });
   return fmtDate(d);
 };
 

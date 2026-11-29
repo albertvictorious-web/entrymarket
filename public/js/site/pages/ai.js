@@ -1,6 +1,7 @@
 import { api } from '../api.js';
 import { icons } from '../icons.js';
 import { esc } from '../utils.js';
+import { t } from '../i18n.js';
 
 const SUGGESTIONS = [
   'Bagaimana kondisi gold hari ini?',
@@ -13,19 +14,19 @@ export async function renderAi(view) {
   view.innerHTML = `<div class="page ai-page">
     <div class="ai-hero">
       <span class="ai-badge">${icons.sparkle} Entry AI</span>
-      <h1>Asisten trading Anda</h1>
-      <p>Tanya soal harga pasar, berita, kalender ekonomi, analisis teknikal, dan manajemen risiko.</p>
+      <h1>${t('Asisten trading Anda')}</h1>
+      <p>${t('Tanya soal harga pasar, berita, kalender ekonomi, analisis teknikal, dan manajemen risiko.')}</p>
     </div>
 
     <div class="ai-chat" id="ai-chat"></div>
 
     <div class="ai-chips" id="ai-chips">
-      ${SUGGESTIONS.map((s) => `<button class="chip">${esc(s)}</button>`).join('')}
+      ${SUGGESTIONS.map((s) => `<button class="chip">${esc(t(s))}</button>`).join('')}
     </div>
 
     <form class="ai-composer" id="ai-form">
-      <textarea id="ai-input" rows="1" placeholder="Tulis pertanyaan Anda…"></textarea>
-      <button type="submit" class="ai-send" id="ai-send" aria-label="Kirim">${icons.send}</button>
+      <textarea id="ai-input" rows="1" placeholder="${t('Tulis pertanyaan Anda…')}"></textarea>
+      <button type="submit" class="ai-send" id="ai-send" aria-label="${t('Kirim')}">${icons.send}</button>
     </form>
   </div>`;
 
@@ -61,7 +62,7 @@ export async function renderAi(view) {
     return el;
   }
 
-  bubble('assistant', 'Halo! Saya Entry AI. Tanyakan kondisi pasar, agenda ekonomi, atau minta penjelasan indikator. Saya tidak memberi sinyal pasti—selalu kelola risiko Anda.');
+  bubble('assistant', t('Halo! Saya Entry AI. Tanyakan kondisi pasar, agenda ekonomi, atau minta penjelasan indikator. Saya tidak memberi sinyal pasti—selalu kelola risiko Anda.'));
 
   async function send(text) {
     const message = String(text || '').trim();
@@ -79,7 +80,7 @@ export async function renderAi(view) {
       history.push({ role: 'user', content: message }, { role: 'assistant', content: answer });
     } catch (e) {
       t.remove();
-      bubble('assistant', `Maaf, terjadi kendala: ${e.message}`);
+      bubble('assistant', t('Maaf, terjadi kendala: {error}', { error: e.message }));
     } finally {
       busy = false;
       sendBtn.disabled = false;
