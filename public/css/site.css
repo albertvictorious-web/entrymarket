@@ -83,9 +83,8 @@ p { margin: 0; }
   border-bottom: 1px solid var(--line);
 }
 
-.brand { display: flex; align-items: center; gap: 9px; }
-.brand-mark { height: 26px; width: auto; }
-.brand-word { height: 17px; width: auto; }
+.brand { display: flex; align-items: center; }
+.brand-lockup { height: 27px; width: auto; display: block; }
 
 .topbar-actions { display: flex; align-items: center; gap: 6px; }
 
@@ -1068,4 +1067,148 @@ p { margin: 0; }
   .toast-root { bottom: 24px; }
   .sheet-backdrop { align-items: center; }
   .sheet { border-radius: 22px; max-width: 520px; }
+}
+
+/* ---------- Splash / boot loader ---------- */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(152, 39, 136, 0.22), transparent 58%),
+    radial-gradient(circle at 50% 100%, rgba(59, 130, 246, 0.12), transparent 60%),
+    #08080c;
+  overflow: hidden;
+  transition: opacity 0.55s ease, visibility 0.55s ease;
+}
+.splash.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.splash-grid {
+  position: absolute;
+  inset: -20%;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(circle at 50% 45%, #000 0%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 0%, transparent 72%);
+  animation: splash-grid-drift 9s linear infinite;
+}
+@keyframes splash-grid-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -42px, 0); }
+}
+
+.splash-core {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  display: grid;
+  place-items: center;
+}
+.splash-logo {
+  width: 62px;
+  height: auto;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 0 18px rgba(185, 63, 166, 0.55));
+  animation: splash-logo-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes splash-logo-in {
+  0% { opacity: 0; transform: scale(0.72); filter: blur(6px); }
+  100% { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+.splash-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg, rgba(185, 63, 166, 0.9) 90deg, transparent 190deg, rgba(59, 130, 246, 0.75) 300deg, transparent 360deg);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  animation: splash-spin 1.6s linear infinite;
+}
+.splash-ring::after {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+@keyframes splash-spin { to { transform: rotate(360deg); } }
+
+.splash-orbit { position: absolute; inset: 0; animation: splash-spin 4.5s linear infinite; }
+.splash-orbit span {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
+}
+.splash-orbit span:nth-child(1) { top: -2px; left: 50%; }
+.splash-orbit span:nth-child(2) { bottom: 12px; left: 8px; background: var(--brand-400); box-shadow: 0 0 10px var(--brand-glow); }
+.splash-orbit span:nth-child(3) { bottom: 12px; right: 8px; background: #3b82f6; box-shadow: 0 0 10px rgba(59, 130, 246, 0.8); }
+
+.splash-scan {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(185, 63, 166, 0.95), transparent);
+  box-shadow: 0 0 14px rgba(185, 63, 166, 0.8);
+  animation: splash-scan 1.9s ease-in-out infinite;
+}
+@keyframes splash-scan {
+  0%, 100% { transform: translateY(-34px); opacity: 0; }
+  25% { opacity: 1; }
+  50% { transform: translateY(34px); opacity: 1; }
+  75% { opacity: 0.4; }
+}
+
+.splash-word {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  color: rgba(255, 255, 255, 0.92);
+  animation: splash-fade 1s ease 0.15s both;
+}
+@keyframes splash-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.splash-bar {
+  width: 148px;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.splash-bar i {
+  display: block;
+  height: 100%;
+  width: 40%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--brand), var(--brand-400), #3b82f6);
+  animation: splash-bar 1.25s ease-in-out infinite;
+}
+@keyframes splash-bar {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(360%); }
+}
+
+.splash-status {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.42);
+  animation: splash-fade 1s ease 0.3s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-grid, .splash-ring, .splash-orbit, .splash-scan, .splash-bar i { animation: none; }
 }

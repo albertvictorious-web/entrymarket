@@ -108,7 +108,7 @@ img { max-width: 100%; display: block; }
 }
 
 .login-hero > * { position: relative; z-index: 1; }
-.login-hero .brand-lockup { display: flex; align-items: center; gap: 14px; }
+.login-hero .brand-lockup { display: flex; align-items: center; }
 .login-hero .brand-lockup img { height: 46px; width: auto; }
 
 .login-headline {
@@ -254,11 +254,10 @@ img { max-width: 100%; display: block; }
 .sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
   padding: 20px 20px 18px;
   border-bottom: 1px solid var(--line);
 }
-.sidebar-brand img { height: 34px; width: auto; }
+.sidebar-brand img { height: 30px; width: auto; }
 .sidebar-brand .brand-text { display: none; }
 
 .nav { padding: 14px 12px; overflow-y: auto; flex: 1; }
@@ -1605,9 +1604,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 }
 
 /* ============ MOBILE TOPBAR BRAND ============ */
-.mt-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.mt-brand .mt-logo-mark { height: 30px; width: auto; }
-.mt-brand .mt-logo-word { height: 22px; width: auto; max-width: 132px; object-fit: contain; }
+.mt-brand { display: flex; align-items: center; min-width: 0; }
+.mt-brand .mt-logo-lockup { height: 26px; width: auto; max-width: 150px; object-fit: contain; }
 .mt-profile { padding: 0 !important; }
 .mt-avatar {
   width: 30px;
@@ -2358,8 +2356,7 @@ body {
   border-right: 1px solid var(--line);
 }
 .sidebar-brand { border-bottom: 1px solid var(--line); }
-.sidebar-brand img { filter: brightness(0) invert(1); opacity: 0.95; }
-.sidebar-brand img:first-child { filter: none; }
+.sidebar-brand img { opacity: 0.95; }
 
 .nav-label { color: var(--text-3); }
 .nav-item { color: var(--text-2); }
@@ -2761,11 +2758,9 @@ tbody tr:hover td .cell-user span { color: var(--text-3); }
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
     margin-bottom: 18px;
   }
-  .login-mobile-brand .lmb-logo img:first-child { height: 40px; width: auto; }
-  .login-mobile-brand .lmb-logo img:last-child { height: 26px; width: auto; filter: brightness(0) invert(1); }
+  .login-mobile-brand .lmb-logo img { height: 30px; width: auto; }
   .login-mobile-brand h2 {
     margin: 0 0 10px;
     font-size: 21px;

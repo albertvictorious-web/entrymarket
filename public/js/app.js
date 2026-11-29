@@ -82,8 +82,7 @@ function shell(user) {
     <div class="shell">
       <aside class="sidebar">
         <div class="sidebar-brand">
-          <img src="/img/logo-mark.png" alt="Entry Market" />
-          <img src="/img/logo-word-dark.png" alt="entry market" style="height:22px" />
+          <img src="/img/logo-lockup-tight-dark.png" alt="Entry Market" class="brand-lockup-img" />
         </div>
         <nav class="nav">
           ${Object.entries(groups).map(([g, items]) => `
@@ -111,8 +110,7 @@ function shell(user) {
       <div class="main">
         <div class="mobile-topbar">
           <div class="mt-brand">
-            <img src="/img/logo-mark.png" alt="" class="mt-logo-mark" />
-            <img src="/img/logo-word-white.png" alt="Entry Market" class="mt-logo-word" />
+            <img src="/img/logo-lockup-tight.png" alt="Entry Market" class="mt-logo-lockup" />
           </div>
           <span class="mt-spacer"></span>
           ${isMaster ? '' : `<button class="icon-btn" data-route="announcements" title="Pengumuman">${icons.bell}<span class="dot"></span></button>
@@ -200,8 +198,7 @@ function renderLogin() {
     <div class="login-wrap">
       <div class="login-hero">
         <div class="brand-lockup">
-          <img src="/img/logo-mark.png" alt="Entry Market" />
-          <img src="/img/logo-word-white.png" alt="entry market" style="height:30px" />
+          <img src="/img/logo-lockup-tight.png" alt="Entry Market" class="brand-lockup-img" />
         </div>
         <div>
           <h2 class="login-headline">Trade Beyond <em>Limits</em></h1>
@@ -216,8 +213,7 @@ function renderLogin() {
       <div class="login-panel">
         <div class="login-mobile-brand">
           <div class="lmb-logo">
-            <img src="/img/logo-mark.png" alt="Entry Market" />
-            <img src="/img/logo-word-white.png" alt="entry market" />
+            <img src="/img/logo-lockup-tight.png" alt="Entry Market" class="brand-lockup-img" />
           </div>
           <h2>Selamat datang di platform <em>dashboard kerja</em> anda</h2>
           <p>Kelola informasi, alur kerja, AI, semua ada di satu tempat.</p>

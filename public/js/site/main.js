@@ -42,9 +42,8 @@ function shell() {
   return `
     <div class="app">
       <header class="topbar">
-        <a class="brand" href="#/home">
-          <img src="/img/logo-mark.png" alt="" class="brand-mark" />
-          <img src="/img/logo-word-white.png" alt="Entry Market" class="brand-word" />
+        <a class="brand" href="#/home" aria-label="Entry Market">
+          <img src="/img/logo-lockup-tight.png" alt="Entry Market" class="brand-lockup" />
         </a>
         <div class="topbar-actions">
           <a class="icon-btn" href="#/calendar" aria-label="Kalender ekonomi">${icons.calendar}</a>
@@ -97,6 +96,19 @@ async function navigate(route) {
 function boot() {
   root.innerHTML = shell();
   navigate(routeFromHash());
+  hideSplash();
+}
+
+function hideSplash() {
+  const splash = document.getElementById('splash');
+  if (!splash) return;
+  const minDelay = 900;
+  const started = Number(splash.dataset.started || 0);
+  const wait = Math.max(0, minDelay - (Date.now() - started));
+  setTimeout(() => {
+    splash.classList.add('is-done');
+    setTimeout(() => splash.remove(), 700);
+  }, wait);
 }
 
 window.addEventListener('hashchange', () => navigate(routeFromHash()));
@@ -105,5 +117,9 @@ window.addEventListener('site:logout', () => {
   toast('Anda telah keluar', 'success');
   navigate('account');
 });
+
+const splashEl = document.getElementById('splash');
+if (splashEl) splashEl.dataset.started = String(Date.now());
+setTimeout(hideSplash, 4000);
 
 boot();

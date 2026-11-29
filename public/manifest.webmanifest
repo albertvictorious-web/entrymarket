@@ -1,0 +1,19 @@
+{
+  "name": "Entry Market — Terminal Trader",
+  "short_name": "Entry Market",
+  "description": "Berita pasar global & lokal, analisis teknikal, kalender ekonomi, harga realtime, jam sesi trading, kalkulator profit, dan Entry AI.",
+  "id": "/site",
+  "start_url": "/site",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#08080C",
+  "theme_color": "#08080C",
+  "lang": "id",
+  "categories": ["finance", "news", "productivity"],
+  "icons": [
+    { "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
