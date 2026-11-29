@@ -13,6 +13,14 @@
     {
       "source": "/api/(.*)",
       "destination": "/api/index.js"
+    },
+    {
+      "source": "/site",
+      "destination": "/site.html"
+    },
+    {
+      "source": "/site/(.*)",
+      "destination": "/site.html"
     }
   ],
   "regions": [
