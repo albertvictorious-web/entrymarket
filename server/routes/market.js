@@ -20,6 +20,7 @@ export const SYMBOLS = [
 const cache = new Map();
 const TTL = 120000;
 const NEWS_TTL = 300000;
+const ANALYSIS_TTL = 600000;
 const STALE_TTL = 3600000;
 
 /* Twelve Data free tier: 8 kredit/menit. Kita jaga agar tidak pernah
@@ -80,7 +81,7 @@ function empty(s) {
   return { ...s, price: 0, change: 0, percent: 0, high: 0, low: 0, open: 0, prevClose: 0, isOpen: false, updatedAt: null };
 }
 
-r.get('/quotes', authRequired, async (req, res) => {
+async function quotesHandler(req, res) {
   const only = String(req.query.symbols || '').split(',').map((x) => x.trim()).filter(Boolean);
   const targets = only.length ? SYMBOLS.filter((s) => only.includes(s.short)) : SYMBOLS;
 
@@ -100,10 +101,10 @@ r.get('/quotes', authRequired, async (req, res) => {
   }
 
   res.json({ quotes: list, source: 'Twelve Data' });
-});
+}
 
 /* Warm-up bertahap: isi cache satu simbol per request agar tidak kena limit. */
-r.get('/quotes/warm', authRequired, async (req, res) => {
+async function warmHandler(req, res) {
   const pending = SYMBOLS.filter((s) => !cache.has(`quote:${s.symbol}`));
   if (!pending.length) return res.json({ warmed: 0, remaining: 0 });
   const s = pending[0];
@@ -113,14 +114,14 @@ r.get('/quotes/warm', authRequired, async (req, res) => {
   } catch (e) {
     res.json({ warmed: 0, symbol: s.short, error: String(e.message).slice(0, 80), remaining: pending.length });
   }
-});
+}
 
 const CALENDAR_FEEDS = {
   thisweek: 'https://nfs.faireconomy.media/ff_calendar_thisweek.json',
   nextweek: 'https://nfs.faireconomy.media/ff_calendar_nextweek.json',
 };
 
-r.get('/calendar', authRequired, async (req, res) => {
+async function calendarHandler(req, res) {
   const week = req.query.week === 'nextweek' ? 'nextweek' : 'thisweek';
   try {
     const raw = await cached(`calendar:${week}`, async () => {
@@ -171,15 +172,19 @@ r.get('/calendar', authRequired, async (req, res) => {
   } catch (e) {
     res.status(502).json({ error: 'Gagal mengambil kalender ekonomi', detail: String(e.message) });
   }
-});
+}
 
 const NEWS_FEEDS = [
-  { name: 'CNBC', url: 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114' },
-  { name: 'CNBC Commodities', url: 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664' },
-  { name: 'Investing', url: 'https://www.investing.com/rss/news_14.rss' },
-  { name: 'Investing Commodities', url: 'https://www.investing.com/rss/news_11.rss' },
-  { name: 'FXStreet', url: 'https://www.fxstreet.com/rss/news' },
-  { name: 'Yahoo Finance', url: 'https://finance.yahoo.com/news/rssindex' },
+  { name: 'CNBC', url: 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114', scope: 'global' },
+  { name: 'CNBC Commodities', url: 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664', scope: 'global' },
+  { name: 'Investing', url: 'https://www.investing.com/rss/news_14.rss', scope: 'global' },
+  { name: 'Investing Commodities', url: 'https://www.investing.com/rss/news_11.rss', scope: 'global' },
+  { name: 'FXStreet', url: 'https://www.fxstreet.com/rss/news', scope: 'global' },
+  { name: 'Yahoo Finance', url: 'https://finance.yahoo.com/news/rssindex', scope: 'global' },
+  { name: 'CNBC Indonesia', url: 'https://www.cnbcindonesia.com/market/rss', scope: 'local' },
+  { name: 'Detik Finance', url: 'https://finance.detik.com/rss', scope: 'local' },
+  { name: 'Antara Ekonomi', url: 'https://www.antaranews.com/rss/ekonomi.xml', scope: 'local' },
+  { name: 'Tempo Bisnis', url: 'https://rss.tempo.co/bisnis', scope: 'local' },
 ];
 
 function decodeEntities(s = '') {
@@ -193,7 +198,7 @@ function decodeEntities(s = '') {
     .trim();
 }
 
-function parseRss(xml, source) {
+function parseRss(xml, source, scope) {
   const items = [];
   const blocks = xml.split(/<item[\s>]/).slice(1);
   for (const b of blocks.slice(0, 8)) {
@@ -205,13 +210,31 @@ function parseRss(xml, source) {
     if (!title) continue;
     items.push({
       source,
+      scope,
       title,
       link: pick('link'),
       summary: pick('description').slice(0, 220),
+      image: pickImage(b),
       published: pick('pubDate') ? new Date(pick('pubDate')).toISOString() : null,
     });
   }
   return items;
+}
+
+/* Ambil gambar dari enclosure, media:content/thumbnail, atau <img> di deskripsi. */
+function pickImage(block) {
+  const attr = (tag, name) => {
+    const m = block.match(new RegExp(`<${tag}[^>]*\\s${name}=["']([^"']+)["']`, 'i'));
+    return m ? m[1].replace(/&amp;/g, '&').trim() : '';
+  };
+  const candidates = [
+    attr('enclosure', 'url'),
+    attr('media:content', 'url'),
+    attr('media:thumbnail', 'url'),
+    attr('img', 'src'),
+  ];
+  const found = candidates.find((u) => /^https?:\/\//i.test(u) && /\.(jpe?g|png|webp|gif)(\?|$)/i.test(u));
+  return found || '';
 }
 
 export const NEWS_CATEGORIES = [
@@ -228,10 +251,10 @@ export const NEWS_CATEGORIES = [
 const CATEGORY_KEYWORDS = {
   gold: ['gold', 'xau', 'bullion', 'precious metal', 'emas'],
   oil: ['oil', 'crude', 'brent', 'wti', 'opec', 'petroleum'],
-  forex: ['forex', 'currency', 'dollar', 'euro', 'yen', 'pound', 'sterling', 'franc', 'aussie', 'kiwi', 'loonie', 'usd', 'eur', 'jpy', 'gbp', 'exchange rate', 'central bank', 'fed', 'ecb', 'boj', 'rba', 'boe'],
+  forex: ['forex', 'currency', 'dollar', 'euro', 'yen', 'pound', 'sterling', 'franc', 'aussie', 'kiwi', 'loonie', 'usd', 'eur', 'jpy', 'gbp', 'exchange rate', 'central bank', 'fed', 'ecb', 'boj', 'rba', 'boe', 'rupiah', 'kurs'],
   crypto: ['bitcoin', 'crypto', 'ethereum', 'ether', 'blockchain', 'btc', 'eth', 'solana', 'token'],
-  index: ['stock', 'equit', 's&p', 'nasdaq', 'dow', 'index', 'shares', 'earnings', 'wall street', 'ftse', 'nikkei'],
-  economy: ['economy', 'economic', 'inflation', 'gdp', 'recession', 'trade', 'tariff', 'policy', 'jobs', 'payroll', 'cpi', 'rate hike', 'rate cut'],
+  index: ['stock', 'equit', 's&p', 'nasdaq', 'dow', 'index', 'shares', 'earnings', 'wall street', 'ftse', 'nikkei', 'ihsg', 'saham'],
+  economy: ['economy', 'economic', 'inflation', 'gdp', 'recession', 'trade', 'tariff', 'policy', 'jobs', 'payroll', 'cpi', 'rate hike', 'rate cut', 'inflasi', 'ekonomi', 'bi rate'],
 };
 
 function categorize(item) {
@@ -244,7 +267,7 @@ function categorize(item) {
   return tags.length ? [...new Set(tags)] : ['economy'];
 }
 
-r.get('/news', authRequired, async (req, res) => {
+async function newsHandler(req, res) {
   try {
     const items = await cached('news', async () => {
       const results = await Promise.allSettled(NEWS_FEEDS.map(async (f) => {
@@ -253,29 +276,176 @@ r.get('/news', authRequired, async (req, res) => {
           signal: AbortSignal.timeout(8000),
         });
         if (!resp.ok) throw new Error(String(resp.status));
-        return parseRss(await resp.text(), f.name);
+        return parseRss(await resp.text(), f.name, f.scope);
       }));
       return results
         .filter((x) => x.status === 'fulfilled')
         .flatMap((x) => x.value)
         .map((n) => ({ ...n, tags: categorize(n) }))
         .sort((a, b) => new Date(b.published || 0) - new Date(a.published || 0))
-        .slice(0, 60);
+        .slice(0, 90);
     }, NEWS_TTL);
 
     const cat = String(req.query.category || 'all').toLowerCase();
-    const filtered = cat === 'all' ? items : items.filter((n) => n.tags.includes(cat));
+    const scope = ['local', 'global'].includes(String(req.query.scope)) ? String(req.query.scope) : 'all';
+    const filtered = items.filter((n) => {
+      if (scope !== 'all' && n.scope !== scope) return false;
+      if (cat !== 'all' && !n.tags.includes(cat)) return false;
+      return true;
+    });
 
     res.json({
-      items: filtered.slice(0, 24),
+      items: filtered.slice(0, 30),
       total: filtered.length,
       category: cat,
+      scope,
       categories: NEWS_CATEGORIES,
-      sources: NEWS_FEEDS.map((f) => f.name),
+      sources: NEWS_FEEDS.filter((f) => scope === 'all' || f.scope === scope).map((f) => f.name),
     });
   } catch (e) {
     res.status(502).json({ error: 'Gagal mengambil berita pasar', detail: String(e.message) });
   }
-});
+}
+
+/* ================= ANALISIS TEKNIKAL ================= */
+
+function sma(values, period) {
+  if (values.length < period) return null;
+  const slice = values.slice(-period);
+  return slice.reduce((a, b) => a + b, 0) / period;
+}
+
+function rsi(values, period = 14) {
+  if (values.length < period + 1) return null;
+  let gain = 0;
+  let loss = 0;
+  for (let i = values.length - period; i < values.length; i += 1) {
+    const diff = values[i] - values[i - 1];
+    if (diff >= 0) gain += diff;
+    else loss -= diff;
+  }
+  const avgGain = gain / period;
+  const avgLoss = loss / period;
+  if (avgLoss === 0) return 100;
+  const rs = avgGain / avgLoss;
+  return 100 - 100 / (1 + rs);
+}
+
+function round(v, digits = 2) {
+  if (v === null || v === undefined || Number.isNaN(v)) return null;
+  return Number(v.toFixed(digits));
+}
+
+async function fetchSeries(symbol, interval = '1day', outputsize = 120) {
+  rateGate();
+  const url = `${BASE}/time_series?symbol=${encodeURIComponent(symbol)}&interval=${interval}&outputsize=${outputsize}&apikey=${KEY}`;
+  const resp = await fetch(url, { signal: AbortSignal.timeout(12000) });
+  const json = await resp.json();
+  if (json.status === 'error' || json.code) throw new Error(json.message || `Error ${json.code}`);
+  return (json.values || []).slice().reverse();
+}
+
+function buildAnalysis(s, rows) {
+  const closes = rows.map((x) => Number(x.close)).filter((n) => Number.isFinite(n));
+  const last = closes[closes.length - 1] || 0;
+  const prev = closes[closes.length - 2] || last;
+  const sma20 = sma(closes, 20);
+  const sma50 = sma(closes, 50);
+  const rsi14 = rsi(closes, 14);
+  const window = rows.slice(-20);
+  const resistance = Math.max(...window.map((x) => Number(x.high)));
+  const support = Math.min(...window.map((x) => Number(x.low)));
+  const digits = last < 10 ? 4 : 2;
+
+  let score = 0;
+  if (sma20) score += last > sma20 ? 1 : -1;
+  if (sma50) score += last > sma50 ? 1 : -1;
+  if (sma20 && sma50) score += sma20 > sma50 ? 1 : -1;
+  if (rsi14 !== null) {
+    if (rsi14 >= 70) score -= 1;
+    else if (rsi14 <= 30) score += 1;
+  }
+
+  const signal = score >= 2 ? 'buy' : score <= -2 ? 'sell' : 'neutral';
+  const trend = sma20 && sma50
+    ? (sma20 > sma50 ? 'uptrend' : sma20 < sma50 ? 'downtrend' : 'sideways')
+    : 'sideways';
+
+  return {
+    symbol: s.symbol,
+    short: s.short,
+    label: s.label,
+    group: s.group,
+    price: round(last, digits),
+    change: round(last - prev, digits),
+    percent: round(prev ? ((last - prev) / prev) * 100 : 0, 2),
+    sma20: round(sma20, digits),
+    sma50: round(sma50, digits),
+    rsi14: round(rsi14, 1),
+    support: round(support, digits),
+    resistance: round(resistance, digits),
+    trend,
+    signal,
+    score,
+    series: closes.slice(-40).map((v) => round(v, digits)),
+    updatedAt: rows[rows.length - 1]?.datetime || null,
+    source: 'Twelve Data',
+  };
+}
+
+async function analysisHandler(req, res) {
+  const short = String(req.query.symbol || 'XAUUSD').toUpperCase();
+  const s = SYMBOLS.find((x) => x.short === short) || SYMBOLS[0];
+  try {
+    const rows = await cached(`series:${s.symbol}`, () => fetchSeries(s.symbol), ANALYSIS_TTL);
+    res.json(buildAnalysis(s, rows));
+  } catch (e) {
+    /* Bila kuota menit habis, pakai data lama yang masih tersimpan. */
+    const stale = cache.get(`series:${s.symbol}`);
+    if (stale && Date.now() - stale.at < STALE_TTL) {
+      return res.json({ ...buildAnalysis(s, stale.value), stale: true });
+    }
+    res.status(502).json({ error: 'Gagal memuat analisis', detail: String(e.message).slice(0, 120) });
+  }
+}
+
+async function analysisListHandler(req, res) {
+  const targets = SYMBOLS.filter((s) => s.group !== 'crypto').slice(0, 4);
+  const out = [];
+  let fetched = 0;
+  for (const s of targets) {
+    const hit = cache.get(`series:${s.symbol}`);
+    if (hit) {
+      out.push(buildAnalysis(s, hit.value));
+      continue;
+    }
+    /* Isi cache bertahap: maksimal satu simbol baru per request agar
+       kuota Twelve Data tidak habis sekaligus. */
+    if (fetched >= 1) continue;
+    try {
+      const rows = await cached(`series:${s.symbol}`, () => fetchSeries(s.symbol), ANALYSIS_TTL);
+      out.push(buildAnalysis(s, rows));
+      fetched += 1;
+    } catch {
+      /* lewati simbol yang gagal agar daftar tetap tampil */
+    }
+  }
+  res.json({ items: out, total: targets.length, source: 'Twelve Data' });
+}
+
+r.get('/quotes', authRequired, quotesHandler);
+r.get('/quotes/warm', authRequired, warmHandler);
+r.get('/calendar', authRequired, calendarHandler);
+r.get('/news', authRequired, newsHandler);
+r.get('/analysis', authRequired, analysisHandler);
+r.get('/analysis/list', authRequired, analysisListHandler);
+
+/* Router publik untuk situs trader (tanpa login dashboard). */
+export const publicMarket = Router();
+publicMarket.get('/quotes', quotesHandler);
+publicMarket.get('/calendar', calendarHandler);
+publicMarket.get('/news', newsHandler);
+publicMarket.get('/analysis', analysisHandler);
+publicMarket.get('/analysis/list', analysisListHandler);
 
 export default r;

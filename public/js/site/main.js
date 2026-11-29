@@ -1,0 +1,109 @@
+import { api, store } from './api.js';
+import { icons } from './icons.js';
+import { toast } from './ui.js';
+import { initials, esc } from './utils.js';
+import { renderHome } from './pages/home.js';
+import { renderMarket } from './pages/market.js';
+import { renderNews } from './pages/news.js';
+import { renderCalendar } from './pages/calendar.js';
+import { renderTools } from './pages/tools.js';
+import { renderAi } from './pages/ai.js';
+import { renderAccount } from './pages/account.js';
+
+const ROUTES = {
+  home: { title: 'Beranda', render: renderHome, nav: 'home', icon: 'home' },
+  market: { title: 'Pasar', render: renderMarket, nav: 'market', icon: 'chart' },
+  news: { title: 'Berita', render: renderNews, nav: 'news', icon: 'news' },
+  tools: { title: 'Tools', render: renderTools, nav: 'tools', icon: 'target' },
+  ai: { title: 'Entry AI', render: renderAi, nav: 'ai', icon: 'sparkle' },
+  calendar: { title: 'Kalender', render: renderCalendar, nav: 'market', icon: 'calendar' },
+  account: { title: 'Akun', render: renderAccount, nav: null, icon: 'user' },
+};
+
+const NAV = [
+  { id: 'home', label: 'Beranda', icon: 'home' },
+  { id: 'market', label: 'Pasar', icon: 'chart' },
+  { id: 'news', label: 'Berita', icon: 'news' },
+  { id: 'tools', label: 'Tools', icon: 'target' },
+  { id: 'ai', label: 'AI', icon: 'sparkle' },
+];
+
+const root = document.getElementById('site');
+let current = 'home';
+let cleanup = null;
+
+function routeFromHash() {
+  const h = location.hash.replace('#/', '').split('?')[0];
+  return ROUTES[h] ? h : 'home';
+}
+
+function shell() {
+  const user = store.user;
+  return `
+    <div class="app">
+      <header class="topbar">
+        <a class="brand" href="#/home">
+          <img src="/img/logo-mark.png" alt="" class="brand-mark" />
+          <img src="/img/logo-word-white.png" alt="Entry Market" class="brand-word" />
+        </a>
+        <div class="topbar-actions">
+          <a class="icon-btn" href="#/calendar" aria-label="Kalender ekonomi">${icons.calendar}</a>
+          <a class="icon-btn" href="#/account" aria-label="Akun">
+            ${user ? `<span class="avatar-xs">${initials(user.name)}</span>` : icons.user}
+          </a>
+        </div>
+      </header>
+
+      <main id="view" class="view"></main>
+
+      <nav class="tabbar">
+        ${NAV.map((n) => `
+          <a class="tab" data-nav="${n.id}" href="#/${n.id}">
+            <span class="tab-ico">${icons[n.icon]}</span>
+            <span class="tab-label">${n.label}</span>
+          </a>`).join('')}
+      </nav>
+    </div>`;
+}
+
+function paintNav(route) {
+  const nav = ROUTES[route]?.nav;
+  document.querySelectorAll('.tab').forEach((el) => {
+    el.classList.toggle('active', el.dataset.nav === nav);
+  });
+}
+
+async function navigate(route) {
+  const def = ROUTES[route] || ROUTES.home;
+  current = route;
+  if (typeof cleanup === 'function') { cleanup(); cleanup = null; }
+  paintNav(route);
+  const view = document.getElementById('view');
+  view.innerHTML = '';
+  view.scrollTop = 0;
+  window.scrollTo({ top: 0 });
+  try {
+    const result = await def.render(view, {
+      navigate,
+      user: store.user,
+      setCleanup: (fn) => { cleanup = fn; },
+    });
+    if (typeof result === 'function') cleanup = result;
+  } catch (error) {
+    view.innerHTML = `<div class="page"><div class="empty">${esc(error.message)}</div></div>`;
+  }
+}
+
+function boot() {
+  root.innerHTML = shell();
+  navigate(routeFromHash());
+}
+
+window.addEventListener('hashchange', () => navigate(routeFromHash()));
+window.addEventListener('site:logout', () => {
+  store.clear();
+  toast('Anda telah keluar', 'success');
+  navigate('account');
+});
+
+boot();

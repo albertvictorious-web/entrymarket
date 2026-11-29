@@ -31,6 +31,7 @@ async function ensureIndexes(database) {
   await database.collection('announcements').createIndex({ tenantId: 1, createdAt: -1 });
   await database.collection('tenants').createIndex({ slug: 1 }, { unique: true });
   await database.collection('tenants').createIndex({ subscriptionStatus: 1, expiresAt: 1 });
+  await database.collection('traders').createIndex({ email: 1 }, { unique: true });
   await migrateTenants(database);
 }
 

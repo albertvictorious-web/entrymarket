@@ -1,0 +1,183 @@
+import { getQuotes, getAnalysisList, getNews, getCalendar, SESSIONS, sessionState } from '../data.js';
+import { icons } from '../icons.js';
+import { esc, fmtPrice, timeAgo } from '../utils.js';
+import { sparkline, skeleton } from '../ui.js';
+
+const SIGNAL = {
+  buy: { label: 'Buy', cls: 'up' },
+  sell: { label: 'Sell', cls: 'down' },
+  neutral: { label: 'Netral', cls: 'flat' },
+};
+
+export async function renderHome(view, ctx) {
+  const user = ctx.user;
+  view.innerHTML = `<div class="page">
+    <section class="hero-home">
+      <div class="hero-greet">
+        <span class="hero-eyebrow">${icons.globe} Terminal Trader</span>
+        <h1>${user ? `Halo, ${esc(user.name.split(' ')[0])}` : 'Selamat datang di Entry Market'}</h1>
+        <p>Berita global & lokal, analisis teknikal, kalender ekonomi, dan Entry AI dalam satu tempat.</p>
+      </div>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-sm" href="#/ai">${icons.sparkle} Tanya Entry AI</a>
+        <a class="btn btn-glass btn-sm" href="#/market">${icons.chart} Lihat Pasar</a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Harga Pasar</h2>
+        <a class="link-more" href="#/market">Semua ${icons.chevronRight}</a>
+      </div>
+      <div class="ticker-strip" id="home-ticker">${skeleton(64)}</div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Sesi Trading</h2>
+        <a class="link-more" href="#/tools">Detail ${icons.chevronRight}</a>
+      </div>
+      <div class="session-chips" id="home-sessions"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Analisis Hari Ini</h2>
+        <a class="link-more" href="#/market">Analisis ${icons.chevronRight}</a>
+      </div>
+      <div class="analysis-scroll" id="home-analysis">${skeleton(120)}</div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Agenda Ekonomi</h2>
+        <a class="link-more" href="#/calendar">Kalender ${icons.chevronRight}</a>
+      </div>
+      <div class="card" id="home-calendar">${skeleton(110)}</div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Berita Terbaru</h2>
+        <a class="link-more" href="#/news">Semua ${icons.chevronRight}</a>
+      </div>
+      <div id="home-news">${skeleton(140)}</div>
+    </section>
+
+    <div class="site-foot">Entry Market | PT. Sosial Grow Media Connection</div>
+  </div>`;
+
+  paintSessions(view);
+  const timer = setInterval(() => paintSessions(view), 30000);
+
+  loadTicker(view);
+  loadAnalysis(view);
+  loadCalendar(view);
+  loadNews(view);
+
+  return () => clearInterval(timer);
+}
+
+function paintSessions(view) {
+  const box = view.querySelector('#home-sessions');
+  if (!box) return;
+  const now = new Date();
+  box.innerHTML = SESSIONS.map((s) => {
+    const { isOpen } = sessionState(s, now);
+    const local = new Date(now.toLocaleString('en-US', { timeZone: s.tz }))
+      .toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    return `<div class="session-chip ${isOpen ? 'open' : ''}">
+      <span class="sc-flag">${s.flag}</span>
+      <div class="sc-info">
+        <strong>${s.name}</strong>
+        <span>${local} lokal</span>
+      </div>
+      <span class="sc-state">${isOpen ? 'Open' : 'Closed'}</span>
+    </div>`;
+  }).join('');
+}
+
+async function loadTicker(view) {
+  const box = view.querySelector('#home-ticker');
+  try {
+    const quotes = await getQuotes();
+    const top = quotes.slice(0, 6);
+    box.innerHTML = top.map((q) => {
+      const up = q.percent >= 0;
+      return `<a class="ticker-card" href="#/market">
+        <span class="tc-sym">${esc(q.short)}</span>
+        <span class="tc-price">${fmtPrice(q.price)}</span>
+        <span class="tc-chg ${up ? 'up' : 'down'}">${up ? '+' : ''}${q.percent.toFixed(2)}%</span>
+      </a>`;
+    }).join('');
+  } catch (e) {
+    box.innerHTML = `<div class="empty-sm">${esc(e.message)}</div>`;
+  }
+}
+
+async function loadAnalysis(view) {
+  const box = view.querySelector('#home-analysis');
+  try {
+    const items = await getAnalysisList();
+    if (!items.length) { box.innerHTML = '<div class="empty-sm">Analisis belum tersedia</div>'; return; }
+    box.innerHTML = items.map((a) => {
+      const sig = SIGNAL[a.signal] || SIGNAL.neutral;
+      return `<a class="analysis-card" href="#/market">
+        <div class="ac-head">
+          <strong>${esc(a.short)}</strong>
+          <span class="pill ${sig.cls}">${sig.label}</span>
+        </div>
+        <div class="ac-price">${fmtPrice(a.price)}</div>
+        <div class="ac-chg ${a.percent >= 0 ? 'up' : 'down'}">${a.percent >= 0 ? '+' : ''}${a.percent}%</div>
+        <div class="ac-spark">${sparkline(a.series, { width: 200, height: 54, id: `h-${a.short}`, color: a.percent >= 0 ? '#16a34a' : '#e11d48' })}</div>
+        <div class="ac-meta">RSI ${a.rsi14 ?? '—'} · ${esc(a.trend)}</div>
+      </a>`;
+    }).join('');
+  } catch (e) {
+    box.innerHTML = `<div class="empty-sm">${esc(e.message)}</div>`;
+  }
+}
+
+async function loadCalendar(view) {
+  const box = view.querySelector('#home-calendar');
+  try {
+    const data = await getCalendar({ impact: 'high' });
+    const events = (data.events || []).slice(0, 4);
+    box.innerHTML = events.length ? events.map((e) => `
+      <div class="cal-mini">
+        <span class="cm-time">${e.time}</span>
+        <span class="cm-cur">${esc(e.currency)}</span>
+        <span class="cm-event">${esc(e.event)}</span>
+        <span class="impact-dot ${e.impact}"></span>
+      </div>`).join('') : '<div class="empty-sm">Tidak ada agenda high impact hari ini</div>';
+  } catch (e) {
+    box.innerHTML = `<div class="empty-sm">${esc(e.message)}</div>`;
+  }
+}
+
+async function loadNews(view) {
+  const box = view.querySelector('#home-news');
+  try {
+    const data = await getNews({ scope: 'all' });
+    const items = (data.items || []).slice(0, 4);
+    box.innerHTML = items.map((n) => `
+      <a class="news-card has-thumb" href="${esc(n.link)}" target="_blank" rel="noopener">
+        <div class="nc-thumb">
+          ${n.image
+            ? `<img src="${esc(n.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('no-img');this.remove()" />`
+            : ''}
+          <span class="nc-thumb-fallback">${icons.news}</span>
+        </div>
+        <div class="nc-content">
+          <div class="nc-top">
+            <span class="nc-src">${esc(n.source)}</span>
+            <span class="nc-scope ${n.scope}">${n.scope === 'local' ? 'Lokal' : 'Global'}</span>
+          </div>
+          <h3>${esc(n.title)}</h3>
+          <span class="nc-time">${timeAgo(n.published)}</span>
+        </div>
+      </a>`).join('') || '<div class="empty-sm">Belum ada berita</div>';
+  } catch (e) {
+    box.innerHTML = `<div class="empty-sm">${esc(e.message)}</div>`;
+  }
+}

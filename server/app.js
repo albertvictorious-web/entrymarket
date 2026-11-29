@@ -14,6 +14,9 @@ import regLinkRoutes from './routes/reglinks.js';
 import aiRoutes from './routes/ai.js';
 import settingsRoutes from './routes/settings.js';
 import masterRoutes from './routes/master.js';
+import traderRoutes from './routes/traders.js';
+import publicAiRoutes from './routes/publicAi.js';
+import { publicMarket } from './routes/market.js';
 import { authRequired, tenantOnly } from './auth.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -28,6 +31,9 @@ export function createApp() {
 
   app.use('/api/auth', authRoutes);
   app.use('/api/master', masterRoutes);
+  app.use('/api/traders', traderRoutes);
+  app.use('/api/public/market', publicMarket);
+  app.use('/api/public/ai', publicAiRoutes);
   app.use('/api/dashboard', authRequired, tenantOnly, dashboardRoutes);
   app.use('/api/leads', authRequired, tenantOnly, leadRoutes);
   app.use('/api/appointments', authRequired, tenantOnly, appointmentRoutes);
@@ -42,6 +48,11 @@ export function createApp() {
   app.use('/api', authRequired, tenantOnly, dashboardRoutes);
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'Endpoint tidak ditemukan' }));
+
+  /* Situs publik untuk trader (mobile-first) */
+  app.get(['/site', '/site/*splat'], (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'public', 'site.html'));
+  });
 
   app.use((req, res, next) => {
     if (req.method !== 'GET') return next();
