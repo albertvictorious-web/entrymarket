@@ -3,6 +3,7 @@ import { icons } from '../icons.js';
 import { esc, fmtPrice, timeAgo } from '../utils.js';
 import { sparkline, skeleton, openSheet } from '../ui.js';
 import { t, i18n } from '../i18n.js';
+import { tradingTerminal, mountTradingTerminal } from '../terminal.js';
 
 const SIGNAL = {
   buy: { label: 'Buy', cls: 'up' },
@@ -47,6 +48,8 @@ export async function renderHome(view, ctx) {
         <a class="btn btn-glass btn-sm" href="#/market">${icons.chart} ${t('Lihat Pasar')}</a>
       </div>
     </section>
+
+    ${tradingTerminal()}
 
     <section class="section">
       <div class="section-head">
@@ -110,6 +113,7 @@ export async function renderHome(view, ctx) {
   </div>`;
 
   view.querySelector('[data-promo]')?.addEventListener('click', openPromo);
+  const stopTerminal = mountTradingTerminal(view);
 
   paintSessions(view);
   const timer = setInterval(() => paintSessions(view), 30000);
@@ -119,7 +123,10 @@ export async function renderHome(view, ctx) {
   loadCalendar(view);
   loadNews(view);
 
-  return () => clearInterval(timer);
+  return () => {
+    clearInterval(timer);
+    stopTerminal();
+  };
 }
 
 function paintSessions(view) {
