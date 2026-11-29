@@ -257,7 +257,7 @@ img { max-width: 100%; display: block; }
   padding: 20px 20px 18px;
   border-bottom: 1px solid var(--line);
 }
-.sidebar-brand img { height: 30px; width: auto; }
+.sidebar-brand img { height: 30px; width: auto; filter: none; }
 .sidebar-brand .brand-text { display: none; }
 
 .nav { padding: 14px 12px; overflow-y: auto; flex: 1; }
@@ -2356,7 +2356,7 @@ body {
   border-right: 1px solid var(--line);
 }
 .sidebar-brand { border-bottom: 1px solid var(--line); }
-.sidebar-brand img { opacity: 0.95; }
+.sidebar-brand img { opacity: 1; filter: none; }
 
 .nav-label { color: var(--text-3); }
 .nav-item { color: var(--text-2); }
