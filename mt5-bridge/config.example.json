@@ -1,0 +1,12 @@
+{
+  "api_base": "https://entrymarket.vercel.app",
+  "bridge_token": "ISI_DENGAN_MT5_BRIDGE_TOKEN",
+  "mt5_path": "C:\\Program Files\\MetaTrader 5\\terminal64.exe",
+  "mt5_login": 0,
+  "mt5_password": "",
+  "mt5_server": "",
+  "poll_seconds": 5,
+  "heartbeat_seconds": 30,
+  "magic": 20261130,
+  "deviation": 20
+}

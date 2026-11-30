@@ -16,7 +16,7 @@ import settingsRoutes from './routes/settings.js';
 import masterRoutes from './routes/master.js';
 import traderRoutes from './routes/traders.js';
 import publicAiRoutes from './routes/publicAi.js';
-import aiTradingRoutes from './routes/aiTrading.js';
+import aiTradingRoutes, { bridge as mt5BridgeRoutes } from './routes/aiTrading.js';
 import { publicMarket } from './routes/market.js';
 import { authRequired, tenantOnly } from './auth.js';
 import { traderRequired } from './routes/traders.js';
@@ -47,6 +47,8 @@ export function createApp() {
   app.use('/api/ai', authRequired, tenantOnly, aiRoutes);
   app.use('/api/settings', authRequired, tenantOnly, settingsRoutes);
   /* AI Trading System — aplikasi terpisah, sesi trader sendiri */
+  /* Bridge MT5 memakai token sendiri (x-bridge-token), bukan sesi trader. */
+  app.use('/api/ai-trading/bridge', mt5BridgeRoutes);
   app.use('/api/ai-trading', traderRequired, aiTradingRoutes);
   // Alias root-level: /api/nmi, /api/leaderboard (dipakai frontend)
   app.use('/api', authRequired, tenantOnly, dashboardRoutes);

@@ -9,6 +9,9 @@ import { SYMBOLS, fetchSeries, round } from './market.js';
    ============================================================ */
 
 const r = Router();
+/* Router terpisah untuk bridge MT5: diautentikasi dengan x-bridge-token,
+   bukan sesi trader, sehingga tidak boleh ikut middleware traderRequired. */
+const bridge = Router();
 
 export const DEMO_ONLY = true;
 
@@ -595,7 +598,7 @@ function bridgeAuthorized(req) {
 }
 
 /* Heartbeat dari bridge: menandai akun real terhubung + sinkron balance/equity. */
-r.post('/bridge/heartbeat', async (req, res) => {
+bridge.post('/heartbeat', async (req, res) => {
   if (!bridgeAuthorized(req)) return res.status(401).json({ error: 'Bridge token tidak valid' });
   const db = getDb();
   const { login, broker, balance, equity, currency, version } = req.body || {};
@@ -615,7 +618,7 @@ r.post('/bridge/heartbeat', async (req, res) => {
 });
 
 /* Bridge mengambil order yang menunggu eksekusi nyata. */
-r.get('/bridge/orders', async (req, res) => {
+bridge.get('/orders', async (req, res) => {
   if (!bridgeAuthorized(req)) return res.status(401).json({ error: 'Bridge token tidak valid' });
   const db = getDb();
   const rows = await db.collection('ai_bridge_orders').find({ status: 'queued' }).sort({ createdAt: 1 }).limit(20).toArray();
@@ -623,7 +626,7 @@ r.get('/bridge/orders', async (req, res) => {
 });
 
 /* Bridge melaporkan hasil eksekusi order nyata. */
-r.post('/bridge/orders/:id/result', async (req, res) => {
+bridge.post('/orders/:id/result', async (req, res) => {
   if (!bridgeAuthorized(req)) return res.status(401).json({ error: 'Bridge token tidak valid' });
   const db = getDb();
   const { ObjectId } = await import('mongodb');
@@ -854,4 +857,5 @@ r.get('/performance', async (req, res) => {
   });
 });
 
+export { bridge };
 export default r;
