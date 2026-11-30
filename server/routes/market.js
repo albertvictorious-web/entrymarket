@@ -309,13 +309,13 @@ async function newsHandler(req, res) {
 
 /* ================= ANALISIS TEKNIKAL ================= */
 
-function sma(values, period) {
+export function sma(values, period) {
   if (values.length < period) return null;
   const slice = values.slice(-period);
   return slice.reduce((a, b) => a + b, 0) / period;
 }
 
-function rsi(values, period = 14) {
+export function rsi(values, period = 14) {
   if (values.length < period + 1) return null;
   let gain = 0;
   let loss = 0;
@@ -331,12 +331,12 @@ function rsi(values, period = 14) {
   return 100 - 100 / (1 + rs);
 }
 
-function round(v, digits = 2) {
+export function round(v, digits = 2) {
   if (v === null || v === undefined || Number.isNaN(v)) return null;
   return Number(v.toFixed(digits));
 }
 
-async function fetchSeries(symbol, interval = '1day', outputsize = 120) {
+export async function fetchSeries(symbol, interval = '1day', outputsize = 120) {
   rateGate();
   const url = `${BASE}/time_series?symbol=${encodeURIComponent(symbol)}&interval=${interval}&outputsize=${outputsize}&apikey=${KEY}`;
   const resp = await fetch(url, { signal: AbortSignal.timeout(12000) });
@@ -345,7 +345,7 @@ async function fetchSeries(symbol, interval = '1day', outputsize = 120) {
   return (json.values || []).slice().reverse();
 }
 
-function buildAnalysis(s, rows) {
+export function buildAnalysis(s, rows) {
   const closes = rows.map((x) => Number(x.close)).filter((n) => Number.isFinite(n));
   const last = closes[closes.length - 1] || 0;
   const prev = closes[closes.length - 2] || last;

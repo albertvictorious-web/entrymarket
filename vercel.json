@@ -21,6 +21,14 @@
     {
       "source": "/site/(.*)",
       "destination": "/site.html"
+    },
+    {
+      "source": "/ai",
+      "destination": "/ai.html"
+    },
+    {
+      "source": "/ai/(.*)",
+      "destination": "/ai.html"
     }
   ],
   "regions": [

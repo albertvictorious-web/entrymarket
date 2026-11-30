@@ -16,8 +16,10 @@ import settingsRoutes from './routes/settings.js';
 import masterRoutes from './routes/master.js';
 import traderRoutes from './routes/traders.js';
 import publicAiRoutes from './routes/publicAi.js';
+import aiTradingRoutes from './routes/aiTrading.js';
 import { publicMarket } from './routes/market.js';
 import { authRequired, tenantOnly } from './auth.js';
+import { traderRequired } from './routes/traders.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -44,6 +46,8 @@ export function createApp() {
   app.use('/api/reglinks', authRequired, tenantOnly, regLinkRoutes);
   app.use('/api/ai', authRequired, tenantOnly, aiRoutes);
   app.use('/api/settings', authRequired, tenantOnly, settingsRoutes);
+  /* AI Trading System — aplikasi terpisah, sesi trader sendiri */
+  app.use('/api/ai-trading', traderRequired, aiTradingRoutes);
   // Alias root-level: /api/nmi, /api/leaderboard (dipakai frontend)
   app.use('/api', authRequired, tenantOnly, dashboardRoutes);
 
@@ -52,6 +56,11 @@ export function createApp() {
   /* Situs publik untuk trader (mobile-first) */
   app.get(['/site', '/site/*splat'], (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'public', 'site.html'));
+  });
+
+  /* AI Trading System — aplikasi mandiri, terpisah dari dashboard internal */
+  app.get(['/ai', '/ai/*splat'], (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'public', 'ai.html'));
   });
 
   app.use((req, res, next) => {
