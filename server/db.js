@@ -36,6 +36,8 @@ async function ensureIndexes(database) {
   await database.collection('ai_positions').createIndex({ ownerId: 1, status: 1 });
   await database.collection('ai_trades').createIndex({ ownerId: 1, closedAt: -1 });
   await database.collection('ai_settings').createIndex({ ownerId: 1 }, { unique: true });
+  await database.collection('ai_bridge_orders').createIndex({ status: 1, createdAt: 1 });
+  await database.collection('ai_bridge_orders').createIndex({ ownerId: 1, createdAt: -1 });
   await migrateTenants(database);
 }
 

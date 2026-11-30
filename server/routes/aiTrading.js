@@ -499,10 +499,11 @@ r.get('/overview', async (req, res) => {
         login: a.login,
         currency: a.currency,
         balance: a.balance,
-        equity: a.balance + positions.filter((p) => String(p.accountId) === String(a._id)).reduce((s, p) => s + (p.pnl || 0), 0),
+        equity: a.equity ?? a.balance + positions.filter((p) => String(p.accountId) === String(a._id)).reduce((s, p) => s + (p.pnl || 0), 0),
         status: a.status,
         autoTrading: a.autoTrading !== false,
         demo: a.demo !== false,
+        bridgeConnected: Boolean(a.bridge?.connected),
       })),
       stats: {
         totalAccounts: accounts.length,
@@ -554,8 +555,14 @@ r.get('/accounts', async (req, res) => {
 
 r.post('/accounts', async (req, res) => {
   const db = getDb();
-  const { name, broker, server, login, password, balance, currency } = req.body || {};
+  const { name, broker, server, login, password, balance, currency, accountType, leverage, confirmReal } = req.body || {};
   if (!name || !broker || !login) return res.status(400).json({ error: 'Nama, broker, dan login wajib diisi' });
+
+  const isReal = accountType === 'real';
+  if (isReal && confirmReal !== true) {
+    return res.status(400).json({ error: 'Konfirmasi akun REAL wajib dicentang' });
+  }
+
   const doc = {
     ownerId: ownerOf(req),
     name: String(name).slice(0, 60),
@@ -563,22 +570,76 @@ r.post('/accounts', async (req, res) => {
     server: String(server || '').slice(0, 60),
     login: String(login).slice(0, 40),
     passwordHash: password ? Buffer.from(String(password)).toString('base64') : null,
-    balance: Number(balance) || 10000,
+    balance: Number(balance) || (isReal ? 0 : 10000),
     currency: currency || 'USD',
-    demo: true,
-    status: 'connected',
-    autoTrading: true,
+    leverage: leverage ? String(leverage).slice(0, 12) : '',
+    demo: !isReal,
+    /* Akun real belum bisa dieksekusi sampai bridge MT5 terhubung. */
+    status: isReal ? 'pending' : 'connected',
+    bridge: isReal ? { connected: false, lastSeenAt: null, version: '' } : null,
+    autoTrading: !isReal,
     createdAt: new Date(),
   };
   const out = await db.collection('ai_accounts').insertOne(doc);
   res.status(201).json({ id: String(out.insertedId), ...doc, passwordHash: undefined });
 });
 
+/* ---------- Bridge MT5 (koneksi akun real) ---------- */
+
+const BRIDGE_TOKEN = process.env.MT5_BRIDGE_TOKEN || '';
+
+function bridgeAuthorized(req) {
+  if (!BRIDGE_TOKEN) return false;
+  const header = req.headers['x-bridge-token'] || '';
+  return header === BRIDGE_TOKEN;
+}
+
+/* Heartbeat dari bridge: menandai akun real terhubung + sinkron balance/equity. */
+r.post('/bridge/heartbeat', async (req, res) => {
+  if (!bridgeAuthorized(req)) return res.status(401).json({ error: 'Bridge token tidak valid' });
+  const db = getDb();
+  const { login, broker, balance, equity, currency, version } = req.body || {};
+  if (!login) return res.status(400).json({ error: 'login wajib diisi' });
+  const account = await db.collection('ai_accounts').findOne({ login: String(login), demo: false });
+  if (!account) return res.status(404).json({ error: 'Akun real tidak terdaftar' });
+  const patch = {
+    status: 'connected',
+    bridge: { connected: true, lastSeenAt: new Date(), version: String(version || '').slice(0, 40) },
+  };
+  if (Number.isFinite(Number(balance))) patch.balance = Number(balance);
+  if (Number.isFinite(Number(equity))) patch.equity = Number(equity);
+  if (currency) patch.currency = String(currency).slice(0, 8);
+  if (broker) patch.broker = String(broker).slice(0, 60);
+  await db.collection('ai_accounts').updateOne({ _id: account._id }, { $set: patch });
+  res.json({ ok: true, accountId: String(account._id) });
+});
+
+/* Bridge mengambil order yang menunggu eksekusi nyata. */
+r.get('/bridge/orders', async (req, res) => {
+  if (!bridgeAuthorized(req)) return res.status(401).json({ error: 'Bridge token tidak valid' });
+  const db = getDb();
+  const rows = await db.collection('ai_bridge_orders').find({ status: 'queued' }).sort({ createdAt: 1 }).limit(20).toArray();
+  res.json({ orders: rows.map((o) => ({ ...o, _id: String(o._id) })) });
+});
+
+/* Bridge melaporkan hasil eksekusi order nyata. */
+r.post('/bridge/orders/:id/result', async (req, res) => {
+  if (!bridgeAuthorized(req)) return res.status(401).json({ error: 'Bridge token tidak valid' });
+  const db = getDb();
+  const { ObjectId } = await import('mongodb');
+  const { ok, ticket, price, error } = req.body || {};
+  await db.collection('ai_bridge_orders').updateOne(
+    { _id: new ObjectId(req.params.id) },
+    { $set: { status: ok ? 'filled' : 'failed', ticket: ticket || null, price: Number(price) || null, error: error || null, completedAt: new Date() } },
+  );
+  res.json({ ok: true });
+});
+
 r.patch('/accounts/:id', async (req, res) => {
   const db = getDb();
   const { ObjectId } = await import('mongodb');
   const patch = {};
-  ['name', 'broker', 'server', 'login', 'currency'].forEach((k) => {
+  ['name', 'broker', 'server', 'login', 'currency', 'leverage'].forEach((k) => {
     if (req.body?.[k] !== undefined) patch[k] = String(req.body[k]).slice(0, 60);
   });
   if (req.body?.balance !== undefined) patch.balance = Number(req.body.balance) || 0;
@@ -639,6 +700,32 @@ r.post('/signals/:id/execute', async (req, res) => {
       const todayPnl = trades.filter((t) => (t.closedAt || '').slice(0, 10) === today).reduce((a, x) => a + (x.pnl || 0), 0);
       const check = validateRisk({ account, signal, settings, openPositions, todayPnl });
 
+      /* Akun REAL: order tidak dieksekusi di sini, tetapi diantrikan untuk
+         bridge MT5. Tanpa bridge terhubung, order ditolak. */
+      if (!account.demo) {
+        const bridgeUp = Boolean(account.bridge?.connected);
+        if (!bridgeUp) {
+          check.approved = false;
+          check.lot = 0;
+          check.reasons = [...check.reasons, 'Bridge MT5 belum terhubung untuk akun real ini'];
+        } else if (check.approved) {
+          await db.collection('ai_bridge_orders').insertOne({
+            ownerId,
+            accountId: String(account._id),
+            login: account.login,
+            broker: account.broker,
+            symbol: signal.symbol,
+            direction: signal.direction,
+            lot: check.lot,
+            entry: signal.entry,
+            stopLoss: signal.stopLoss,
+            takeProfit: signal.takeProfit,
+            status: 'queued',
+            createdAt: new Date(),
+          });
+        }
+      }
+
       const execution = {
         ownerId,
         signalId: signal.id,
@@ -654,11 +741,11 @@ r.post('/signals/:id/execute', async (req, res) => {
         stopLoss: signal.stopLoss,
         takeProfit: signal.takeProfit,
         createdAt: new Date(),
-        demoOnly: DEMO_ONLY,
+        demoOnly: Boolean(account.demo),
       };
       await db.collection('ai_executions').insertOne(execution);
 
-      if (check.approved) {
+      if (check.approved && account.demo) {
         await db.collection('ai_positions').insertOne({
           ownerId,
           accountId: String(account._id),

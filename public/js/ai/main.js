@@ -8,6 +8,7 @@ import { renderAccounts } from './pages/accounts.js';
 import { renderPositions } from './pages/positions.js';
 import { renderRisk } from './pages/risk.js';
 import { renderPerformance } from './pages/performance.js';
+import { renderProfile } from './pages/profile.js';
 
 const ROUTES = {
   overview: { title: 'Overview', sub: 'Ringkasan akun & performa AI', icon: 'dashboard', render: renderOverview },
@@ -16,6 +17,7 @@ const ROUTES = {
   positions: { title: 'Posisi & Trade', sub: 'Posisi terbuka dan riwayat', icon: 'chart', render: renderPositions },
   risk: { title: 'Risk Engine', sub: 'Batas risiko & bobot sinyal', icon: 'shield', render: renderRisk },
   performance: { title: 'Performance', sub: 'Statistik per simbol & sesi', icon: 'trophy', render: renderPerformance },
+  profile: { title: 'Profil Akun', sub: 'Data diri, keamanan & sesi', icon: 'user', render: renderProfile },
 };
 
 const NAV = ['overview', 'signals', 'accounts', 'positions', 'risk', 'performance'];
@@ -45,10 +47,10 @@ function shell(user) {
         </nav>
         <div class="sidebar-foot">
           <div class="demo-note">${icons.info}<span>Mode DEMO — tidak ada order nyata ke broker.</span></div>
-          <button class="user-chip" id="logout-btn">
+          <button class="user-chip" id="profile-btn">
             <span class="avatar">${initials(user.name)}</span>
             <span class="meta"><strong>${esc(user.name)}</strong><span>${esc(user.email)}</span></span>
-            <span class="chip-ico">${icons.logout}</span>
+            <span class="chip-ico">${icons.chevronRight}</span>
           </button>
         </div>
       </aside>
@@ -65,6 +67,9 @@ function shell(user) {
           <div class="tb-right">
             <span class="demo-pill">DEMO ONLY</span>
             <span class="ai-status" id="ai-status">—</span>
+            <a class="tb-profile" href="#/profile" data-route="profile" aria-label="Profil akun">
+              <span class="avatar avatar-sm">${initials(user.name)}</span>
+            </a>
           </div>
         </header>
 
@@ -209,7 +214,7 @@ async function boot() {
       navigate(el.dataset.route);
     });
   });
-  root.querySelector('#logout-btn').addEventListener('click', logout);
+  root.querySelector('#profile-btn').addEventListener('click', () => navigate('profile'));
   await navigate(routeFromHash());
 }
 
