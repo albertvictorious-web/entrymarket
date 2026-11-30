@@ -12,6 +12,41 @@ const SIGNAL = {
 };
 
 export const PROMO_URL = 'https://user-id.doofinancial.com/signup/N2278348-a06';
+export const AI_APP_URL = '/ai';
+
+const AI_FEATURES = [
+  { icon: 'chart', title: 'Analisis Multi-Timeframe', desc: 'M15 dengan konfirmasi H1 & H4' },
+  { icon: 'target', title: 'Signal Scoring', desc: '6 komponen berbobot, transparan' },
+  { icon: 'shield', title: 'Risk Engine', desc: 'Lot otomatis & batas kerugian' },
+  { icon: 'globe', title: 'Multi-Akun', desc: 'Kelola banyak akun dalam satu layar' },
+];
+
+function aiCoverSection() {
+  return `<section class="section ai-cover-section">
+    <a class="ai-cover" href="${AI_APP_URL}" aria-label="${t('Buka AI Trading System')}">
+      <img class="ai-cover-img" src="/img/ai-trading-cover.jpg" alt="${t('AI Trading System Entry Market')}" loading="lazy" />
+      <span class="ai-cover-shade"></span>
+      <span class="ai-cover-top">
+        <span class="ai-cover-badge">${icons.sparkle} ${t('AI Trading System')}</span>
+        <span class="ai-cover-demo">${t('DEMO')}</span>
+      </span>
+      <span class="ai-cover-body">
+        <span class="ai-cover-title">${t('Trading dengan keputusan yang terukur, bukan tebakan.')}</span>
+        <span class="ai-cover-sub">${t('Hybrid AI menganalisis tren, struktur pasar, momentum, dan volatilitas — lalu menyusun skor sinyal serta ukuran lot yang sesuai risiko Anda.')}</span>
+        <span class="ai-cover-feats">
+          ${AI_FEATURES.map((f) => `<span class="ai-feat">
+            <span class="ai-feat-ico">${icons[f.icon]}</span>
+            <span class="ai-feat-txt"><strong>${t(f.title)}</strong><em>${t(f.desc)}</em></span>
+          </span>`).join('')}
+        </span>
+        <span class="ai-cover-cta">
+          <span class="btn btn-primary btn-sm">${icons.sparkle} ${t('Buka AI Trading System')}</span>
+          <span class="ai-cover-note">${t('Gratis · Mode demo · Tanpa order nyata')}</span>
+        </span>
+      </span>
+    </a>
+  </section>`;
+}
 
 export function openPromo() {
   openSheet({
@@ -55,6 +90,8 @@ export async function renderHome(view, ctx) {
     </a>
 
     ${tradingTerminal()}
+
+    ${aiCoverSection()}
 
     <section class="section">
       <div class="section-head">

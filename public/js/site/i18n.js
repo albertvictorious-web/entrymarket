@@ -211,6 +211,21 @@ const EN = {
   'Entry Market tidak bertanggung jawab atas kerugian yang timbul dari penggunaan informasi di situs ini.':
     'Entry Market is not liable for any losses arising from the use of information on this site.',
   'Saya mengerti': 'I understand',
+  'AI Trading System': 'AI Trading System',
+  'DEMO': 'DEMO',
+  'Buka AI Trading System': 'Open AI Trading System',
+  'Trading dengan keputusan yang terukur, bukan tebakan.': 'Trade on measured decisions, not guesses.',
+  'Hybrid AI menganalisis tren, struktur pasar, momentum, dan volatilitas — lalu menyusun skor sinyal serta ukuran lot yang sesuai risiko Anda.': 'Hybrid AI reads trend, market structure, momentum and volatility — then builds a signal score and position size that fits your risk.',
+  'Analisis Multi-Timeframe': 'Multi-Timeframe Analysis',
+  'M15 dengan konfirmasi H1 & H4': 'M15 confirmed by H1 & H4',
+  'Signal Scoring': 'Signal Scoring',
+  '6 komponen berbobot, transparan': '6 weighted, transparent components',
+  'Risk Engine': 'Risk Engine',
+  'Lot otomatis & batas kerugian': 'Auto lot & loss limits',
+  'Multi-Akun': 'Multi-Account',
+  'Kelola banyak akun dalam satu layar': 'Manage many accounts in one screen',
+  'Gratis · Mode demo · Tanpa order nyata': 'Free · Demo mode · No real orders',
+  'AI Trading System Entry Market': 'Entry Market AI Trading System',
 };
 
 const ZH = {
@@ -416,6 +431,21 @@ const ZH = {
   'Entry Market tidak bertanggung jawab atas kerugian yang timbul dari penggunaan informasi di situs ini.':
     'Entry Market 对因使用本站信息而产生的任何损失不承担责任。',
   'Saya mengerti': '我明白了',
+  'AI Trading System': 'AI 交易系统',
+  'DEMO': '演示',
+  'Buka AI Trading System': '打开 AI 交易系统',
+  'Trading dengan keputusan yang terukur, bukan tebakan.': '用可量化的决策交易，而不是猜测。',
+  'Hybrid AI menganalisis tren, struktur pasar, momentum, dan volatilitas — lalu menyusun skor sinyal serta ukuran lot yang sesuai risiko Anda.': '混合 AI 分析趋势、市场结构、动能与波动率，然后生成信号评分和符合您风险的仓位大小。',
+  'Analisis Multi-Timeframe': '多周期分析',
+  'M15 dengan konfirmasi H1 & H4': 'M15 结合 H1 与 H4 确认',
+  'Signal Scoring': '信号评分',
+  '6 komponen berbobot, transparan': '6 个加权、透明的组成部分',
+  'Risk Engine': '风险引擎',
+  'Lot otomatis & batas kerugian': '自动手数与亏损上限',
+  'Multi-Akun': '多账户',
+  'Kelola banyak akun dalam satu layar': '在一个界面管理多个账户',
+  'Gratis · Mode demo · Tanpa order nyata': '免费 · 演示模式 · 无真实订单',
+  'AI Trading System Entry Market': 'Entry Market AI 交易系统',
 };
 
 const AR = {
@@ -622,6 +652,21 @@ const AR = {
   'Entry Market tidak bertanggung jawab atas kerugian yang timbul dari penggunaan informasi di situs ini.':
     'لا يتحمل Entry Market أي مسؤولية عن الخسائر الناشئة عن استخدام المعلومات في هذا الموقع.',
   'Saya mengerti': 'أفهم ذلك',
+  'AI Trading System': 'نظام التداول بالذكاء الاصطناعي',
+  'DEMO': 'تجريبي',
+  'Buka AI Trading System': 'افتح نظام التداول بالذكاء الاصطناعي',
+  'Trading dengan keputusan yang terukur, bukan tebakan.': 'تداول بقرارات مدروسة، لا بالتخمين.',
+  'Hybrid AI menganalisis tren, struktur pasar, momentum, dan volatilitas — lalu menyusun skor sinyal serta ukuran lot yang sesuai risiko Anda.': 'يحلل الذكاء الاصطناعي الهجين الاتجاه وهيكل السوق والزخم والتقلب، ثم يبني درجة الإشارة وحجم الصفقة المناسب لمخاطرك.',
+  'Analisis Multi-Timeframe': 'تحليل متعدد الأطر الزمنية',
+  'M15 dengan konfirmasi H1 & H4': 'M15 مع تأكيد H1 و H4',
+  'Signal Scoring': 'تقييم الإشارة',
+  '6 komponen berbobot, transparan': '6 مكونات مرجحة وشفافة',
+  'Risk Engine': 'محرك المخاطر',
+  'Lot otomatis & batas kerugian': 'حجم تلقائي وحدود للخسارة',
+  'Multi-Akun': 'حسابات متعددة',
+  'Kelola banyak akun dalam satu layar': 'إدارة عدة حسابات في شاشة واحدة',
+  'Gratis · Mode demo · Tanpa order nyata': 'مجاني · وضع تجريبي · بدون أوامر حقيقية',
+  'AI Trading System Entry Market': 'نظام التداول بالذكاء الاصطناعي من Entry Market',
 };
 
 /* Bahasa Indonesia adalah teks sumber, jadi tidak butuh kamus. */
