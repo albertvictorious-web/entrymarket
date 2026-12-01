@@ -29,7 +29,6 @@ function aiCoverSection() {
       <span class="ai-cover-shade"></span>
       <span class="ai-cover-top">
         <span class="ai-cover-badge">${icons.sparkle} ${t('AI Trading System')}</span>
-        <span class="ai-cover-demo">${t('DEMO')}</span>
       </span>
       <span class="ai-cover-body">
         <span class="ai-cover-title">${t('Trading dengan keputusan yang terukur, bukan tebakan.')}</span>
@@ -42,7 +41,6 @@ function aiCoverSection() {
         </span>
         <span class="ai-cover-cta">
           <span class="btn btn-primary btn-sm">${icons.sparkle} ${t('Buka AI Trading System')}</span>
-          <span class="ai-cover-note">${t('Gratis · Mode demo · Tanpa order nyata')}</span>
         </span>
       </span>
     </a>
@@ -344,16 +342,32 @@ async function loadAnalysis(view) {
 
 async function loadCalendar(view) {
   const box = view.querySelector('#home-calendar');
-  try {
-    const data = await getCalendar({ impact: 'high' });
-    const events = (data.events || []).slice(0, 4);
+  const today = new Date().toISOString().slice(0, 10);
+  const rank = { high: 3, medium: 2, low: 1 };
+  const paint = (events, note) => {
     box.innerHTML = events.length ? events.map((e) => `
       <div class="cal-mini">
         <span class="cm-time">${e.time}</span>
         <span class="cm-cur">${esc(e.currency)}</span>
         <span class="cm-event">${esc(e.event)}</span>
         <span class="impact-dot ${e.impact}"></span>
-      </div>`).join('') : `<div class="empty-sm">${t('Tidak ada agenda high impact hari ini')}</div>`;
+      </div>`).join('') + (note ? `<div class="cal-note">${note}</div>` : '')
+      : `<div class="empty-sm">${t('Tidak ada agenda high impact hari ini')}</div>`;
+  };
+  try {
+    const data = await getCalendar({ impact: 'all' });
+    const all = data.all || data.events || [];
+    const upcoming = all
+      .filter((e) => e.date >= today)
+      .sort((a, b) => (rank[b.impact.toLowerCase()] || 0) - (rank[a.impact.toLowerCase()] || 0) || a.timestamp - b.timestamp);
+    const todayEvents = upcoming.filter((e) => e.date === today);
+    if (todayEvents.length) return paint(todayEvents.slice(0, 4));
+    if (upcoming.length) {
+      const nextDate = upcoming[0].date;
+      const label = new Date(`${nextDate}T00:00:00`).toLocaleDateString(i18n.locale, { weekday: 'long', day: 'numeric', month: 'short' });
+      return paint(upcoming.filter((e) => e.date === nextDate).slice(0, 4), `${t('Agenda berikutnya')}: ${label}`);
+    }
+    paint([]);
   } catch (e) {
     box.innerHTML = `<div class="empty-sm">${esc(e.message)}</div>`;
   }
