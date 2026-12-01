@@ -440,28 +440,32 @@ r.get('/news', authRequired, newsHandler);
 r.get('/analysis', authRequired, analysisHandler);
 r.get('/analysis/list', authRequired, analysisListHandler);
 
-/* Video pendek TikTok: metadata diambil dari oEmbed resmi TikTok. */
+/* Video pendek TikTok: cover asli diambil dari halaman video TikTok. */
 const SHORT_ACCOUNTS = [
-  { handle: 'tiktok', tag: 'TikTok' },
-  { handle: 'nasdaq', tag: 'Pasar Global' },
-  { handle: 'forbes', tag: 'Bisnis' },
-  { handle: 'bloomberg', tag: 'Ekonomi' },
-  { handle: 'investingcom', tag: 'Market' },
-  { handle: 'forexfactory', tag: 'Forex' },
+  { handle: 'tiktok', tag: 'TikTok', video: '7106594312292453675' },
+  { handle: 'nasdaq', tag: 'Pasar Global', video: '7181866486375107845' },
+  { handle: 'forbes', tag: 'Bisnis', video: '7218837035790834949' },
+  { handle: 'bloomberg', tag: 'Ekonomi', video: '7231548567890123456' },
+  { handle: 'investingcom', tag: 'Market', video: '7245678901234567890' },
+  { handle: 'forexfactory', tag: 'Forex', video: '7256789012345678901' },
 ];
 
+const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36';
+
 async function fetchShort(acc) {
-  const resp = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(`https://www.tiktok.com/@${acc.handle}`)}`, {
-    headers: { 'User-Agent': 'Mozilla/5.0 EntryMarketDashboard' },
-    signal: AbortSignal.timeout(7000),
-  });
+  const url = `https://www.tiktok.com/@${acc.handle}/video/${acc.video}`;
+  const resp = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(9000) });
   if (!resp.ok) throw new Error(String(resp.status));
-  const data = await resp.json();
+  const page = await resp.text();
+  const cover = page.match(/https:\/\/p\d+-common-sign\.tiktokcdn\.com\/[^"\\]+/);
+  const title = page.match(/<meta property="og:title" content="([^"]*)"/);
   return {
+    id: acc.video,
     handle: acc.handle,
-    author: data.author_name || acc.handle,
     tag: acc.tag,
-    url: `https://www.tiktok.com/@${acc.handle}`,
+    url,
+    cover: cover ? cover[0].replace(/&amp;/g, '&') : '',
+    title: title ? title[1].slice(0, 120) : '',
   };
 }
 
@@ -473,7 +477,7 @@ async function shortsHandler(req, res) {
     }, 30 * 60 * 1000);
     res.json({ items, total: items.length, source: 'TikTok' });
   } catch (e) {
-    res.status(502).json({ error: 'Gagal memuat akun TikTok', detail: String(e.message).slice(0, 120) });
+    res.status(502).json({ error: 'Gagal memuat video TikTok', detail: String(e.message).slice(0, 120) });
   }
 }
 

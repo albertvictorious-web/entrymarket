@@ -4,15 +4,15 @@ import { openSheet } from './ui.js';
 
 /**
  * Akun TikTok sumber konten (trading, edukasi, berita ekonomi).
- * `video` = ID video yang ditampilkan di kartu; ganti dengan video terbaru akun.
+ * `video` = ID video yang ditampilkan; cover asli diambil dari API /api/public/market/shorts.
  */
 export const SHORT_ACCOUNTS = [
-  { handle: 'tiktok', author: 'TikTok', tag: 'TikTok', video: '7106593449730673925', title: 'Cara baca sinyal Entry AI dalam 30 detik' },
-  { handle: 'nasdaq', author: 'Nasdaq', tag: 'Pasar Global', video: '7181866486375107845', title: '3 kesalahan lot size yang bikin akun cepat margin call' },
-  { handle: 'forbes', author: 'Forbes', tag: 'Bisnis', video: '7218837035790834949', title: 'Sesi London vs New York: kapan volatilitas terbaik?' },
-  { handle: 'bloomberg', author: 'Bloomberg', tag: 'Ekonomi', video: '7231548567890123456', title: 'Support & resistance sederhana untuk trader pemula' },
-  { handle: 'investingcom', author: 'investing.com', tag: 'Market', video: '7245678901234567890', title: 'Kalender ekonomi: berita mana yang wajib dihindari?' },
-  { handle: 'forexfactory', author: 'Forex Factory', tag: 'Forex', video: '7256789012345678901', title: 'Jurnal trading 5 menit setiap hari, hasilnya beda' },
+  { handle: 'tiktok', tag: 'TikTok', video: '7106594312292453675', title: 'Cara baca sinyal Entry AI dalam 30 detik' },
+  { handle: 'nasdaq', tag: 'Pasar Global', video: '7181866486375107845', title: '3 kesalahan lot size yang bikin akun cepat margin call' },
+  { handle: 'forbes', tag: 'Bisnis', video: '7218837035790834949', title: 'Sesi London vs New York: kapan volatilitas terbaik?' },
+  { handle: 'bloomberg', tag: 'Ekonomi', video: '7231548567890123456', title: 'Support & resistance sederhana untuk trader pemula' },
+  { handle: 'investingcom', tag: 'Market', video: '7245678901234567890', title: 'Kalender ekonomi: berita mana yang wajib dihindari?' },
+  { handle: 'forexfactory', tag: 'Forex', video: '7256789012345678901', title: 'Jurnal trading 5 menit setiap hari, hasilnya beda' },
 ];
 
 export const SHORTS = SHORT_ACCOUNTS.map((a) => ({ ...a, id: a.video }));
@@ -22,7 +22,7 @@ const tiktokUrl = (short) => `https://www.tiktok.com/@${short.handle}/video/${sh
 function shortCard(s) {
   return `<button class="short-card" type="button" data-short="${s.id}">
     <span class="short-thumb">
-      <img src="/img/shorts/${s.id}.jpg" alt="" loading="lazy" onerror="this.style.display='none'" />
+      <img src="${s.cover || `/img/shorts/${s.id}.jpg`}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/img/shorts/${s.id}.jpg'" />
       <span class="short-play">${icons.play}</span>
       <span class="short-tag">${t(s.tag)}</span>
     </span>
@@ -50,7 +50,7 @@ export function openShort(id) {
     title: t('Video Pendek'),
     body: `<div class="short-player">
       <div class="short-frame" data-frame>
-        <img class="short-frame-poster" src="/img/shorts/${short.id}.jpg" alt="" onerror="this.style.display='none'" />
+        <img class="short-frame-poster" src="${short.cover || `/img/shorts/${short.id}.jpg`}" alt="" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/img/shorts/${short.id}.jpg'" />
         <button class="short-frame-play" type="button" data-play aria-label="${t('Putar video')}">${icons.play}</button>
       </div>
       <h3 class="short-player-title">${t(short.title)}</h3>
@@ -83,4 +83,20 @@ export function mountShorts(view) {
   view.querySelectorAll('[data-short]').forEach((btn) => {
     btn.addEventListener('click', () => openShort(btn.dataset.short));
   });
+
+  /* Cover asli TikTok dimuat dari API; bila gagal, thumbnail lokal tetap dipakai. */
+  fetch('/api/public/market/shorts')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (!data || !Array.isArray(data.items)) return;
+      data.items.forEach((item) => {
+        const short = SHORTS.find((s) => s.id === item.id);
+        if (!short || !item.cover) return;
+        short.cover = item.cover;
+        if (item.title) short.title = item.title;
+        const img = view.querySelector(`[data-short="${short.id}"] img`);
+        if (img) img.src = item.cover;
+      });
+    })
+    .catch(() => {});
 }
