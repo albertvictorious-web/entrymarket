@@ -12,6 +12,7 @@ export const EDU_CATEGORIES = [
 export const EDU_ARTICLES = [
   {
     id: 'lot-dan-leverage',
+    image: '/img/edu/lot-leverage.jpg',
     category: 'dasar',
     title: 'Memahami Lot, Leverage, dan Margin Tanpa Bingung',
     excerpt: 'Tiga istilah ini menentukan seberapa besar risiko tiap posisi. Pahami hubungannya sebelum menekan tombol buy atau sell.',
@@ -27,6 +28,7 @@ export const EDU_ARTICLES = [
   },
   {
     id: 'stop-loss-wajib',
+    image: '/img/edu/stop-loss.jpg',
     category: 'risiko',
     title: 'Kenapa Stop Loss Bukan Pilihan, Tapi Kewajiban',
     excerpt: 'Satu posisi tanpa stop loss bisa menghapus keuntungan puluhan transaksi. Ini cara memasangnya dengan benar.',
@@ -41,6 +43,7 @@ export const EDU_ARTICLES = [
   },
   {
     id: 'membaca-tren',
+    image: '/img/edu/multi-timeframe.jpg',
     category: 'analisis',
     title: 'Membaca Tren dengan Multi-Timeframe',
     excerpt: 'Tren besar menentukan arah, timeframe kecil menentukan waktu masuk. Begini cara memadukannya.',
@@ -55,6 +58,7 @@ export const EDU_ARTICLES = [
   },
   {
     id: 'psikologi-trading',
+    image: '/img/edu/psikologi.jpg',
     category: 'psikologi',
     title: 'Mengelola Emosi Saat Posisi Merah',
     excerpt: 'Kerugian bukan kegagalan, tapi biaya operasional. Cara berpikir ini yang membedakan trader konsisten.',
@@ -69,6 +73,7 @@ export const EDU_ARTICLES = [
   },
   {
     id: 'kalender-ekonomi',
+    image: '/img/edu/kalender.jpg',
     category: 'analisis',
     title: 'Membaca Kalender Ekonomi untuk Menghindari Kejutan',
     excerpt: 'Berita ekonomi bisa mengubah harga dalam hitungan detik. Ini cara memanfaatkan kalender, bukan terjebak olehnya.',
@@ -83,6 +88,7 @@ export const EDU_ARTICLES = [
   },
   {
     id: 'jurnal-trading',
+    image: '/img/edu/jurnal.jpg',
     category: 'dasar',
     title: 'Membuat Jurnal Trading yang Benar-Benar Berguna',
     excerpt: 'Jurnal bukan sekadar catatan profit. Ini kerangka minimal yang membuat evaluasi bulanan Anda bermakna.',

@@ -42,6 +42,7 @@ export async function renderNews(view) {
     openSheet({
       title: t('Edukasi Entry Market'),
       body: `<div class="edu-sheet">
+        <img class="edu-sheet-img" src="${esc(a.image)}" alt="${esc(a.title)}" loading="lazy" />
         <span class="edu-sheet-cat">${t(EDU_CATEGORIES.find((c) => c.id === a.category)?.label || 'Edukasi')}</span>
         <h2 class="edu-sheet-title">${esc(a.title)}</h2>
         <p class="edu-sheet-meta">${t('Tim Entry Market')} · ${a.readMinutes} ${t('menit baca')}</p>
@@ -65,7 +66,7 @@ export async function renderNews(view) {
     body.innerHTML = items.length ? items.map((a) => `
       <button class="news-card has-thumb edu-card" data-edu="${a.id}">
         <div class="nc-thumb edu-thumb">
-          <span class="edu-thumb-ico">${icons.news}</span>
+          <img src="${esc(a.image)}" alt="" loading="lazy" />
         </div>
         <div class="nc-content">
           <div class="nc-top">

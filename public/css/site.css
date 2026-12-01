@@ -1837,6 +1837,23 @@ html[dir="rtl"] .pill { direction: rtl; }
 .edu-thumb {
   background: linear-gradient(135deg, rgba(152, 39, 136, 0.42), rgba(59, 130, 246, 0.22));
 }
+.edu-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.edu-sheet-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 14px;
+  margin-bottom: 14px;
+  border: 1px solid var(--line);
+}
 .edu-thumb-ico { display: inline-flex; color: rgba(255, 255, 255, 0.9); }
 .edu-thumb-ico svg { width: 26px; height: 26px; }
 .nc-scope.edu { background: rgba(185, 63, 166, 0.18); color: #e9a8e0; }
