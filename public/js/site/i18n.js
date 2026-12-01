@@ -226,6 +226,16 @@ const EN = {
   'Kelola banyak akun dalam satu layar': 'Manage many accounts in one screen',
   'Gratis · Mode demo · Tanpa order nyata': 'Free · Demo mode · No real orders',
   'AI Trading System Entry Market': 'Entry Market AI Trading System',
+  'Edukasi': 'Education',
+  'Edukasi Entry Market': 'Entry Market Education',
+  'Tim Entry Market': 'Entry Market Team',
+  'menit baca': 'min read',
+  'Dasar': 'Basics',
+  'Manajemen Risiko': 'Risk Management',
+  'Analisis': 'Analysis',
+  'Psikologi': 'Psychology',
+  'Belum ada artikel untuk kategori ini': 'No articles for this category yet',
+  'Materi edukasi, bukan rekomendasi trading.': 'Educational material, not trading advice.',
 };
 
 const ZH = {
@@ -446,6 +456,16 @@ const ZH = {
   'Kelola banyak akun dalam satu layar': '在一个界面管理多个账户',
   'Gratis · Mode demo · Tanpa order nyata': '免费 · 演示模式 · 无真实订单',
   'AI Trading System Entry Market': 'Entry Market AI 交易系统',
+  'Edukasi': '教育',
+  'Edukasi Entry Market': 'Entry Market 教育',
+  'Tim Entry Market': 'Entry Market 团队',
+  'menit baca': '分钟阅读',
+  'Dasar': '基础',
+  'Manajemen Risiko': '风险管理',
+  'Analisis': '分析',
+  'Psikologi': '心理',
+  'Belum ada artikel untuk kategori ini': '该分类暂无文章',
+  'Materi edukasi, bukan rekomendasi trading.': '教育材料，并非交易建议。',
 };
 
 const AR = {
@@ -667,6 +687,16 @@ const AR = {
   'Kelola banyak akun dalam satu layar': 'إدارة عدة حسابات في شاشة واحدة',
   'Gratis · Mode demo · Tanpa order nyata': 'مجاني · وضع تجريبي · بدون أوامر حقيقية',
   'AI Trading System Entry Market': 'نظام التداول بالذكاء الاصطناعي من Entry Market',
+  'Edukasi': 'تعليم',
+  'Edukasi Entry Market': 'تعليم Entry Market',
+  'Tim Entry Market': 'فريق Entry Market',
+  'menit baca': 'دقيقة قراءة',
+  'Dasar': 'الأساسيات',
+  'Manajemen Risiko': 'إدارة المخاطر',
+  'Analisis': 'التحليل',
+  'Psikologi': 'علم النفس',
+  'Belum ada artikel untuk kategori ini': 'لا توجد مقالات لهذا التصنيف بعد',
+  'Materi edukasi, bukan rekomendasi trading.': 'مادة تعليمية وليست توصية تداول.',
 };
 
 /* Bahasa Indonesia adalah teks sumber, jadi tidak butuh kamus. */

@@ -1,7 +1,8 @@
 import { getNews } from '../data.js';
+import { EDU_CATEGORIES, getEduArticles, getEduArticle } from '../edu.js';
 import { icons } from '../icons.js';
 import { esc, timeAgo } from '../utils.js';
-import { skeleton } from '../ui.js';
+import { skeleton, openSheet } from '../ui.js';
 import { t } from '../i18n.js';
 
 export async function renderNews(view) {
@@ -15,6 +16,7 @@ export async function renderNews(view) {
       <button class="seg-tab active" data-scope="all">${t('Semua')}</button>
       <button class="seg-tab" data-scope="global">${t('Global')}</button>
       <button class="seg-tab" data-scope="local">${t('Lokal')}</button>
+      <button class="seg-tab" data-scope="edu">${t('Edukasi')}</button>
     </div>
 
     <div class="chip-scroll" id="news-cats"></div>
@@ -34,7 +36,58 @@ export async function renderNews(view) {
     });
   });
 
+  function openArticle(id) {
+    const a = getEduArticle(id);
+    if (!a) return;
+    openSheet({
+      title: t('Edukasi Entry Market'),
+      body: `<div class="edu-sheet">
+        <span class="edu-sheet-cat">${t(EDU_CATEGORIES.find((c) => c.id === a.category)?.label || 'Edukasi')}</span>
+        <h2 class="edu-sheet-title">${esc(a.title)}</h2>
+        <p class="edu-sheet-meta">${t('Tim Entry Market')} · ${a.readMinutes} ${t('menit baca')}</p>
+        ${a.body.map((sec) => `<h3>${esc(sec.h)}</h3><p>${esc(sec.p)}</p>`).join('')}
+        <p class="edu-sheet-risk">${t('Materi edukasi, bukan rekomendasi trading.')}</p>
+      </div>`,
+    });
+  }
+
+  function renderEdu() {
+    catsBox.innerHTML = EDU_CATEGORIES.map((c) => `
+      <button class="chip${c.id === category ? ' active' : ''}" data-cat="${c.id}">${t(c.label)}</button>`).join('');
+    catsBox.querySelectorAll('.chip').forEach((b) => {
+      b.addEventListener('click', () => {
+        category = b.dataset.cat;
+        renderEdu();
+      });
+    });
+
+    const items = getEduArticles(category);
+    body.innerHTML = items.length ? items.map((a) => `
+      <button class="news-card has-thumb edu-card" data-edu="${a.id}">
+        <div class="nc-thumb edu-thumb">
+          <span class="edu-thumb-ico">${icons.news}</span>
+        </div>
+        <div class="nc-content">
+          <div class="nc-top">
+            <span class="nc-src">${t('Edukasi')}</span>
+            <span class="nc-scope edu">${t(EDU_CATEGORIES.find((c) => c.id === a.category)?.label || '')}</span>
+          </div>
+          <h3>${esc(a.title)}</h3>
+          <p>${esc(a.excerpt)}</p>
+          <div class="nc-foot">
+            <span class="nc-time">${a.readMinutes} ${t('menit baca')}</span>
+            <span class="nc-tags"><i>${t('Tim Entry Market')}</i></span>
+          </div>
+        </div>
+      </button>`).join('') : `<div class="empty">${t('Belum ada artikel untuk kategori ini')}</div>`;
+
+    body.querySelectorAll('[data-edu]').forEach((b) => {
+      b.addEventListener('click', () => openArticle(b.dataset.edu));
+    });
+  }
+
   async function load() {
+    if (scope === 'edu') { renderEdu(); return; }
     body.innerHTML = skeleton(200);
     try {
       const data = await getNews({ scope, category });
