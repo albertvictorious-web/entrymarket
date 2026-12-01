@@ -66,7 +66,7 @@ export function openShort(id) {
   backdrop.className = 'sf-backdrop';
   backdrop.innerHTML = `
     <div class="sf" role="dialog" aria-modal="true">
-      <button class="sf-back" type="button" data-close aria-label="${t('Kembali')}">${icons.chevronLeft || icons.chevronRight} ${t('Kembali')}</button>
+      <button class="sf-back" type="button" data-close aria-label="${t('Kembali')}">${icons.chevronLeft}<span>${t('Kembali')}</span></button>
       <button class="sf-close" type="button" data-close aria-label="${t('Tutup')}">${icons.close}</button>
       <div class="sf-track" data-track>
         ${SHORTS.map(shortSlide).join('')}
