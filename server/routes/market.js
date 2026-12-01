@@ -440,6 +440,43 @@ r.get('/news', authRequired, newsHandler);
 r.get('/analysis', authRequired, analysisHandler);
 r.get('/analysis/list', authRequired, analysisListHandler);
 
+/* Video pendek TikTok: metadata diambil dari oEmbed resmi TikTok. */
+const SHORT_ACCOUNTS = [
+  { handle: 'tiktok', tag: 'TikTok' },
+  { handle: 'nasdaq', tag: 'Pasar Global' },
+  { handle: 'forbes', tag: 'Bisnis' },
+  { handle: 'bloomberg', tag: 'Ekonomi' },
+  { handle: 'investingcom', tag: 'Market' },
+  { handle: 'forexfactory', tag: 'Forex' },
+];
+
+async function fetchShort(acc) {
+  const resp = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(`https://www.tiktok.com/@${acc.handle}`)}`, {
+    headers: { 'User-Agent': 'Mozilla/5.0 EntryMarketDashboard' },
+    signal: AbortSignal.timeout(7000),
+  });
+  if (!resp.ok) throw new Error(String(resp.status));
+  const data = await resp.json();
+  return {
+    handle: acc.handle,
+    author: data.author_name || acc.handle,
+    tag: acc.tag,
+    url: `https://www.tiktok.com/@${acc.handle}`,
+  };
+}
+
+async function shortsHandler(req, res) {
+  try {
+    const items = await cached('tiktok-shorts', async () => {
+      const results = await Promise.allSettled(SHORT_ACCOUNTS.map(fetchShort));
+      return results.filter((x) => x.status === 'fulfilled').map((x) => x.value);
+    }, 30 * 60 * 1000);
+    res.json({ items, total: items.length, source: 'TikTok' });
+  } catch (e) {
+    res.status(502).json({ error: 'Gagal memuat akun TikTok', detail: String(e.message).slice(0, 120) });
+  }
+}
+
 /* Router publik untuk situs trader (tanpa login dashboard). */
 export const publicMarket = Router();
 publicMarket.get('/quotes', quotesHandler);
@@ -447,5 +484,6 @@ publicMarket.get('/calendar', calendarHandler);
 publicMarket.get('/news', newsHandler);
 publicMarket.get('/analysis', analysisHandler);
 publicMarket.get('/analysis/list', analysisListHandler);
+publicMarket.get('/shorts', shortsHandler);
 
 export default r;

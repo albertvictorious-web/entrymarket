@@ -3,49 +3,21 @@ import { t } from './i18n.js';
 import { openSheet } from './ui.js';
 
 /**
- * Video pendek (TikTok) yang relevan dengan Entry Market.
- * `id` = ID video TikTok. Ganti dengan video akun Anda sendiri kapan saja.
+ * Akun TikTok sumber konten (trading, edukasi, berita ekonomi).
+ * `video` = ID video yang ditampilkan di kartu; ganti dengan video terbaru akun.
  */
-export const SHORTS = [
-  {
-    id: '7106593449730673925',
-    author: 'entrymarket',
-    title: 'Cara baca sinyal Entry AI dalam 30 detik',
-    tag: 'AI Trading',
-  },
-  {
-    id: '7181866486375107845',
-    author: 'entrymarket',
-    title: '3 kesalahan lot size yang bikin akun cepat margin call',
-    tag: 'Manajemen Risiko',
-  },
-  {
-    id: '7218837035790834949',
-    author: 'entrymarket',
-    title: 'Sesi London vs New York: kapan volatilitas terbaik?',
-    tag: 'Sesi Pasar',
-  },
-  {
-    id: '7231548567890123456',
-    author: 'entrymarket',
-    title: 'Support & resistance sederhana untuk trader pemula',
-    tag: 'Teknikal',
-  },
-  {
-    id: '7245678901234567890',
-    author: 'entrymarket',
-    title: 'Kalender ekonomi: berita mana yang wajib dihindari?',
-    tag: 'Fundamental',
-  },
-  {
-    id: '7256789012345678901',
-    author: 'entrymarket',
-    title: 'Jurnal trading 5 menit setiap hari, hasilnya beda',
-    tag: 'Psikologi',
-  },
+export const SHORT_ACCOUNTS = [
+  { handle: 'tiktok', author: 'TikTok', tag: 'TikTok', video: '7106593449730673925', title: 'Cara baca sinyal Entry AI dalam 30 detik' },
+  { handle: 'nasdaq', author: 'Nasdaq', tag: 'Pasar Global', video: '7181866486375107845', title: '3 kesalahan lot size yang bikin akun cepat margin call' },
+  { handle: 'forbes', author: 'Forbes', tag: 'Bisnis', video: '7218837035790834949', title: 'Sesi London vs New York: kapan volatilitas terbaik?' },
+  { handle: 'bloomberg', author: 'Bloomberg', tag: 'Ekonomi', video: '7231548567890123456', title: 'Support & resistance sederhana untuk trader pemula' },
+  { handle: 'investingcom', author: 'investing.com', tag: 'Market', video: '7245678901234567890', title: 'Kalender ekonomi: berita mana yang wajib dihindari?' },
+  { handle: 'forexfactory', author: 'Forex Factory', tag: 'Forex', video: '7256789012345678901', title: 'Jurnal trading 5 menit setiap hari, hasilnya beda' },
 ];
 
-const tiktokUrl = (id) => `https://www.tiktok.com/@${SHORTS[0].author}/video/${id}`;
+export const SHORTS = SHORT_ACCOUNTS.map((a) => ({ ...a, id: a.video }));
+
+const tiktokUrl = (short) => `https://www.tiktok.com/@${short.handle}/video/${short.id}`;
 
 function shortCard(s) {
   return `<button class="short-card" type="button" data-short="${s.id}">
@@ -55,7 +27,7 @@ function shortCard(s) {
       <span class="short-tag">${t(s.tag)}</span>
     </span>
     <span class="short-title">${t(s.title)}</span>
-    <span class="short-meta">@${s.author}</span>
+    <span class="short-meta">@${s.handle}</span>
   </button>`;
 }
 
@@ -63,7 +35,7 @@ export function shortsSection() {
   return `<section class="section shorts-section">
     <div class="section-head">
       <h2>${t('Video Pendek')}</h2>
-      <a class="link-more" href="https://www.tiktok.com/@${SHORTS[0].author}" target="_blank" rel="noopener">${t('Semua')} ${icons.chevronRight}</a>
+      <a class="link-more" href="https://www.tiktok.com/@${SHORT_ACCOUNTS[0].handle}" target="_blank" rel="noopener">${t('Semua')} ${icons.chevronRight}</a>
     </div>
     <div class="shorts-rail">
       ${SHORTS.map(shortCard).join('')}
@@ -73,7 +45,7 @@ export function shortsSection() {
 
 export function openShort(id) {
   const short = SHORTS.find((s) => s.id === id) || SHORTS[0];
-  const url = tiktokUrl(short.id);
+  const url = tiktokUrl(short);
   openSheet({
     title: t('Video Pendek'),
     body: `<div class="short-player">
@@ -82,7 +54,7 @@ export function openShort(id) {
         <button class="short-frame-play" type="button" data-play aria-label="${t('Putar video')}">${icons.play}</button>
       </div>
       <h3 class="short-player-title">${t(short.title)}</h3>
-      <p class="short-player-meta">@${short.author} · ${t(short.tag)}</p>
+      <p class="short-player-meta">@${short.handle} · ${t(short.tag)}</p>
       <div class="short-actions">
         <a class="btn btn-primary btn-sm" href="${url}" target="_blank" rel="noopener">${icons.heart} ${t('Suka & Komentar di TikTok')}</a>
         <a class="btn btn-glass btn-sm" href="${url}" target="_blank" rel="noopener">${t('Buka di TikTok')}</a>
