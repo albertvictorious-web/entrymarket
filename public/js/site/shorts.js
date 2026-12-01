@@ -42,31 +42,128 @@ export function shortsSection() {
   </section>`;
 }
 
+function shortSlide(s, i) {
+  return `<article class="sf-slide" data-slide="${i}" data-id="${s.id}">
+    <video class="sf-video" src="/api/public/market/shorts/${s.id}/video" poster="${s.cover}" playsinline loop preload="none"></video>
+    <button class="sf-toggle" type="button" aria-label="${t('Putar video')}">${icons.play}</button>
+    <div class="sf-info">
+      <span class="sf-meta">@${s.handle} · ${t(s.tag)}</span>
+      <p class="sf-desc" data-desc>${esc(s.desc || '')}</p>
+      <button class="sf-more" type="button" data-more hidden>${t('Selanjutnya')}</button>
+      <div class="sf-actions">
+        <a class="sf-btn" href="${tiktokUrl(s)}" target="_blank" rel="noopener">${icons.heart} ${t('Suka')}</a>
+        <a class="sf-btn" href="${tiktokUrl(s)}" target="_blank" rel="noopener">${icons.send} ${t('Komentar')}</a>
+        <a class="sf-btn" href="${tiktokUrl(s)}" target="_blank" rel="noopener">${icons.globe} ${t('TikTok')}</a>
+      </div>
+    </div>
+  </article>`;
+}
+
 export function openShort(id) {
-  const short = SHORTS.find((s) => s.id === id);
-  if (!short) return;
-  const url = tiktokUrl(short);
-  openSheet({
-    title: t('Video Pendek'),
-    body: `<div class="short-player">
-      <div class="short-frame" data-frame>
-        <video class="short-video" src="/api/public/market/shorts/${short.id}/video" poster="${short.cover}" controls playsinline preload="metadata"></video>
+  const startIndex = Math.max(0, SHORTS.findIndex((s) => s.id === id));
+  const root = document.getElementById('modal-root');
+  const backdrop = document.createElement('div');
+  backdrop.className = 'sf-backdrop';
+  backdrop.innerHTML = `
+    <div class="sf" role="dialog" aria-modal="true">
+      <button class="sf-close" type="button" data-close aria-label="${t('Tutup')}">${icons.close}</button>
+      <div class="sf-track" data-track>
+        ${SHORTS.map(shortSlide).join('')}
       </div>
-      <h3 class="short-player-title">${esc(short.desc || '')}</h3>
-      <p class="short-player-meta">@${short.handle} · ${t(short.tag)}</p>
-      <div class="short-actions">
-        <a class="btn btn-primary btn-sm" href="${url}" target="_blank" rel="noopener">${icons.heart} ${t('Suka & Komentar di TikTok')}</a>
-        <a class="btn btn-glass btn-sm" href="${url}" target="_blank" rel="noopener">${t('Buka di TikTok')}</a>
-      </div>
-      <p class="short-note">${t('Putar langsung di sini. Untuk suka, komentar, atau simpan, buka video aslinya di TikTok.')}</p>
-    </div>`,
-    onMount: (sheet) => {
-      const video = sheet.querySelector('.short-video');
-      if (video) {
+      <div class="sf-hint">${t('Geser ke atas/bawah untuk video berikutnya')}</div>
+    </div>`;
+  root.appendChild(backdrop);
+  requestAnimationFrame(() => backdrop.classList.add('in'));
+
+  const track = backdrop.querySelector('[data-track]');
+  const slides = [...track.querySelectorAll('.sf-slide')];
+  let current = -1;
+
+  const close = () => {
+    backdrop.classList.remove('in');
+    slides.forEach((sl) => sl.querySelector('video')?.pause());
+    document.removeEventListener('keydown', onKey);
+    setTimeout(() => backdrop.remove(), 220);
+  };
+  const onKey = (e) => {
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowDown') go(current + 1);
+    if (e.key === 'ArrowUp') go(current - 1);
+  };
+
+  const go = (i) => {
+    const next = Math.min(slides.length - 1, Math.max(0, i));
+    track.scrollTo({ top: next * track.clientHeight, behavior: 'smooth' });
+  };
+
+  const activate = (i) => {
+    if (i === current) return;
+    current = i;
+    slides.forEach((sl, idx) => {
+      const v = sl.querySelector('video');
+      if (!v) return;
+      if (idx === i) {
+        sl.classList.add('is-active');
+        v.preload = 'auto';
+        const p = v.play();
+        if (p && p.catch) p.catch(() => {});
+      } else {
+        sl.classList.remove('is-active');
+        v.pause();
+      }
+    });
+  };
+
+  slides.forEach((sl, i) => {
+    const video = sl.querySelector('video');
+    const toggle = sl.querySelector('.sf-toggle');
+    const desc = sl.querySelector('[data-desc]');
+    const more = sl.querySelector('[data-more]');
+
+    toggle.addEventListener('click', () => {
+      if (video.paused) {
         const p = video.play();
         if (p && p.catch) p.catch(() => {});
-      }
-    },
+      } else video.pause();
+    });
+    video.addEventListener('play', () => sl.classList.add('is-playing'));
+    video.addEventListener('pause', () => sl.classList.remove('is-playing'));
+
+    /* Deskripsi panjang: tampilkan tombol "Selanjutnya" untuk baca penuh. */
+    requestAnimationFrame(() => {
+      if (desc.scrollHeight > desc.clientHeight + 4) more.hidden = false;
+    });
+    more.addEventListener('click', () => {
+      const open = desc.classList.toggle('is-open');
+      more.textContent = open ? t('Tutup') : t('Selanjutnya');
+    });
+
+    sl.addEventListener('click', (e) => {
+      if (e.target.closest('a, button')) return;
+      if (video.paused) {
+        const p = video.play();
+        if (p && p.catch) p.catch(() => {});
+      } else video.pause();
+    });
+  });
+
+  let raf = 0;
+  track.addEventListener('scroll', () => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const i = Math.round(track.scrollTop / track.clientHeight);
+      activate(i);
+    });
+  }, { passive: true });
+
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop || e.target.closest('[data-close]')) close();
+  });
+  document.addEventListener('keydown', onKey);
+
+  requestAnimationFrame(() => {
+    track.scrollTop = startIndex * track.clientHeight;
+    activate(startIndex);
   });
 }
 
