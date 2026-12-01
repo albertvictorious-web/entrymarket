@@ -70,7 +70,7 @@ export function openPromo() {
 }
 
 const CATEGORIES = [
-  { id: 'copy-trade', label: 'Copy Trade', desc: 'Ikuti strategi trader profesional', icon: 'users', href: '#/tools' },
+  { id: 'copy-trade', label: 'Copy Trade', desc: 'Ikuti strategi trader profesional', icon: 'user', href: '#/tools' },
   { id: 'signal', label: 'Signal', desc: 'Sinyal harian multi-timeframe', icon: 'sparkle', href: '#/market' },
   { id: 'technical-rating', label: 'Technical Rating', desc: 'Ringkasan bias teknikal', icon: 'chart', href: '#/market' },
   { id: 'ebook', label: 'Ebook', desc: 'Panduan trading gratis', icon: 'news', href: '#/news' },
@@ -85,7 +85,7 @@ function categorySection() {
     <div class="cat-grid">
       ${CATEGORIES.map((c) => `
         <a class="cat-tile" href="${c.href}" aria-label="${t(c.label)}">
-          <span class="cat-ico">${icons[c.icon]}</span>
+          <span class="cat-ico">${icons[c.icon] || icons.chart}</span>
           <span class="cat-label">${t(c.label)}</span>
           <span class="cat-desc">${t(c.desc)}</span>
         </a>`).join('')}
@@ -93,24 +93,91 @@ function categorySection() {
   </section>`;
 }
 
-function jakartaCover() {
-  return `<section class="section jakarta-cover-section">
-    <div class="jakarta-cover">
-      <img src="/img/jakarta-network.jpg" alt="${t('Jaringan trader Entry Market')}" loading="lazy" />
-      <span class="jc-shade"></span>
-      <span class="jc-body">
-        <span class="jc-badge">${icons.globe} ${t('Jaringan Trader')}</span>
-        <span class="jc-title">${t('Terhubung dengan trader di seluruh Indonesia')}</span>
-        <span class="jc-sub">${t('Data pasar realtime, sinyal AI, dan edukasi dalam satu jaringan.')}</span>
-      </span>
+const COVERS = [
+  {
+    img: '/img/cover-city.jpg',
+    badge: 'Jaringan Trader',
+    title: 'Terhubung dengan trader di seluruh Indonesia',
+    sub: 'Data pasar realtime, sinyal AI, dan edukasi dalam satu jaringan.',
+    href: '#/market',
+  },
+  {
+    img: '/img/cover-chart.jpg',
+    badge: 'Analisis Pasar',
+    title: 'Baca pasar dengan data, bukan asumsi',
+    sub: 'Analisis teknikal harian, kalender ekonomi, dan level kunci per simbol.',
+    href: '#/market',
+  },
+  {
+    img: '/img/cover-team.jpg',
+    badge: 'Komunitas',
+    title: 'Belajar bersama tim analis Entry Market',
+    sub: 'Edukasi terstruktur, jurnal trading, dan diskusi sesi pasar setiap hari.',
+    href: '#/news',
+  },
+];
+
+function coverSlider() {
+  return `<section class="section cover-slider-section">
+    <div class="cover-slider" id="home-cover" data-index="0">
+      ${COVERS.map((c, i) => `
+        <a class="cs-slide${i === 0 ? ' is-active' : ''}" href="${c.href}" aria-hidden="${i === 0 ? 'false' : 'true'}">
+          <img src="${c.img}" alt="${t(c.title)}" ${i === 0 ? '' : 'loading="lazy"'} />
+          <span class="cs-shade"></span>
+          <span class="cs-body">
+            <span class="cs-badge">${icons.globe} ${t(c.badge)}</span>
+            <span class="cs-title">${t(c.title)}</span>
+            <span class="cs-sub">${t(c.sub)}</span>
+          </span>
+        </a>`).join('')}
+      <div class="cs-dots" role="tablist">
+        ${COVERS.map((c, i) => `<button class="cs-dot${i === 0 ? ' is-active' : ''}" type="button" data-slide="${i}" aria-label="${t('Slide')} ${i + 1}"></button>`).join('')}
+      </div>
     </div>
   </section>`;
+}
+
+function mountCoverSlider(view) {
+  const root = view.querySelector('#home-cover');
+  if (!root) return () => {};
+  const slides = [...root.querySelectorAll('.cs-slide')];
+  const dots = [...root.querySelectorAll('.cs-dot')];
+  let index = 0;
+  let timer = null;
+
+  const go = (next) => {
+    index = (next + slides.length) % slides.length;
+    slides.forEach((s, i) => {
+      s.classList.toggle('is-active', i === index);
+      s.setAttribute('aria-hidden', i === index ? 'false' : 'true');
+    });
+    dots.forEach((d, i) => d.classList.toggle('is-active', i === index));
+  };
+  const start = () => {
+    stop();
+    timer = setInterval(() => go(index + 1), 5000);
+  };
+  const stop = () => {
+    if (timer) clearInterval(timer);
+    timer = null;
+  };
+
+  dots.forEach((d) => d.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    go(Number(d.dataset.slide));
+    start();
+  }));
+  root.addEventListener('pointerenter', stop);
+  root.addEventListener('pointerleave', start);
+  start();
+
+  return () => stop();
 }
 
 export async function renderHome(view, ctx) {
   const user = ctx.user;
   view.innerHTML = `<div class="page">
-    ${jakartaCover()}
     <section class="hero-home">
       <div class="hero-greet">
         <span class="hero-eyebrow">${icons.globe} ${t('Terminal Trader')}</span>
@@ -122,6 +189,8 @@ export async function renderHome(view, ctx) {
         <a class="btn btn-glass btn-sm" href="#/market">${icons.chart} ${t('Lihat Pasar')}</a>
       </div>
     </section>
+
+    ${coverSlider()}
 
     <a class="ad-strip" href="${PROMO_URL}" target="_blank" rel="noopener" aria-label="${t('Iklan')} — Doo Financial">
       <img src="/img/ad-doo-banner.jpg" alt="Doo Financial × Manchester United" loading="lazy" />
@@ -197,6 +266,7 @@ export async function renderHome(view, ctx) {
 
   view.querySelector('[data-promo]')?.addEventListener('click', openPromo);
   const stopTerminal = mountTradingTerminal(view);
+  const stopSlider = mountCoverSlider(view);
 
   paintSessions(view);
   const timer = setInterval(() => paintSessions(view), 30000);
@@ -209,6 +279,7 @@ export async function renderHome(view, ctx) {
   return () => {
     clearInterval(timer);
     stopTerminal();
+    stopSlider();
   };
 }
 

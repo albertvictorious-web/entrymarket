@@ -251,6 +251,13 @@ const EN = {
   'Jaringan trader Entry Market': 'Entry Market trader network',
   'Terhubung dengan trader di seluruh Indonesia': 'Connected with traders across Indonesia',
   'Data pasar realtime, sinyal AI, dan edukasi dalam satu jaringan.': 'Realtime market data, AI signals, and education in one network.',
+  'Analisis Pasar': 'Market Analysis',
+  'Baca pasar dengan data, bukan asumsi': 'Read the market with data, not assumptions',
+  'Analisis teknikal harian, kalender ekonomi, dan level kunci per simbol.': 'Daily technical analysis, economic calendar, and key levels per symbol.',
+  'Komunitas': 'Community',
+  'Belajar bersama tim analis Entry Market': 'Learn with the Entry Market analyst team',
+  'Edukasi terstruktur, jurnal trading, dan diskusi sesi pasar setiap hari.': 'Structured education, trading journals, and daily market session discussions.',
+  'Slide': 'Slide',
 };
 
 const ZH = {
@@ -496,6 +503,13 @@ const ZH = {
   'Jaringan trader Entry Market': 'Entry Market 交易者网络',
   'Terhubung dengan trader di seluruh Indonesia': '与印尼各地交易者互联',
   'Data pasar realtime, sinyal AI, dan edukasi dalam satu jaringan.': '实时行情、AI 信号与教育，尽在一个网络。',
+  'Analisis Pasar': '市场分析',
+  'Baca pasar dengan data, bukan asumsi': '用数据解读市场，而非猜测',
+  'Analisis teknikal harian, kalender ekonomi, dan level kunci per simbol.': '每日技术分析、经济日历与各品种关键价位。',
+  'Komunitas': '社区',
+  'Belajar bersama tim analis Entry Market': '与 Entry Market 分析师团队一起学习',
+  'Edukasi terstruktur, jurnal trading, dan diskusi sesi pasar setiap hari.': '系统化教育、交易日志与每日市场时段讨论。',
+  'Slide': '幻灯片',
 };
 
 const AR = {
@@ -742,6 +756,13 @@ const AR = {
   'Jaringan trader Entry Market': 'شبكة متداولي Entry Market',
   'Terhubung dengan trader di seluruh Indonesia': 'تواصل مع المتداولين في جميع أنحاء إندونيسيا',
   'Data pasar realtime, sinyal AI, dan edukasi dalam satu jaringan.': 'بيانات سوق فورية وإشارات ذكاء اصطناعي وتعليم في شبكة واحدة.',
+  'Analisis Pasar': 'تحليل السوق',
+  'Baca pasar dengan data, bukan asumsi': 'اقرأ السوق بالبيانات لا بالافتراضات',
+  'Analisis teknikal harian, kalender ekonomi, dan level kunci per simbol.': 'تحليل فني يومي وتقويم اقتصادي ومستويات رئيسية لكل رمز.',
+  'Komunitas': 'المجتمع',
+  'Belajar bersama tim analis Entry Market': 'تعلّم مع فريق محللي Entry Market',
+  'Edukasi terstruktur, jurnal trading, dan diskusi sesi pasar setiap hari.': 'تعليم منظم وسجلات تداول ونقاشات جلسات السوق يوميًا.',
+  'Slide': 'شريحة',
 };
 
 /* Bahasa Indonesia adalah teks sumber, jadi tidak butuh kamus. */
