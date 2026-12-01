@@ -440,41 +440,77 @@ r.get('/news', authRequired, newsHandler);
 r.get('/analysis', authRequired, analysisHandler);
 r.get('/analysis/list', authRequired, analysisListHandler);
 
-/* Video pendek TikTok: cover asli diambil dari halaman video TikTok. */
+/* Video pendek TikTok: daftar video diambil dari halaman embed profil resmi. */
 const SHORT_ACCOUNTS = [
-  { handle: 'tiktok', tag: 'TikTok', video: '7106594312292453675' },
-  { handle: 'nasdaq', tag: 'Pasar Global', video: '7181866486375107845' },
-  { handle: 'forbes', tag: 'Bisnis', video: '7218837035790834949' },
-  { handle: 'bloomberg', tag: 'Ekonomi', video: '7231548567890123456' },
-  { handle: 'investingcom', tag: 'Market', video: '7245678901234567890' },
-  { handle: 'forexfactory', tag: 'Forex', video: '7256789012345678901' },
+  { handle: 'idxchannel', tag: 'Pasar Saham' },
+  { handle: 'cnnindonesia', tag: 'Berita Ekonomi' },
+  { handle: 'bitorexpost', tag: 'Crypto & Market' },
+  { handle: 'zabdielsoriton', tag: 'Edukasi Trading' },
 ];
 
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36';
 
-async function fetchShort(acc) {
-  const url = `https://www.tiktok.com/@${acc.handle}/video/${acc.video}`;
-  const resp = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(9000) });
+async function fetchAccountShorts(acc) {
+  const resp = await fetch(`https://www.tiktok.com/embed/@${acc.handle}`, {
+    headers: { 'User-Agent': UA },
+    signal: AbortSignal.timeout(9000),
+  });
   if (!resp.ok) throw new Error(String(resp.status));
   const page = await resp.text();
-  const cover = page.match(/https:\/\/p\d+-common-sign\.tiktokcdn\.com\/[^"\\]+/);
-  const title = page.match(/<meta property="og:title" content="([^"]*)"/);
-  return {
-    id: acc.video,
-    handle: acc.handle,
-    tag: acc.tag,
-    url,
-    cover: cover ? cover[0].replace(/&amp;/g, '&') : '',
-    title: title ? title[1].slice(0, 120) : '',
-  };
+  const m = page.match(/<script id="__FRONTITY_CONNECT_STATE__" type="application\/json">([\s\S]*?)<\/script>/);
+  if (!m) throw new Error('state not found');
+  const state = JSON.parse(m[1]);
+  const src = state?.source?.data || {};
+  const key = Object.keys(src).find((k) => k.startsWith('/embed/'));
+  const list = key ? src[key].videoList || [] : [];
+  return list
+    .filter((v) => v && v.id && v.privateItem !== 'True')
+    .map((v) => ({
+      id: v.id,
+      handle: acc.handle,
+      tag: acc.tag,
+      desc: String(v.desc || '').trim(),
+      cover: v.coverUrl || v.originCoverUrl || '',
+      play: v.playAddr || '',
+      url: `https://www.tiktok.com/@${acc.handle}/video/${v.id}`,
+    }));
+}
+
+/* Proxy video TikTok agar bisa diputar langsung di situs (CDN menolak referer lain). */
+async function shortVideoHandler(req, res) {
+  const id = String(req.params.id || '');
+  if (!/^\d{6,25}$/.test(id)) return res.status(400).json({ error: 'ID tidak valid' });
+  try {
+    const items = await cached('tiktok-shorts', async () => {
+      const results = await Promise.allSettled(SHORT_ACCOUNTS.map(fetchAccountShorts));
+      return results.filter((x) => x.status === 'fulfilled').flatMap((x) => x.value);
+    }, 20 * 60 * 1000);
+    const item = items.find((v) => v.id === id);
+    if (!item || !item.play) return res.status(404).json({ error: 'Video tidak tersedia' });
+
+    const upstream = await fetch(item.play, {
+      headers: { 'User-Agent': UA, Referer: 'https://www.tiktok.com/' },
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!upstream.ok) return res.status(502).json({ error: 'Gagal mengambil video' });
+
+    res.setHeader('Content-Type', 'video/mp4');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    const len = upstream.headers.get('content-length');
+    if (len) res.setHeader('Content-Length', len);
+    const buf = Buffer.from(await upstream.arrayBuffer());
+    res.end(buf);
+  } catch (e) {
+    res.status(502).json({ error: 'Gagal memuat video', detail: String(e.message).slice(0, 120) });
+  }
 }
 
 async function shortsHandler(req, res) {
   try {
     const items = await cached('tiktok-shorts', async () => {
-      const results = await Promise.allSettled(SHORT_ACCOUNTS.map(fetchShort));
-      return results.filter((x) => x.status === 'fulfilled').map((x) => x.value);
-    }, 30 * 60 * 1000);
+      const results = await Promise.allSettled(SHORT_ACCOUNTS.map(fetchAccountShorts));
+      return results.filter((x) => x.status === 'fulfilled').flatMap((x) => x.value);
+    }, 20 * 60 * 1000);
     res.json({ items, total: items.length, source: 'TikTok' });
   } catch (e) {
     res.status(502).json({ error: 'Gagal memuat video TikTok', detail: String(e.message).slice(0, 120) });
@@ -489,5 +525,6 @@ publicMarket.get('/news', newsHandler);
 publicMarket.get('/analysis', analysisHandler);
 publicMarket.get('/analysis/list', analysisListHandler);
 publicMarket.get('/shorts', shortsHandler);
+publicMarket.get('/shorts/:id/video', shortVideoHandler);
 
 export default r;
