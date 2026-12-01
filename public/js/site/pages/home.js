@@ -211,7 +211,11 @@ async function loadTicker(view) {
 async function loadAnalysis(view) {
   const box = view.querySelector('#home-analysis');
   try {
-    const items = await getAnalysisList();
+    /* Jangan menahan render: kalau data belum siap, tampilkan pesan ringkas. */
+    const items = await Promise.race([
+      getAnalysisList(),
+      new Promise((resolve) => setTimeout(() => resolve([]), 6000)),
+    ]);
     if (!items.length) { box.innerHTML = `<div class="empty-sm">${t('Analisis belum tersedia')}</div>`; return; }
     box.innerHTML = items.map((a) => {
       const sig = SIGNAL[a.signal] || SIGNAL.neutral;

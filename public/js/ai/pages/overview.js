@@ -40,16 +40,16 @@ export async function renderOverview(root, ctx) {
           <button class="btn btn-ghost" id="ov-auto">${data.settings.autoTrading ? 'Pause Auto Trading' : 'Aktifkan Auto Trading'}</button>
           <button class="btn btn-danger" id="ov-stop">${icons.shield} Emergency Stop</button>
         </div>
-        <p class="hint" style="margin-top:14px">Semua eksekusi berjalan pada mode DEMO. Tidak ada order nyata yang dikirim ke broker.</p>`)}
+        <p class="hint" style="margin-top:14px">Order dikirim ke akun MetaTrader Anda melalui bridge MT5. Pastikan bridge aktif.</p>`)}
       </div>
 
       ${card('Ringkasan Sistem', '', `<div class="kv-grid">
         <div><span>Total Trade</span><strong>${s.totalTrades}</strong></div>
         <div><span>Profit Factor</span><strong>${num(s.profitFactor)}</strong></div>
         <div><span>Max Drawdown</span><strong>${money(s.maxDrawdown)}</strong></div>
-        <div><span>Risk / Trade</span><strong>${num(data.settings.riskPerTrade, 1)}%</strong></div>
-        <div><span>Min Score Entry</span><strong>${data.settings.minScore}</strong></div>
-        <div><span>Max Open</span><strong>${data.settings.maxOpenPositions}</strong></div>
+        <div><span>Status AI</span><strong>${s.aiStatus}</strong></div>
+        <div><span>Akun Terhubung</span><strong>${s.connected}/${s.totalAccounts}</strong></div>
+        <div><span>Posisi Terbuka</span><strong>${s.openPositions}</strong></div>
       </div>`)}`;
 
     root.querySelector('#ov-scan').addEventListener('click', () => ctx.navigate('signals'));

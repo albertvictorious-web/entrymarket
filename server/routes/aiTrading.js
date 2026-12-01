@@ -36,8 +36,8 @@ export const DEFAULT_SETTINGS = {
   maxDailyLoss: 3,
   maxOpenPositions: 3,
   maxSpread: 3.5,
-  minScore: 80,
-  waitScore: 65,
+  minScore: 70,
+  waitScore: 55,
   cooldownAfterLoss: 2,
   newsFilter: true,
   autoTrading: true,
@@ -311,9 +311,10 @@ function scoreSignal({ h4, h1, m15, spread, settings }) {
   else volPts -= 0.5;
   parts.volatility = Math.max(-1, Math.min(1, volPts));
 
+  const totalWeight = Object.values(w).reduce((a, b) => a + b, 0) || 100;
   const weighted = Object.entries(parts).reduce((acc, [k, v]) => acc + v * (w[k] || 0), 0);
-  /* Skor 0-100: 50 = netral, tiap faktor berbobot penuh menggeser 50 poin. */
-  const score = Math.round(Math.max(0, Math.min(100, 50 + weighted)));
+  /* Skor 0-100: 50 = netral; faktor berbobot penuh menggeser 50 poin. */
+  const score = Math.round(Math.max(0, Math.min(100, 50 + (weighted / totalWeight) * 100)));
   /* Probabilitas terkalibrasi: skor dipetakan ke 0.30-0.95 (bukan jaminan profit). */
   const calibrated = Math.max(0.3, Math.min(0.95, 0.3 + (score / 100) * 0.65));
 
@@ -450,13 +451,14 @@ async function getAccounts(db, ownerId) {
 
 async function getSeries(instrument) {
   return cached(`ai:series:${instrument.short}`, async () => {
+    /* Timeframe yang gagal (kuota/limit) tidak boleh menggagalkan semuanya. */
     const [m15, h1, h4] = await Promise.all([
-      fetchSeries(instrument.symbol, '15min', 260),
-      fetchSeries(instrument.symbol, '1h', 260),
-      fetchSeries(instrument.symbol, '4h', 260),
+      fetchSeries(instrument.symbol, '15min', 260).catch(() => []),
+      fetchSeries(instrument.symbol, '1h', 260).catch(() => []),
+      fetchSeries(instrument.symbol, '4h', 260).catch(() => []),
     ]);
     return { m15, h1, h4 };
-  });
+  }, 180000);
 }
 
 /* ---------- Routes ---------- */
@@ -533,19 +535,17 @@ r.get('/settings', async (req, res) => {
   res.json(await getSettings(db, ownerOf(req)));
 });
 
+/* Parameter risiko dikelola AI dan tidak dapat diubah pengguna.
+   Hanya saklar operasional (auto trading / emergency stop) yang diterima. */
 r.patch('/settings', async (req, res) => {
   const db = getDb();
   const ownerId = ownerOf(req);
   const current = await getSettings(db, ownerId);
   const body = req.body || {};
   const next = { ...current };
-  ['riskPerTrade', 'riskReward', 'maxDailyLoss', 'maxOpenPositions', 'maxSpread', 'minScore', 'waitScore', 'cooldownAfterLoss'].forEach((k) => {
-    if (body[k] !== undefined && Number.isFinite(Number(body[k]))) next[k] = Number(body[k]);
-  });
-  ['newsFilter', 'autoTrading', 'emergencyStop'].forEach((k) => {
+  ['autoTrading', 'emergencyStop'].forEach((k) => {
     if (body[k] !== undefined) next[k] = Boolean(body[k]);
   });
-  if (body.weights) next.weights = { ...current.weights, ...body.weights };
   await db.collection('ai_settings').updateOne({ ownerId }, { $set: { settings: next, updatedAt: new Date() } }, { upsert: true });
   res.json(next);
 });
@@ -558,29 +558,29 @@ r.get('/accounts', async (req, res) => {
 
 r.post('/accounts', async (req, res) => {
   const db = getDb();
-  const { name, broker, server, login, password, balance, currency, accountType, leverage, confirmReal } = req.body || {};
-  if (!name || !broker || !login) return res.status(400).json({ error: 'Nama, broker, dan login wajib diisi' });
+  const { login, password, server } = req.body || {};
+  if (!login) return res.status(400).json({ error: 'Login akun MT5 wajib diisi' });
 
-  const isReal = accountType === 'real';
-  if (isReal && confirmReal !== true) {
-    return res.status(400).json({ error: 'Konfirmasi akun REAL wajib dicentang' });
-  }
+  const ownerId = ownerOf(req);
+  const exists = await db.collection('ai_accounts').findOne({ ownerId, login: String(login).slice(0, 40) });
+  if (exists) return res.status(409).json({ error: 'Akun MT5 ini sudah terdaftar' });
 
+  /* Semua data akun (nama, broker, saldo, mata uang, tipe demo/real)
+     diisi otomatis oleh bridge MT5 saat login berhasil. */
   const doc = {
-    ownerId: ownerOf(req),
-    name: String(name).slice(0, 60),
-    broker: String(broker).slice(0, 60),
-    server: String(server || '').slice(0, 60),
+    ownerId,
     login: String(login).slice(0, 40),
     passwordHash: password ? Buffer.from(String(password)).toString('base64') : null,
-    balance: Number(balance) || (isReal ? 0 : 10000),
-    currency: currency || 'USD',
-    leverage: leverage ? String(leverage).slice(0, 12) : '',
-    demo: !isReal,
-    /* Akun real belum bisa dieksekusi sampai bridge MT5 terhubung. */
-    status: isReal ? 'pending' : 'connected',
-    bridge: isReal ? { connected: false, lastSeenAt: null, version: '' } : null,
-    autoTrading: !isReal,
+    server: String(server || '').slice(0, 60),
+    name: '',
+    broker: '',
+    balance: 0,
+    equity: 0,
+    currency: 'USD',
+    demo: null,
+    status: 'pending',
+    bridge: { connected: false, lastSeenAt: null, version: '' },
+    autoTrading: true,
     createdAt: new Date(),
   };
   const out = await db.collection('ai_accounts').insertOne(doc);
@@ -603,8 +603,8 @@ bridge.post('/heartbeat', async (req, res) => {
   const db = getDb();
   const { login, broker, balance, equity, currency, version } = req.body || {};
   if (!login) return res.status(400).json({ error: 'login wajib diisi' });
-  const account = await db.collection('ai_accounts').findOne({ login: String(login), demo: false });
-  if (!account) return res.status(404).json({ error: 'Akun real tidak terdaftar' });
+  const account = await db.collection('ai_accounts').findOne({ login: String(login) });
+  if (!account) return res.status(404).json({ error: 'Akun MT5 tidak terdaftar' });
   const patch = {
     status: 'connected',
     bridge: { connected: true, lastSeenAt: new Date(), version: String(version || '').slice(0, 40) },
@@ -613,6 +613,10 @@ bridge.post('/heartbeat', async (req, res) => {
   if (Number.isFinite(Number(equity))) patch.equity = Number(equity);
   if (currency) patch.currency = String(currency).slice(0, 8);
   if (broker) patch.broker = String(broker).slice(0, 60);
+  /* Identitas akun diambil dari MT5, bukan diketik pengguna. */
+  if (req.body?.name) patch.name = String(req.body.name).slice(0, 60);
+  if (req.body?.server) patch.server = String(req.body.server).slice(0, 60);
+  if (req.body?.demo !== undefined) patch.demo = Boolean(req.body.demo);
   await db.collection('ai_accounts').updateOne({ _id: account._id }, { $set: patch });
   res.json({ ok: true, accountId: String(account._id) });
 });
@@ -667,16 +671,19 @@ r.get('/signals', async (req, res) => {
     const only = String(req.query.symbols || '').split(',').map((x) => x.trim().toUpperCase()).filter(Boolean);
     const targets = only.length ? INSTRUMENTS.filter((i) => only.includes(i.short)) : INSTRUMENTS.slice(0, 4);
 
+    /* Ambil semua instrumen paralel agar tidak menunggu berurutan. */
+    const settled = await Promise.allSettled(targets.map((instrument) => getSeries(instrument)));
     const signals = [];
-    for (const instrument of targets) {
+    settled.forEach((result, i) => {
+      if (result.status !== 'fulfilled') return;
+      const tf = result.value;
+      if (!tf.m15.length || !tf.h1.length || !tf.h4.length) return;
       try {
-        const tf = await getSeries(instrument);
-        if (!tf.m15.length || !tf.h1.length || !tf.h4.length) continue;
-        signals.push(buildSignal(instrument, tf, settings));
+        signals.push(buildSignal(targets[i], tf, settings));
       } catch {
-        /* lewati instrumen yang datanya gagal */
+        /* lewati instrumen yang gagal dianalisis */
       }
-    }
+    });
     signals.sort((a, b) => b.score - a.score);
     res.json({ signals, settings, demoOnly: DEMO_ONLY, generatedAt: new Date().toISOString() });
   } catch (e) {
@@ -703,30 +710,28 @@ r.post('/signals/:id/execute', async (req, res) => {
       const todayPnl = trades.filter((t) => (t.closedAt || '').slice(0, 10) === today).reduce((a, x) => a + (x.pnl || 0), 0);
       const check = validateRisk({ account, signal, settings, openPositions, todayPnl });
 
-      /* Akun REAL: order tidak dieksekusi di sini, tetapi diantrikan untuk
-         bridge MT5. Tanpa bridge terhubung, order ditolak. */
-      if (!account.demo) {
-        const bridgeUp = Boolean(account.bridge?.connected);
-        if (!bridgeUp) {
-          check.approved = false;
-          check.lot = 0;
-          check.reasons = [...check.reasons, 'Bridge MT5 belum terhubung untuk akun real ini'];
-        } else if (check.approved) {
-          await db.collection('ai_bridge_orders').insertOne({
-            ownerId,
-            accountId: String(account._id),
-            login: account.login,
-            broker: account.broker,
-            symbol: signal.symbol,
-            direction: signal.direction,
-            lot: check.lot,
-            entry: signal.entry,
-            stopLoss: signal.stopLoss,
-            takeProfit: signal.takeProfit,
-            status: 'queued',
-            createdAt: new Date(),
-          });
-        }
+      /* Semua order dikirim ke bridge MT5 (demo maupun real).
+         Tanpa bridge terhubung, order ditolak. */
+      const bridgeUp = Boolean(account.bridge?.connected);
+      if (!bridgeUp) {
+        check.approved = false;
+        check.lot = 0;
+        check.reasons = [...check.reasons, 'Bridge MT5 belum terhubung untuk akun ini'];
+      } else if (check.approved) {
+        await db.collection('ai_bridge_orders').insertOne({
+          ownerId,
+          accountId: String(account._id),
+          login: account.login,
+          broker: account.broker,
+          symbol: signal.symbol,
+          direction: signal.direction,
+          lot: check.lot,
+          entry: signal.entry,
+          stopLoss: signal.stopLoss,
+          takeProfit: signal.takeProfit,
+          status: 'queued',
+          createdAt: new Date(),
+        });
       }
 
       const execution = {
@@ -748,23 +753,6 @@ r.post('/signals/:id/execute', async (req, res) => {
       };
       await db.collection('ai_executions').insertOne(execution);
 
-      if (check.approved && account.demo) {
-        await db.collection('ai_positions').insertOne({
-          ownerId,
-          accountId: String(account._id),
-          signalId: signal.id,
-          symbol: signal.symbol,
-          direction: signal.direction,
-          lot: check.lot,
-          entry: signal.entry,
-          stopLoss: signal.stopLoss,
-          takeProfit: signal.takeProfit,
-          pnl: 0,
-          status: 'open',
-          openedAt: new Date(),
-          demoOnly: DEMO_ONLY,
-        });
-      }
       results.push({ account: account.name, ...check });
     }
 

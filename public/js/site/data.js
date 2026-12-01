@@ -18,16 +18,14 @@ export async function getAnalysisList(force = false) {
      tidak habis. Panggil beberapa kali untuk melengkapi daftar. */
   const merged = new Map();
   let total = 0;
-  for (let attempt = 0; attempt < 4; attempt += 1) {
-    try {
-      const data = await api.get('/public/market/analysis/list');
-      total = data.total || 0;
-      (data.items || []).forEach((item) => merged.set(item.short, item));
-      if (merged.size >= total) break;
-    } catch {
-      break;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 1200));
+  /* Satu request saja: server mengisi cache bertahap, jadi jangan menahan
+     halaman dengan retry berulang. */
+  try {
+    const data = await api.get('/public/market/analysis/list');
+    total = data.total || 0;
+    (data.items || []).forEach((item) => merged.set(item.short, item));
+  } catch {
+    /* biarkan kosong; halaman tetap tampil */
   }
 
   const value = [...merged.values()];

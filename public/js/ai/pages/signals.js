@@ -45,7 +45,7 @@ export async function renderSignals(root, ctx) {
             </div>
           </div>`).join('')}
       </div>` : empty('Belum ada sinyal. Coba muat ulang.'))}
-      <p class="hint" style="margin-top:14px">ML Probability adalah proxy yang dikalibrasi dari skor sinyal, bukan model machine learning terlatih dan bukan jaminan profit.</p>`;
+      <p class="hint" style="margin-top:14px">ML Probability adalah proxy yang dikalibrasi dari skor sinyal, bukan jaminan profit. Ambang entry dikelola otomatis oleh AI.</p>`;
 
     root.querySelectorAll('[data-exec]').forEach((b) => {
       b.addEventListener('click', async () => {

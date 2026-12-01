@@ -6,7 +6,6 @@ import { renderOverview } from './pages/overview.js';
 import { renderSignals } from './pages/signals.js';
 import { renderAccounts } from './pages/accounts.js';
 import { renderPositions } from './pages/positions.js';
-import { renderRisk } from './pages/risk.js';
 import { renderPerformance } from './pages/performance.js';
 import { renderProfile } from './pages/profile.js';
 
@@ -15,12 +14,11 @@ const ROUTES = {
   signals: { title: 'AI Signals', sub: 'Analisis multi-timeframe & scoring', icon: 'sparkle', render: renderSignals },
   accounts: { title: 'Akun MT5', sub: 'Multi-akun demo terhubung', icon: 'building', render: renderAccounts },
   positions: { title: 'Posisi & Trade', sub: 'Posisi terbuka dan riwayat', icon: 'chart', render: renderPositions },
-  risk: { title: 'Risk Engine', sub: 'Batas risiko & bobot sinyal', icon: 'shield', render: renderRisk },
   performance: { title: 'Performance', sub: 'Statistik per simbol & sesi', icon: 'trophy', render: renderPerformance },
   profile: { title: 'Profil Akun', sub: 'Data diri, keamanan & sesi', icon: 'user', render: renderProfile },
 };
 
-const NAV = ['overview', 'signals', 'accounts', 'positions', 'risk', 'performance'];
+const NAV = ['overview', 'signals', 'accounts', 'positions', 'performance'];
 
 const root = document.getElementById('ai-app');
 let cleanup = null;
@@ -46,7 +44,6 @@ function shell(user) {
             </a>`).join('')}
         </nav>
         <div class="sidebar-foot">
-          <div class="demo-note">${icons.info}<span>Mode DEMO — tidak ada order nyata ke broker.</span></div>
           <button class="user-chip" id="profile-btn">
             <span class="avatar">${initials(user.name)}</span>
             <span class="meta"><strong>${esc(user.name)}</strong><span>${esc(user.email)}</span></span>
@@ -65,7 +62,6 @@ function shell(user) {
             </div>
           </div>
           <div class="tb-right">
-            <span class="demo-pill">DEMO ONLY</span>
             <span class="ai-status" id="ai-status">—</span>
             <a class="tb-profile" href="#/profile" data-route="profile" aria-label="Profil akun">
               <span class="avatar avatar-sm">${initials(user.name)}</span>
@@ -136,13 +132,13 @@ function renderAuth(mode = 'login') {
           <span class="brand-tag">AI TRADER</span>
         </div>
         <h2>Hybrid AI untuk keputusan trading yang <em>terukur</em></h2>
-        <p>Analisis multi-timeframe M15 + konfirmasi H1/H4, signal scoring berbobot, risk engine per akun, dan eksekusi otomatis pada akun demo.</p>
+        <p>Analisis multi-timeframe M15 + konfirmasi H1/H4, signal scoring berbobot, dan eksekusi otomatis ke akun MetaTrader Anda.</p>
         <ul class="auth-points">
           <li>${icons.sparkle}<span>Signal scoring 6 komponen dengan bobot transparan</span></li>
           <li>${icons.shield}<span>Risk engine: lot otomatis, batas harian, emergency stop</span></li>
           <li>${icons.building}<span>Multi-akun MT5 dalam satu dashboard</span></li>
         </ul>
-        <div class="auth-demo">${icons.info}<span>Aplikasi ini terpisah dari dashboard internal Entry Market dan berjalan pada mode DEMO.</span></div>
+        <div class="auth-demo">${icons.info}<span>Hubungkan akun MetaTrader 5 Anda untuk mulai menerima sinyal dan eksekusi otomatis.</span></div>
       </div>
 
       <div class="auth-panel">

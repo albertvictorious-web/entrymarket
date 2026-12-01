@@ -14,8 +14,6 @@ export async function renderProfile(root, ctx) {
       api.get('/ai-trading/accounts').catch(() => ({ accounts: [] })),
     ]);
     const stats = overview?.stats || {};
-    const realCount = (accounts.accounts || []).filter((a) => !a.demo).length;
-    const demoCount = (accounts.accounts || []).filter((a) => a.demo).length;
 
     root.innerHTML = `
       <div class="profile-hero">
@@ -33,7 +31,7 @@ export async function renderProfile(root, ctx) {
 
       <div class="grid grid-3" style="margin-top:16px">
         <div class="stat"><div class="k">Bergabung</div><div class="v" style="font-size:15px">${fmtDate(me.joinedAt)}</div><div class="d">Sejak akun dibuat</div></div>
-        <div class="stat"><div class="k">Akun Terhubung</div><div class="v">${stats.connected || 0}/${stats.totalAccounts || 0}</div><div class="d">${realCount} real · ${demoCount} demo</div></div>
+        <div class="stat"><div class="k">Akun Terhubung</div><div class="v">${stats.connected || 0}/${stats.totalAccounts || 0}</div><div class="d">Akun MetaTrader</div></div>
         <div class="stat"><div class="k">Total Equity</div><div class="v">$${Number(stats.totalEquity || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div><div class="d">Semua akun</div></div>
       </div>
 
