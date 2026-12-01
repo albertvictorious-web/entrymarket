@@ -8,7 +8,6 @@ import { renderNews } from './pages/news.js';
 import { renderCalendar } from './pages/calendar.js';
 import { renderTools } from './pages/tools.js';
 import { renderAi } from './pages/ai.js';
-import { renderAccount } from './pages/account.js';
 import { t, applyDocument } from './i18n.js';
 import { langButton, openLangSheet } from './lang.js';
 
@@ -19,7 +18,6 @@ const ROUTES = {
   tools: { title: 'Tools', render: renderTools, nav: 'tools', icon: 'target' },
   ai: { title: 'Entry AI', render: renderAi, nav: 'ai', icon: 'sparkle' },
   calendar: { title: 'Kalender', render: renderCalendar, nav: 'market', icon: 'calendar' },
-  account: { title: 'Akun', render: renderAccount, nav: null, icon: 'user' },
 };
 
 const NAV = [
@@ -50,7 +48,7 @@ function shell() {
         <div class="topbar-actions">
           ${langButton()}
           <a class="icon-btn" href="#/calendar" aria-label="${t('Kalender ekonomi')}">${icons.calendar}</a>
-          <a class="icon-btn" href="#/account" aria-label="${t('Akun')}">
+          <a class="icon-btn" href="/ai" aria-label="${t('Akun')}">
             ${user ? `<span class="avatar-xs">${initials(user.name)}</span>` : icons.user}
           </a>
         </div>
@@ -125,7 +123,7 @@ window.addEventListener('hashchange', () => navigate(routeFromHash()));
 window.addEventListener('site:logout', () => {
   store.clear();
   toast('Anda telah keluar', 'success');
-  navigate('account');
+  navigate('home');
 });
 
 const splashEl = document.getElementById('splash');
