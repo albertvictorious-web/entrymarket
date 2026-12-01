@@ -69,9 +69,48 @@ export function openPromo() {
   });
 }
 
+const CATEGORIES = [
+  { id: 'copy-trade', label: 'Copy Trade', desc: 'Ikuti strategi trader profesional', icon: 'users', href: '#/tools' },
+  { id: 'signal', label: 'Signal', desc: 'Sinyal harian multi-timeframe', icon: 'sparkle', href: '#/market' },
+  { id: 'technical-rating', label: 'Technical Rating', desc: 'Ringkasan bias teknikal', icon: 'chart', href: '#/market' },
+  { id: 'ebook', label: 'Ebook', desc: 'Panduan trading gratis', icon: 'news', href: '#/news' },
+  { id: 'support-resistance', label: 'Support & Resistance', desc: 'Level kunci per simbol', icon: 'target', href: '#/market' },
+];
+
+function categorySection() {
+  return `<section class="section cat-section">
+    <div class="section-head">
+      <h2>${t('Kategori')}</h2>
+    </div>
+    <div class="cat-grid">
+      ${CATEGORIES.map((c) => `
+        <a class="cat-tile" href="${c.href}" aria-label="${t(c.label)}">
+          <span class="cat-ico">${icons[c.icon]}</span>
+          <span class="cat-label">${t(c.label)}</span>
+          <span class="cat-desc">${t(c.desc)}</span>
+        </a>`).join('')}
+    </div>
+  </section>`;
+}
+
+function jakartaCover() {
+  return `<section class="section jakarta-cover-section">
+    <div class="jakarta-cover">
+      <img src="/img/jakarta-network.jpg" alt="${t('Jaringan trader Entry Market')}" loading="lazy" />
+      <span class="jc-shade"></span>
+      <span class="jc-body">
+        <span class="jc-badge">${icons.globe} ${t('Jaringan Trader')}</span>
+        <span class="jc-title">${t('Terhubung dengan trader di seluruh Indonesia')}</span>
+        <span class="jc-sub">${t('Data pasar realtime, sinyal AI, dan edukasi dalam satu jaringan.')}</span>
+      </span>
+    </div>
+  </section>`;
+}
+
 export async function renderHome(view, ctx) {
   const user = ctx.user;
   view.innerHTML = `<div class="page">
+    ${jakartaCover()}
     <section class="hero-home">
       <div class="hero-greet">
         <span class="hero-eyebrow">${icons.globe} ${t('Terminal Trader')}</span>
@@ -90,6 +129,8 @@ export async function renderHome(view, ctx) {
     </a>
 
     ${tradingTerminal()}
+
+    ${categorySection()}
 
     ${aiCoverSection()}
 
