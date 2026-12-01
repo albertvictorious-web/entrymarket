@@ -1898,7 +1898,7 @@ html[dir="rtl"] .pill { direction: rtl; }
   color: var(--text-3) !important;
 }
 
-/* ---------- Home cover video ---------- */
+/* ---------- Home cover video slider ---------- */
 .cover-slider-section { padding-top: 0; }
 .cover-slider {
   position: relative;
@@ -1907,54 +1907,47 @@ html[dir="rtl"] .pill { direction: rtl; }
   border: 1px solid rgba(59, 130, 246, 0.22);
   box-shadow: 0 26px 60px -34px rgba(30, 80, 160, 0.9);
   aspect-ratio: 16 / 9;
-  background: #0b0d14;
+  background: #05070d;
 }
 .cs-slide {
   position: absolute;
   inset: 0;
+  opacity: 0;
+  transition: opacity .7s ease;
+  pointer-events: none;
 }
-.cs-poster {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  background: #0b0d14;
-  cursor: pointer;
-}
-.cs-poster img {
+.cs-slide.is-active { opacity: 1; pointer-events: auto; }
+.cs-video {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 50% 50%;
 }
-.cs-play {
+.cs-dots {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 58px;
-  height: 58px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: #fff;
-  background: rgba(185, 63, 166, 0.92);
-  box-shadow: 0 10px 30px -8px rgba(185, 63, 166, 0.9);
-  transition: transform .18s ease, background .18s ease;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  z-index: 3;
 }
-.cs-play svg { width: 22px; height: 22px; margin-left: 2px; }
-.cs-poster:hover .cs-play { transform: translate(-50%, -50%) scale(1.08); background: #c94cb8; }
-.cs-slide.is-playing .cs-poster { display: none; }
-.cs-frame {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+.cs-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border-radius: 99px;
   border: 0;
+  background: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  transition: width .2s ease, background .2s ease;
+}
+.cs-dot.is-active { width: 18px; background: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-slide { transition: none; }
 }
 
 /* ---------- Category tiles ---------- */

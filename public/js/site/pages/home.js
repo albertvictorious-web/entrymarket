@@ -94,19 +94,21 @@ function categorySection() {
 }
 
 const COVER_VIDEOS = [
-  { id: 'vu4TUHOP4fA', title: 'Entry Market' },
+  { src: '/video/ai-cover-1.mp4', poster: '/video/ai-cover-1.jpg' },
+  { src: '/video/ai-cover-2.mp4', poster: '/video/ai-cover-2.jpg' },
+  { src: '/video/ai-cover-3.mp4', poster: '/video/ai-cover-3.jpg' },
 ];
 
 function coverSlider() {
   return `<section class="section cover-slider-section">
     <div class="cover-slider" id="home-cover">
       ${COVER_VIDEOS.map((v, i) => `
-        <div class="cs-slide${i === 0 ? ' is-active' : ''}" data-video="${v.id}">
-          <button class="cs-poster" type="button" aria-label="${t('Putar video')}">
-            <img src="https://i.ytimg.com/vi/${v.id}/maxresdefault.jpg" alt="" loading="lazy" />
-            <span class="cs-play">${icons.chevronRight}</span>
-          </button>
+        <div class="cs-slide${i === 0 ? ' is-active' : ''}">
+          <video class="cs-video" src="${v.src}" poster="${v.poster}" muted loop playsinline preload="${i === 0 ? 'auto' : 'none'}" aria-hidden="true"></video>
         </div>`).join('')}
+      <div class="cs-dots" role="tablist">
+        ${COVER_VIDEOS.map((v, i) => `<button class="cs-dot${i === 0 ? ' is-active' : ''}" type="button" data-slide="${i}" aria-label="${t('Slide')} ${i + 1}"></button>`).join('')}
+      </div>
     </div>
   </section>`;
 }
@@ -114,29 +116,53 @@ function coverSlider() {
 function mountCoverSlider(view) {
   const root = view.querySelector('#home-cover');
   if (!root) return () => {};
-  const slide = root.querySelector('.cs-slide');
-  if (!slide) return () => {};
-  const id = slide.dataset.video;
-  let frame = null;
+  const slides = [...root.querySelectorAll('.cs-slide')];
+  const videos = slides.map((s) => s.querySelector('video'));
+  const dots = [...root.querySelectorAll('.cs-dot')];
+  let index = 0;
+  let timer = null;
 
-  const play = () => {
-    if (frame) return;
-    frame = document.createElement('iframe');
-    frame.className = 'cs-frame';
-    frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
-    frame.title = 'Entry Market';
-    frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-    frame.allowFullscreen = true;
-    frame.setAttribute('frameborder', '0');
-    slide.appendChild(frame);
-    slide.classList.add('is-playing');
+  const play = (i) => {
+    const v = videos[i];
+    if (!v) return;
+    if (v.preload === 'none') v.preload = 'auto';
+    const p = v.play();
+    if (p && p.catch) p.catch(() => {});
   };
 
-  slide.querySelector('.cs-poster')?.addEventListener('click', play);
+  const go = (next) => {
+    index = (next + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle('is-active', i === index));
+    dots.forEach((d, i) => d.classList.toggle('is-active', i === index));
+    videos.forEach((v, i) => {
+      if (!v) return;
+      if (i === index) play(i);
+      else v.pause();
+    });
+  };
+
+  const stop = () => {
+    if (timer) clearInterval(timer);
+    timer = null;
+  };
+  const start = () => {
+    stop();
+    timer = setInterval(() => go(index + 1), 8000);
+  };
+
+  dots.forEach((d) => d.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    go(Number(d.dataset.slide));
+    start();
+  }));
+
+  play(0);
+  start();
 
   return () => {
-    frame?.remove();
-    frame = null;
+    stop();
+    videos.forEach((v) => v && v.pause());
   };
 }
 
