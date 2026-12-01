@@ -34,7 +34,7 @@ export function shortsSection() {
   return `<section class="section shorts-section">
     <div class="section-head">
       <h2>${t('Video Pendek')}</h2>
-      <a class="link-more" href="https://www.tiktok.com/@${SHORT_ACCOUNTS[0].handle}" target="_blank" rel="noopener">${t('Semua')} ${icons.chevronRight}</a>
+      <button class="link-more" type="button" data-shorts-all>${t('Semua')} ${icons.chevronRight}</button>
     </div>
     <div class="shorts-rail" id="shorts-rail">
       ${Array.from({ length: 4 }).map(() => `<div class="short-card short-skel"><span class="short-thumb"></span><span class="short-title"></span></div>`).join('')}
@@ -66,6 +66,7 @@ export function openShort(id) {
   backdrop.className = 'sf-backdrop';
   backdrop.innerHTML = `
     <div class="sf" role="dialog" aria-modal="true">
+      <button class="sf-back" type="button" data-close aria-label="${t('Kembali')}">${icons.chevronLeft || icons.chevronRight} ${t('Kembali')}</button>
       <button class="sf-close" type="button" data-close aria-label="${t('Tutup')}">${icons.close}</button>
       <div class="sf-track" data-track>
         ${SHORTS.map(shortSlide).join('')}
@@ -167,9 +168,37 @@ export function openShort(id) {
   });
 }
 
+export function openAllShorts() {
+  openSheet({
+    title: t('Semua Video Pendek'),
+    body: `<div class="shorts-grid">
+      ${SHORTS.map((s) => `<button class="sg-card" type="button" data-short="${s.id}">
+        <span class="sg-thumb">
+          <img src="${s.cover}" alt="" loading="lazy" referrerpolicy="no-referrer" />
+          <span class="sg-play">${icons.play}</span>
+        </span>
+        <span class="sg-title">${esc(s.desc || '')}</span>
+        <span class="sg-meta">@${s.handle} · ${t(s.tag)}</span>
+      </button>`).join('')}
+    </div>`,
+    onMount: (sheet, close) => {
+      sheet.querySelectorAll('[data-short]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          close();
+          setTimeout(() => openShort(btn.dataset.short), 220);
+        });
+      });
+    },
+  });
+}
+
 export function mountShorts(view) {
   const rail = view.querySelector('#shorts-rail');
   if (!rail) return;
+
+  view.querySelector('[data-shorts-all]')?.addEventListener('click', () => {
+    if (SHORTS.length) openAllShorts();
+  });
 
   const paint = () => {
     rail.innerHTML = SHORTS.map(shortCard).join('');
