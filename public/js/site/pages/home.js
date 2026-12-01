@@ -94,42 +94,20 @@ function categorySection() {
 }
 
 const COVERS = [
-  {
-    img: '/img/cover-city.jpg',
-    badge: 'Jaringan Trader',
-    title: 'Terhubung dengan trader di seluruh Indonesia',
-    sub: 'Data pasar realtime, sinyal AI, dan edukasi dalam satu jaringan.',
-    href: '#/market',
-  },
-  {
-    img: '/img/cover-chart.jpg',
-    badge: 'Analisis Pasar',
-    title: 'Baca pasar dengan data, bukan asumsi',
-    sub: 'Analisis teknikal harian, kalender ekonomi, dan level kunci per simbol.',
-    href: '#/market',
-  },
-  {
-    img: '/img/cover-team.jpg',
-    badge: 'Komunitas',
-    title: 'Belajar bersama tim analis Entry Market',
-    sub: 'Edukasi terstruktur, jurnal trading, dan diskusi sesi pasar setiap hari.',
-    href: '#/news',
-  },
+  { img: '/img/cover-city.jpg', href: '#/market' },
+  { img: '/img/cover-chart.jpg', href: '#/market' },
+  { img: '/img/cover-team.jpg', href: '#/news' },
 ];
 
 function coverSlider() {
   return `<section class="section cover-slider-section">
-    <div class="cover-slider" id="home-cover" data-index="0">
-      ${COVERS.map((c, i) => `
-        <a class="cs-slide${i === 0 ? ' is-active' : ''}" href="${c.href}" aria-hidden="${i === 0 ? 'false' : 'true'}">
-          <img src="${c.img}" alt="${t(c.title)}" ${i === 0 ? '' : 'loading="lazy"'} />
-          <span class="cs-shade"></span>
-          <span class="cs-body">
-            <span class="cs-badge">${icons.globe} ${t(c.badge)}</span>
-            <span class="cs-title">${t(c.title)}</span>
-            <span class="cs-sub">${t(c.sub)}</span>
-          </span>
-        </a>`).join('')}
+    <div class="cover-slider" id="home-cover">
+      <div class="cs-stage">
+        ${COVERS.map((c, i) => `
+          <a class="cs-slide${i === 0 ? ' is-active' : ''}" href="${c.href}" aria-hidden="${i === 0 ? 'false' : 'true'}" tabindex="${i === 0 ? '0' : '-1'}">
+            <img src="${c.img}" alt="" ${i === 0 ? '' : 'loading="lazy"'} />
+          </a>`).join('')}
+      </div>
       <div class="cs-dots" role="tablist">
         ${COVERS.map((c, i) => `<button class="cs-dot${i === 0 ? ' is-active' : ''}" type="button" data-slide="${i}" aria-label="${t('Slide')} ${i + 1}"></button>`).join('')}
       </div>
@@ -150,16 +128,17 @@ function mountCoverSlider(view) {
     slides.forEach((s, i) => {
       s.classList.toggle('is-active', i === index);
       s.setAttribute('aria-hidden', i === index ? 'false' : 'true');
+      s.setAttribute('tabindex', i === index ? '0' : '-1');
     });
     dots.forEach((d, i) => d.classList.toggle('is-active', i === index));
-  };
-  const start = () => {
-    stop();
-    timer = setInterval(() => go(index + 1), 5000);
   };
   const stop = () => {
     if (timer) clearInterval(timer);
     timer = null;
+  };
+  const start = () => {
+    stop();
+    timer = setInterval(() => go(index + 1), 5000);
   };
 
   dots.forEach((d) => d.addEventListener('click', (e) => {
