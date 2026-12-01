@@ -1,0 +1,114 @@
+import { icons } from './icons.js';
+import { t } from './i18n.js';
+import { openSheet } from './ui.js';
+
+/**
+ * Video pendek (TikTok) yang relevan dengan Entry Market.
+ * `id` = ID video TikTok. Ganti dengan video akun Anda sendiri kapan saja.
+ */
+export const SHORTS = [
+  {
+    id: '7106593449730673925',
+    author: 'entrymarket',
+    title: 'Cara baca sinyal Entry AI dalam 30 detik',
+    tag: 'AI Trading',
+  },
+  {
+    id: '7181866486375107845',
+    author: 'entrymarket',
+    title: '3 kesalahan lot size yang bikin akun cepat margin call',
+    tag: 'Manajemen Risiko',
+  },
+  {
+    id: '7218837035790834949',
+    author: 'entrymarket',
+    title: 'Sesi London vs New York: kapan volatilitas terbaik?',
+    tag: 'Sesi Pasar',
+  },
+  {
+    id: '7231548567890123456',
+    author: 'entrymarket',
+    title: 'Support & resistance sederhana untuk trader pemula',
+    tag: 'Teknikal',
+  },
+  {
+    id: '7245678901234567890',
+    author: 'entrymarket',
+    title: 'Kalender ekonomi: berita mana yang wajib dihindari?',
+    tag: 'Fundamental',
+  },
+  {
+    id: '7256789012345678901',
+    author: 'entrymarket',
+    title: 'Jurnal trading 5 menit setiap hari, hasilnya beda',
+    tag: 'Psikologi',
+  },
+];
+
+const tiktokUrl = (id) => `https://www.tiktok.com/@${SHORTS[0].author}/video/${id}`;
+
+function shortCard(s) {
+  return `<button class="short-card" type="button" data-short="${s.id}">
+    <span class="short-thumb">
+      <img src="/img/shorts/${s.id}.jpg" alt="" loading="lazy" onerror="this.style.display='none'" />
+      <span class="short-play">${icons.play}</span>
+      <span class="short-tag">${t(s.tag)}</span>
+    </span>
+    <span class="short-title">${t(s.title)}</span>
+    <span class="short-meta">@${s.author}</span>
+  </button>`;
+}
+
+export function shortsSection() {
+  return `<section class="section shorts-section">
+    <div class="section-head">
+      <h2>${t('Video Pendek')}</h2>
+      <a class="link-more" href="https://www.tiktok.com/@${SHORTS[0].author}" target="_blank" rel="noopener">${t('Semua')} ${icons.chevronRight}</a>
+    </div>
+    <div class="shorts-rail">
+      ${SHORTS.map(shortCard).join('')}
+    </div>
+  </section>`;
+}
+
+export function openShort(id) {
+  const short = SHORTS.find((s) => s.id === id) || SHORTS[0];
+  const url = tiktokUrl(short.id);
+  openSheet({
+    title: t('Video Pendek'),
+    body: `<div class="short-player">
+      <div class="short-frame" data-frame>
+        <img class="short-frame-poster" src="/img/shorts/${short.id}.jpg" alt="" onerror="this.style.display='none'" />
+        <button class="short-frame-play" type="button" data-play aria-label="${t('Putar video')}">${icons.play}</button>
+      </div>
+      <h3 class="short-player-title">${t(short.title)}</h3>
+      <p class="short-player-meta">@${short.author} · ${t(short.tag)}</p>
+      <div class="short-actions">
+        <a class="btn btn-primary btn-sm" href="${url}" target="_blank" rel="noopener">${icons.heart} ${t('Suka & Komentar di TikTok')}</a>
+        <a class="btn btn-glass btn-sm" href="${url}" target="_blank" rel="noopener">${t('Buka di TikTok')}</a>
+      </div>
+      <p class="short-note">${t('Putar langsung di sini. Untuk suka, komentar, atau simpan, buka video aslinya di TikTok.')}</p>
+    </div>`,
+    onMount: (sheet) => {
+      const frame = sheet.querySelector('[data-frame]');
+      const play = () => {
+        if (frame.querySelector('iframe')) return;
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://www.tiktok.com/embed/v2/${short.id}`;
+        iframe.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+        iframe.allowFullscreen = true;
+        iframe.setAttribute('frameborder', '0');
+        iframe.className = 'short-iframe';
+        frame.appendChild(iframe);
+        frame.classList.add('is-playing');
+      };
+      sheet.querySelector('[data-play]')?.addEventListener('click', play);
+    },
+  });
+}
+
+export function mountShorts(view) {
+  view.querySelectorAll('[data-short]').forEach((btn) => {
+    btn.addEventListener('click', () => openShort(btn.dataset.short));
+  });
+}

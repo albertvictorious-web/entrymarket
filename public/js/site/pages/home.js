@@ -4,6 +4,7 @@ import { esc, fmtPrice, timeAgo } from '../utils.js';
 import { sparkline, skeleton, openSheet } from '../ui.js';
 import { t, i18n } from '../i18n.js';
 import { tradingTerminal, mountTradingTerminal } from '../terminal.js';
+import { shortsSection, mountShorts } from '../shorts.js';
 
 const SIGNAL = {
   buy: { label: 'Buy', cls: 'up' },
@@ -181,6 +182,8 @@ export async function renderHome(view, ctx) {
       </div>
     </section>
 
+    ${shortsSection()}
+
     ${coverSlider()}
 
     ${categorySection()}
@@ -258,6 +261,7 @@ export async function renderHome(view, ctx) {
   view.querySelector('[data-promo]')?.addEventListener('click', openPromo);
   const stopTerminal = mountTradingTerminal(view);
   const stopSlider = mountCoverSlider(view);
+  mountShorts(view);
 
   paintSessions(view);
   const timer = setInterval(() => paintSessions(view), 30000);
