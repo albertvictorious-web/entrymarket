@@ -11,7 +11,6 @@ import { renderRewards } from './pages/rewards.js';
 import { renderAnnouncements } from './pages/announcements.js';
 import { renderTools } from './pages/tools.js';
 import { renderAdmin } from './pages/admin.js';
-import { renderProfile } from './pages/profile.js';
 import { renderNotes } from './pages/notes.js';
 import { renderMaster } from './pages/master.js';
 import { mountAiAssistant } from './ai.js';
@@ -49,7 +48,6 @@ const ROUTES = {
   tools: { title: 'Tools Trading', sub: 'Harga, kalender, sesi & berita', icon: 'tools', render: renderTools, group: 'Trading' },
   admin: { title: 'Manajemen Marketing', sub: 'Kelola akun & akses', icon: 'users', render: renderAdmin, group: 'Admin', adminOnly: true },
   tenants: { title: 'Master Admin', sub: 'Broker, tenant & langganan', icon: 'building', render: renderMaster, group: 'Platform', masterOnly: true },
-  profile: { title: 'Profil', sub: 'Keanggotaan & akun', icon: 'shield', render: renderProfile, group: 'Akun' },
 };
 
 const MOBILE_NAV = ['dashboard', 'nmi', 'leads', 'rewards', 'tools'];
@@ -99,7 +97,7 @@ function shell(user) {
           <span class="sp-label">Official<br />Partner</span>
         </div>` : ''}
         <div class="sidebar-foot">
-          <button class="user-chip" data-route="${isMaster ? 'tenants' : 'profile'}">
+          <button class="user-chip" ${isMaster ? 'data-route="tenants"' : 'data-ai-profile'}>
             <div class="avatar">${initials(user.name)}</div>
             <div class="meta"><strong>${esc(user.name)}</strong><span>${isMaster ? 'Master Admin' : user.role}</span></div>
             <span style="width:16px;height:16px;color:var(--text-3)">${icons.chevronRight}</span>
@@ -114,7 +112,7 @@ function shell(user) {
           </div>
           <span class="mt-spacer"></span>
           ${isMaster ? '' : `<button class="icon-btn" data-route="announcements" title="Pengumuman">${icons.bell}<span class="dot"></span></button>
-          <button class="icon-btn mt-profile" data-route="profile" title="Profil"><span class="mt-avatar">${initials(user.name)}</span></button>`}
+          <button class="icon-btn mt-profile" data-ai-profile title="Profil"><span class="mt-avatar">${initials(user.name)}</span></button>`}
         </div>
 
         <header class="topbar">
@@ -124,7 +122,7 @@ function shell(user) {
           </div>
           <div class="topbar-spacer"></div>
           ${isMaster ? '' : `<button class="icon-btn" data-route="announcements" title="Pengumuman">${icons.bell}<span class="dot"></span></button>
-          <button class="icon-btn" data-route="profile" title="Profil">${icons.shield}</button>`}
+          <button class="icon-btn" data-ai-profile title="Profil">${icons.shield}</button>`}
         </header>
 
         <main class="content" id="content"></main>
@@ -272,6 +270,10 @@ async function boot() {
   app.innerHTML = shell(store.user);
   document.querySelectorAll('[data-route]').forEach((el) => {
     el.addEventListener('click', () => navigate(el.dataset.route));
+  });
+  /* Profil tunggal: pakai halaman profil AI Trading System. */
+  document.querySelectorAll('[data-ai-profile]').forEach((el) => {
+    el.addEventListener('click', () => { window.location.href = '/ai#/profile'; });
   });
   if (store.user.role !== 'master') mountAiAssistant(store.user);
   await navigate(store.user.role === 'master' ? 'tenants' : routeFromHash());
