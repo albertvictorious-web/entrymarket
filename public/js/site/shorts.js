@@ -94,8 +94,8 @@ export function openShort(id) {
       const play = () => {
         if (frame.querySelector('iframe')) return;
         const iframe = document.createElement('iframe');
-        iframe.src = `https://www.tiktok.com/embed/v2/${short.id}`;
-        iframe.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+        iframe.src = `https://www.tiktok.com/player/v1/${short.id}?autoplay=1&loop=1&rel=0&music_info=1&description=1`;
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share';
         iframe.allowFullscreen = true;
         iframe.setAttribute('frameborder', '0');
         iframe.className = 'short-iframe';
