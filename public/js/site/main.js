@@ -10,6 +10,7 @@ import { renderTools } from './pages/tools.js';
 import { renderAi } from './pages/ai.js';
 import { t, applyDocument } from './i18n.js';
 import { langButton, openLangSheet } from './lang.js';
+import { alertsButton, initAlerts } from './alerts.js';
 
 const ROUTES = {
   home: { title: 'Beranda', render: renderHome, nav: 'home', icon: 'home' },
@@ -47,6 +48,7 @@ function shell() {
         </a>
         <div class="topbar-actions">
           ${langButton()}
+          ${alertsButton()}
           <a class="icon-btn" href="#/calendar" aria-label="${t('Kalender ekonomi')}">${icons.calendar}</a>
           <a class="icon-btn" href="/ai" aria-label="${t('Akun')}">
             ${user ? `<span class="avatar-xs">${initials(user.name)}</span>` : icons.user}
@@ -98,6 +100,7 @@ function boot() {
   applyDocument();
   root.innerHTML = shell();
   bindTopbar();
+  initAlerts();
   navigate(routeFromHash());
   hideSplash();
 }

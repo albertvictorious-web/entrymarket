@@ -1,7 +1,9 @@
 import { getCalendar } from '../data.js';
 import { esc } from '../utils.js';
 import { skeleton } from '../ui.js';
+import { icons } from '../icons.js';
 import { t, i18n } from '../i18n.js';
+import { openAlertsSheet } from '../alerts.js';
 
 const IMPACT_LABEL = { High: 'High', Medium: 'Medium', Low: 'Low', Holiday: 'Holiday' };
 
@@ -10,6 +12,9 @@ export async function renderCalendar(view) {
     <div class="page-head">
       <h1>${t('Kalender Ekonomi')}</h1>
       <p>${t('Agenda ekonomi dunia dengan dampak terhadap pasar.')}</p>
+      <button class="btn btn-glass btn-sm cal-alert-btn" type="button" data-cal-alerts>
+        ${icons.bell} ${t('Atur notifikasi agenda')}
+      </button>
     </div>
 
     <div class="seg-tabs" id="week-tabs">
@@ -27,6 +32,8 @@ export async function renderCalendar(view) {
     <div class="day-scroll" id="cal-days"></div>
     <div id="cal-body">${skeleton(220)}</div>
   </div>`;
+
+  view.querySelector('[data-cal-alerts]')?.addEventListener('click', openAlertsSheet);
 
   const body = view.querySelector('#cal-body');
   const daysBox = view.querySelector('#cal-days');
