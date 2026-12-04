@@ -107,9 +107,9 @@ export async function renderHome(view, ctx) {
       </div>
     </section>
 
-    ${shortsSection()}
-
     ${categorySection()}
+
+    ${shortsSection()}
 
     <a class="ad-strip" href="${KVB_WA}" target="_blank" rel="noopener" aria-label="${t('Iklan')} — KVB Indonesia">
       <img src="/img/ad-kvb-top.jpg" alt="KVB Indonesia — Trading dengan KVB Indonesia" loading="lazy" />
