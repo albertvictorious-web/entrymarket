@@ -12,7 +12,8 @@ const SIGNAL = {
   neutral: { label: 'Netral', cls: 'flat' },
 };
 
-export const PROMO_URL = 'https://user-id.doofinancial.com/signup/N2278348-a06';
+export const PROMO_URL = 'https://wa.me/6285810253785';
+export const KVB_WA = 'https://wa.me/6285810253785';
 export const AI_APP_URL = '/ai';
 
 const AI_FEATURES = [
@@ -51,18 +52,18 @@ export function openPromo() {
   openSheet({
     title: t('Iklan'),
     body: `<div class="promo-sheet">
-      <img class="promo-sheet-img" src="/img/promo-manchester.jpg" alt="${t('Deposit, Trading & Terbang ke Old Trafford')}" />
-      <h2 class="promo-sheet-title">${t('Deposit, Trading & Terbang ke Old Trafford')}</h2>
-      <p>${t('Trading lebih besar, kumpulkan settled lot, dan raih kesempatan memenangkan perjalanan eksklusif ke Manchester untuk mengunjungi Old Trafford, markas kebanggaan Manchester United.')}</p>
-      <p>${t('Program berlangsung 1 Desember 2026 - 28 Februari 2027 dan terbuka bagi nasabah yang memenuhi persyaratan campaign.')}</p>
-      <p>${t('Program ini menggunakan sistem kompetisi berdasarkan total settled lot, bukan undian. Semakin tinggi settled lot yang Anda kumpulkan selama periode campaign, semakin besar peluang Anda menjadi pemenang.')}</p>
-      <p>${t('Pemenang dengan performa trading terbaik akan mendapatkan perjalanan ke Manchester untuk 1 orang pemenang, termasuk kesempatan mengunjungi Old Trafford pada 2027.')}</p>
+      <img class="promo-sheet-img" src="/img/ad-kvb-bottom.jpg" alt="${t('Update Pasar & Insight Trading dari Media Sosial KVB Futures')}" />
+      <h2 class="promo-sheet-title">${t('Update Pasar & Insight Trading dari Media Sosial KVB Futures')}</h2>
+      <p>${t('Ikuti kanal resmi KVB Futures untuk mendapatkan update pasar harian, insight trading, serta analisis singkat dari tim analis — tersedia di Instagram, Facebook, LinkedIn, TikTok, dan YouTube.')}</p>
+      <p>${t('Konten mencakup pergerakan XAUUSD dan forex utama, ringkasan sesi pasar, serta edukasi manajemen risiko untuk membantu Anda mengambil keputusan trading yang lebih terukur.')}</p>
+      <p>${t('Butuh bantuan pembukaan akun, deposit, atau konsultasi produk? Hubungi tim KVB Indonesia langsung melalui WhatsApp.')}</p>
       <div class="promo-facts">
-        <div><span>${t('Periode')}</span><strong>${t('1 Des 2026 – 28 Feb 2027')}</strong></div>
-        <div><span>${t('Sistem')}</span><strong>${t('Kompetisi settled lot')}</strong></div>
-        <div><span>${t('Hadiah')}</span><strong>${t('Trip Manchester untuk 1 pemenang')}</strong></div>
+        <div><span>${t('Broker')}</span><strong>KVB Futures</strong></div>
+        <div><span>${t('Penghargaan')}</span><strong>${t('Best Broker Grade A++ 2025')}</strong></div>
+        <div><span>${t('Kanal')}</span><strong>${t('Instagram · Facebook · LinkedIn · TikTok · YouTube')}</strong></div>
+        <div><span>${t('Kontak')}</span><strong>WhatsApp +62 858-1025-3785</strong></div>
       </div>
-      <a class="btn btn-primary btn-block" href="${PROMO_URL}" target="_blank" rel="noopener">${t('Ikut Trading Sekarang')}</a>
+      <a class="btn btn-primary btn-block" href="${KVB_WA}" target="_blank" rel="noopener">${t('Hubungi KVB via WhatsApp')}</a>
       <p class="promo-risk">${t('Trading derivatif mengandung risiko tinggi.')}</p>
     </div>`,
   });
@@ -186,8 +187,8 @@ export async function renderHome(view, ctx) {
 
     ${categorySection()}
 
-    <a class="ad-strip" href="${PROMO_URL}" target="_blank" rel="noopener" aria-label="${t('Iklan')} — Doo Financial">
-      <img src="/img/ad-doo-banner.jpg" alt="Doo Financial × Manchester United" loading="lazy" />
+    <a class="ad-strip" href="${KVB_WA}" target="_blank" rel="noopener" aria-label="${t('Iklan')} — KVB Indonesia">
+      <img src="/img/ad-kvb-top.jpg" alt="KVB Indonesia — Trading dengan KVB Indonesia" loading="lazy" />
       <span class="ad-strip-tag">${t('Iklan')}</span>
     </a>
 
@@ -229,7 +230,7 @@ export async function renderHome(view, ctx) {
 
     <section class="section">
       <button class="promo-banner" id="home-promo" aria-label="${t('Lihat iklan')}" data-promo>
-        <img src="/img/promo-manchester.jpg" alt="${t('Deposit, Trading & Terbang ke Old Trafford')}" loading="lazy" />
+        <img src="/img/ad-kvb-bottom.jpg" alt="${t('Update Pasar & Insight Trading dari Media Sosial KVB Futures')}" loading="lazy" />
         <span class="promo-badge">${t('Iklan')}</span>
       </button>
     </section>
