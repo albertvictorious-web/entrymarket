@@ -236,6 +236,99 @@ async function calendarHandler(req, res) {
   }
 }
 
+const NEWS_FEEDS = [
+  { name: 'CNBC', url: 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114', scope: 'global' },
+  { name: 'CNBC Commodities', url: 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664', scope: 'global' },
+  { name: 'Investing', url: 'https://www.investing.com/rss/news_14.rss', scope: 'global' },
+  { name: 'Investing Commodities', url: 'https://www.investing.com/rss/news_11.rss', scope: 'global' },
+  { name: 'FXStreet', url: 'https://www.fxstreet.com/rss/news', scope: 'global' },
+  { name: 'Yahoo Finance', url: 'https://finance.yahoo.com/news/rssindex', scope: 'global' },
+  { name: 'CNBC Indonesia', url: 'https://www.cnbcindonesia.com/market/rss', scope: 'local' },
+  { name: 'Detik Finance', url: 'https://finance.detik.com/rss', scope: 'local' },
+  { name: 'Antara Ekonomi', url: 'https://www.antaranews.com/rss/ekonomi.xml', scope: 'local' },
+  { name: 'Tempo Bisnis', url: 'https://rss.tempo.co/bisnis', scope: 'local' },
+];
+
+function decodeEntities(s = '') {
+  return s
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&apos;/g, "'")
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function parseRss(xml, source, scope) {
+  const items = [];
+  const blocks = xml.split(/<item[\s>]/).slice(1);
+  for (const b of blocks.slice(0, 8)) {
+    const pick = (tag) => {
+      const m = b.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`, 'i'));
+      return m ? decodeEntities(m[1]) : '';
+    };
+    const title = pick('title');
+    if (!title) continue;
+    items.push({
+      source,
+      scope,
+      title,
+      link: pick('link'),
+      summary: pick('description').slice(0, 220),
+      image: pickImage(b),
+      published: pick('pubDate') ? new Date(pick('pubDate')).toISOString() : null,
+    });
+  }
+  return items;
+}
+
+/* Ambil gambar dari enclosure, media:content/thumbnail, atau <img> di deskripsi. */
+function pickImage(block) {
+  const attr = (tag, name) => {
+    const m = block.match(new RegExp(`<${tag}[^>]*\\s${name}=["']([^"']+)["']`, 'i'));
+    return m ? m[1].replace(/&amp;/g, '&').trim() : '';
+  };
+  const candidates = [
+    attr('enclosure', 'url'),
+    attr('media:content', 'url'),
+    attr('media:thumbnail', 'url'),
+    attr('img', 'src'),
+  ];
+  const found = candidates.find((u) => /^https?:\/\//i.test(u) && /\.(jpe?g|png|webp|gif)(\?|$)/i.test(u));
+  return found || '';
+}
+
+export const NEWS_CATEGORIES = [
+  { id: 'all', label: 'Semua' },
+  { id: 'forex', label: 'Mata Uang' },
+  { id: 'commodity', label: 'Komoditas' },
+  { id: 'gold', label: 'Gold' },
+  { id: 'oil', label: 'Minyak' },
+  { id: 'crypto', label: 'Kripto' },
+  { id: 'index', label: 'Indeks & Saham' },
+  { id: 'economy', label: 'Ekonomi Global' },
+];
+
+const CATEGORY_KEYWORDS = {
+  gold: ['gold', 'xau', 'bullion', 'precious metal', 'emas'],
+  oil: ['oil', 'crude', 'brent', 'wti', 'opec', 'petroleum'],
+  forex: ['forex', 'currency', 'dollar', 'euro', 'yen', 'pound', 'sterling', 'franc', 'aussie', 'kiwi', 'loonie', 'usd', 'eur', 'jpy', 'gbp', 'exchange rate', 'central bank', 'fed', 'ecb', 'boj', 'rba', 'boe', 'rupiah', 'kurs'],
+  crypto: ['bitcoin', 'crypto', 'ethereum', 'ether', 'blockchain', 'btc', 'eth', 'solana', 'token'],
+  index: ['stock', 'equit', 's&p', 'nasdaq', 'dow', 'index', 'shares', 'earnings', 'wall street', 'ftse', 'nikkei', 'ihsg', 'saham'],
+  economy: ['economy', 'economic', 'inflation', 'gdp', 'recession', 'trade', 'tariff', 'policy', 'jobs', 'payroll', 'cpi', 'rate hike', 'rate cut', 'inflasi', 'ekonomi', 'bi rate'],
+};
+
+function categorize(item) {
+  const hay = `${item.title} ${item.summary}`.toLowerCase();
+  const tags = [];
+  for (const [cat, words] of Object.entries(CATEGORY_KEYWORDS)) {
+    if (words.some((w) => hay.includes(w))) tags.push(cat);
+  }
+  if (tags.includes('gold') || tags.includes('oil')) tags.push('commodity');
+  return tags.length ? [...new Set(tags)] : ['economy'];
+}
+
 async function newsHandler(req, res) {
   try {
     const items = await cached('news', async () => {
