@@ -74,7 +74,7 @@ export function openPromo() {
 const CATEGORIES = [
   { id: 'copy-trade', label: 'Copy Trade', desc: 'Ikuti strategi trader profesional', icon: 'user', href: '#/tools' },
   { id: 'signal', label: 'Signal', desc: 'Sinyal harian multi-timeframe', icon: 'sparkle', href: '#/market' },
-  { id: 'technical-rating', label: 'Technical Rating', desc: 'Ringkasan bias teknikal', icon: 'chart', href: '#/market' },
+  { id: 'technical-rating', label: 'Technical Rating', desc: 'Ringkasan bias teknikal', icon: 'chart', href: '#/rating' },
   { id: 'ebook', label: 'Ebook', desc: 'Panduan trading gratis', icon: 'news', href: '#/news' },
   { id: 'support-resistance', label: 'Support & Resistance', desc: 'Level kunci per simbol', icon: 'target', href: '#/market' },
 ];

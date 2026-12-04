@@ -191,6 +191,118 @@ p { margin: 0; }
 
 .hint { font-size: 11.5px; color: var(--text-3); }
 .source-note { font-size: 10.5px; color: var(--text-3); margin-top: 10px; text-align: center; }
+
+/* ============ TECHNICAL RATING ============ */
+.tr-list { display: flex; flex-direction: column; gap: 10px; }
+.tr-row {
+  width: 100%;
+  text-align: start;
+  padding: 13px;
+  border-radius: var(--r);
+  background: var(--ink-2);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tr-row:active { background: var(--ink-3); }
+.tr-main { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.tr-id strong { font-size: 14px; display: block; letter-spacing: .3px; }
+.tr-id span { font-size: 10.5px; color: var(--text-3); }
+.tr-quote { text-align: end; }
+.tr-quote strong { font-size: 14px; display: block; }
+.tr-quote span { font-size: 11px; font-weight: 700; }
+.tr-frames { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.tr-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 2px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+}
+.tr-frame em { font-style: normal; font-size: 9px; color: var(--text-3); }
+.tr-frame b { font-size: 9.5px; font-weight: 800; }
+.tr-frame.up b { color: #4ade80; }
+.tr-frame.down b { color: #fb7185; }
+.tr-frame.flat b { color: var(--text-2); }
+.tr-gauge {
+  position: relative;
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(244, 63, 94, .55), rgba(255, 255, 255, .12), rgba(34, 197, 94, .55));
+}
+.tr-gauge-fill { display: none; }
+.tr-gauge-dot {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fff;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, .45);
+}
+
+.tr-detail { display: flex; flex-direction: column; gap: 14px; }
+.trd-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.trd-price { font-size: 20px; font-weight: 800; margin-inline-end: 8px; }
+.trd-head .up, .trd-head .down { font-size: 12px; font-weight: 700; }
+.trd-frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.trd-frame {
+  padding: 9px;
+  border-radius: 10px;
+  background: var(--ink-2);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.trd-frame span { font-size: 10px; color: var(--text-3); }
+.trd-frame b { font-size: 11.5px; }
+.trd-frame b.up { color: #4ade80; }
+.trd-frame b.down { color: #fb7185; }
+.trd-frame b.flat { color: var(--text-2); }
+.trd-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.trd-summary div {
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--ink-2);
+  border: 1px solid var(--line);
+}
+.trd-summary span { display: block; font-size: 10px; color: var(--text-3); }
+.trd-summary strong { font-size: 12px; }
+.trd-title { font-size: 12px; letter-spacing: .3px; color: var(--text-3); font-weight: 700; }
+.trd-table { display: flex; flex-direction: column; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+.trd-line {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 11px;
+  background: var(--ink-2);
+  border-bottom: 1px solid var(--line);
+  font-size: 11.5px;
+}
+.trd-line:last-child { border-bottom: 0; }
+.trd-line em { font-style: normal; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.trd-line b { font-size: 10.5px; min-width: 62px; text-align: end; }
+.trd-line b.up { color: #4ade80; }
+.trd-line b.down { color: #fb7185; }
+.trd-line b.flat { color: var(--text-3); }
+.trd-pivot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.trd-pivot div {
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--ink-2);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+.trd-pivot span { display: block; font-size: 10px; color: var(--text-3); }
+.trd-pivot strong { font-size: 12.5px; }
+
 .site-foot {
   text-align: center;
   font-size: 10.5px;

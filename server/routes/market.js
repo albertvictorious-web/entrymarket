@@ -504,6 +504,7 @@ r.get('/analysis', authRequired, analysisHandler);
 r.get('/analysis/list', authRequired, analysisListHandler);
 r.get('/signals', authRequired, signalsHandler);
 r.get('/signals/:id', authRequired, signalDetailHandler);
+r.get('/ratings', authRequired, ratingsHandler);
 
 /* ================= SIGNAL & ANALISIS KVB ================= */
 /* Sumber: portal.kvb.co.id/insights/analyst (API publik social/analyst). */
@@ -583,6 +584,170 @@ async function signalDetailHandler(req, res) {
     res.json(data);
   } catch (e) {
     res.status(502).json({ error: 'Gagal memuat detail signal', detail: String(e.message).slice(0, 120) });
+  }
+}
+
+/* ================= TECHNICAL RATING ================= */
+/* Rating teknikal multi-timeframe: ringkasan indikator (oscillator +
+   moving average) per simbol, dihitung dari data pasar terkini. */
+
+const TR_SYMBOLS = [
+  { ticker: 'FX:EURUSD', short: 'EURUSD', label: 'Euro / US Dollar', group: 'forex', digits: 4 },
+  { ticker: 'FX:GBPUSD', short: 'GBPUSD', label: 'Pound / US Dollar', group: 'forex', digits: 4 },
+  { ticker: 'FX:USDJPY', short: 'USDJPY', label: 'US Dollar / Yen', group: 'forex', digits: 3 },
+  { ticker: 'FX:AUDUSD', short: 'AUDUSD', label: 'Aussie / US Dollar', group: 'forex', digits: 4 },
+  { ticker: 'FX:USDCAD', short: 'USDCAD', label: 'US Dollar / Canadian', group: 'forex', digits: 4 },
+  { ticker: 'FX:USDCHF', short: 'USDCHF', label: 'US Dollar / Franc', group: 'forex', digits: 4 },
+  { ticker: 'FX:NZDUSD', short: 'NZDUSD', label: 'Kiwi / US Dollar', group: 'forex', digits: 4 },
+  { ticker: 'FX_IDC:XAUUSD', short: 'XAUUSD', label: 'Gold Spot', group: 'commodity', digits: 2 },
+  { ticker: 'TVC:SILVER', short: 'XAGUSD', label: 'Silver Spot', group: 'commodity', digits: 3 },
+  { ticker: 'FX:USOIL', short: 'USOIL', label: 'Crude Oil WTI', group: 'commodity', digits: 2 },
+  { ticker: 'FX:UKOIL', short: 'UKOIL', label: 'Brent Oil', group: 'commodity', digits: 2 },
+  { ticker: 'BINANCE:BTCUSDT', short: 'BTCUSD', label: 'Bitcoin', group: 'crypto', digits: 2 },
+];
+
+/* Timeframe ringkas: label tampilan → kunci kolom. */
+const TR_FRAMES = [
+  { id: '5', label: '5m' },
+  { id: '15', label: '15m' },
+  { id: '60', label: '1J' },
+  { id: '240', label: '4J' },
+  { id: '1W', label: '1M' },
+  { id: '1M', label: '1B' },
+];
+
+const TR_COLUMNS = [
+  'name', 'close', 'change',
+  ...TR_FRAMES.map((f) => `Recommend.All|${f.id}`),
+  ...TR_FRAMES.map((f) => `Recommend.MA|${f.id}`),
+  ...TR_FRAMES.map((f) => `Recommend.Other|${f.id}`),
+  'RSI|60', 'Stoch.K|60', 'Stoch.D|60', 'CCI20|60', 'ADX|60', 'ADX+DI|60', 'ADX-DI|60',
+  'AO|60', 'Mom|60', 'MACD.macd|60', 'MACD.signal|60', 'UO|60', 'W.R|60',
+  'EMA5|60', 'EMA10|60', 'EMA20|60', 'EMA50|60', 'EMA100|60', 'EMA200|60',
+  'SMA5|60', 'SMA10|60', 'SMA20|60', 'SMA50|60', 'SMA100|60', 'SMA200|60',
+  'Ichimoku.BLine|60', 'VWMA|60', 'HullMA9|60',
+  'Pivot.M.Classic.Middle', 'Pivot.M.Classic.R1', 'Pivot.M.Classic.S1',
+];
+
+/* Rating TradingView berkisar -1..1; dipetakan ke label yang mudah dibaca. */
+function ratingOf(value) {
+  if (value === null || value === undefined || Number.isNaN(Number(value))) return { label: 'Netral', cls: 'flat', score: 0 };
+  const v = Number(value);
+  if (v >= 0.5) return { label: 'Beli Kuat', cls: 'up', score: v };
+  if (v >= 0.1) return { label: 'Beli', cls: 'up', score: v };
+  if (v <= -0.5) return { label: 'Jual Kuat', cls: 'down', score: v };
+  if (v <= -0.1) return { label: 'Jual', cls: 'down', score: v };
+  return { label: 'Netral', cls: 'flat', score: v };
+}
+
+/* Label per indikator: hanya Beli / Jual / Netral. */
+function sideOf(score) {
+  if (score > 0) return { label: 'Beli', cls: 'up', score };
+  if (score < 0) return { label: 'Jual', cls: 'down', score };
+  return { label: 'Netral', cls: 'flat', score: 0 };
+}
+
+function num(v) {
+  return v === null || v === undefined || Number.isNaN(Number(v)) ? null : Number(v);
+}
+
+function buildRating(row, meta) {
+  const d = row.d;
+  const idx = (name) => TR_COLUMNS.indexOf(name);
+  const frames = TR_FRAMES.map((f) => {
+    const all = num(d[idx(`Recommend.All|${f.id}`)]);
+    return {
+      id: f.id,
+      label: f.label,
+      value: all,
+      ...ratingOf(all),
+      ma: num(d[idx(`Recommend.MA|${f.id}`)]),
+      osc: num(d[idx(`Recommend.Other|${f.id}`)]),
+    };
+  });
+
+  const price = num(d[idx('close')]);
+  const get = (n) => num(d[idx(`${n}|60`)]);
+
+  /* Aturan baca indikator: nilai mentah dibandingkan dengan ambangnya. */
+  const oscRules = [
+    ['RSI (14)', 'RSI', (v) => (v < 30 ? 1 : v > 70 ? -1 : 0)],
+    ['Stochastic %K', 'Stoch.K', (v) => (v < 20 ? 1 : v > 80 ? -1 : 0)],
+    ['Stochastic %D', 'Stoch.D', (v) => (v < 20 ? 1 : v > 80 ? -1 : 0)],
+    ['CCI (20)', 'CCI20', (v) => (v < -100 ? 1 : v > 100 ? -1 : 0)],
+    ['ADX (14)', 'ADX', (v) => (v < 20 ? 0 : 0)],
+    ['Awesome Osc', 'AO', (v) => (v > 0 ? 1 : v < 0 ? -1 : 0)],
+    ['Momentum', 'Mom', (v) => (v > 0 ? 1 : v < 0 ? -1 : 0)],
+    ['MACD', 'MACD.macd', (v) => (v > get('MACD.signal') ? 1 : v < get('MACD.signal') ? -1 : 0)],
+    ['Ultimate Osc', 'UO', (v) => (v < 30 ? 1 : v > 70 ? -1 : 0)],
+    ['Williams %R', 'W.R', (v) => (v < -80 ? 1 : v > -20 ? -1 : 0)],
+  ];
+
+  const oscillators = oscRules.map(([label, key, rule]) => {
+    const value = get(key);
+    const score = value === null ? 0 : rule(value);
+    return { name: label, value, ...sideOf(score) };
+  });
+
+  const maNames = ['EMA5', 'EMA10', 'EMA20', 'EMA50', 'EMA100', 'EMA200', 'SMA5', 'SMA10', 'SMA20', 'SMA50', 'SMA100', 'SMA200', 'Ichimoku.BLine', 'VWMA', 'HullMA9'];
+  const movingAverages = maNames.map((n) => {
+    const value = get(n);
+    const score = value === null || price === null ? 0 : price > value ? 1 : price < value ? -1 : 0;
+    return { name: n, value, ...sideOf(score) };
+  });
+
+  const main = frames.find((f) => f.id === '60') || frames[0];
+
+  return {
+    short: meta.short,
+    label: meta.label,
+    group: meta.group,
+    digits: meta.digits,
+    price,
+    change: num(d[idx('change')]),
+    rating: main.label,
+    cls: main.cls,
+    score: main.score,
+    frames,
+    oscillators,
+    movingAverages,
+    pivot: {
+      middle: num(d[idx('Pivot.M.Classic.Middle')]),
+      r1: num(d[idx('Pivot.M.Classic.R1')]),
+      s1: num(d[idx('Pivot.M.Classic.S1')]),
+    },
+  };
+}
+
+async function fetchRatings() {
+  const resp = await fetch('https://scanner.tradingview.com/global/scan', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'User-Agent': KVB_UA,
+      Origin: 'https://www.tradingview.com',
+      Referer: 'https://www.tradingview.com/',
+    },
+    body: JSON.stringify({
+      symbols: { tickers: TR_SYMBOLS.map((s) => s.ticker), query: { types: [] } },
+      columns: TR_COLUMNS,
+    }),
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!resp.ok) throw new Error(`Rating error ${resp.status}`);
+  const json = await resp.json();
+  const byTicker = new Map((json.data || []).map((row) => [row.s, row]));
+  return TR_SYMBOLS
+    .filter((s) => byTicker.has(s.ticker))
+    .map((s) => buildRating(byTicker.get(s.ticker), s));
+}
+
+async function ratingsHandler(req, res) {
+  try {
+    const items = await cached('technical-ratings', fetchRatings, 120000);
+    res.json({ items, total: items.length, updatedAt: new Date().toISOString() });
+  } catch (e) {
+    res.status(502).json({ error: 'Gagal memuat technical rating', detail: String(e.message).slice(0, 120) });
   }
 }
 
@@ -672,6 +837,7 @@ publicMarket.get('/analysis', analysisHandler);
 publicMarket.get('/analysis/list', analysisListHandler);
 publicMarket.get('/signals', signalsHandler);
 publicMarket.get('/signals/:id', signalDetailHandler);
+publicMarket.get('/ratings', ratingsHandler);
 publicMarket.get('/shorts', shortsHandler);
 publicMarket.get('/shorts/:id/video', shortVideoHandler);
 

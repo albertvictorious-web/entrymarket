@@ -8,6 +8,7 @@ import { renderNews } from './pages/news.js';
 import { renderCalendar } from './pages/calendar.js';
 import { renderTools } from './pages/tools.js';
 import { renderAi } from './pages/ai.js';
+import { renderRating } from './pages/rating.js';
 import { t, applyDocument } from './i18n.js';
 import { langButton, openLangSheet } from './lang.js';
 import { alertsButton, initAlerts } from './alerts.js';
@@ -19,6 +20,7 @@ const ROUTES = {
   tools: { title: 'Tools', render: renderTools, nav: 'tools', icon: 'target' },
   ai: { title: 'Entry AI', render: renderAi, nav: 'ai', icon: 'sparkle' },
   calendar: { title: 'Kalender', render: renderCalendar, nav: 'market', icon: 'calendar' },
+  rating: { title: 'Technical Rating', render: renderRating, nav: 'market', icon: 'chart' },
 };
 
 const NAV = [

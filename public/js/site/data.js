@@ -57,6 +57,16 @@ export async function getSignals(force = false) {
   return value;
 }
 
+/* Technical rating multi-timeframe (oscillator + moving average). */
+export async function getRatings(force = false) {
+  const hit = cache.get('ratings');
+  if (!force && hit && Date.now() - hit.at < 120000) return hit.value;
+  const data = await api.get('/public/market/ratings');
+  const value = { items: data.items || [], updatedAt: data.updatedAt || null };
+  if (value.items.length) cache.set('ratings', { at: Date.now(), value });
+  return value;
+}
+
 export async function getSignalDetail(id) {
   return api.get(`/public/market/signals/${encodeURIComponent(id)}`);
 }
