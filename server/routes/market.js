@@ -121,34 +121,96 @@ const CALENDAR_FEEDS = {
   nextweek: 'https://nfs.faireconomy.media/ff_calendar_nextweek.json',
 };
 
+const TV_CALENDAR = 'https://economic-calendar.tradingview.com/events';
+const TV_COUNTRIES = 'US,EU,GB,JP,AU,CA,CH,CN,NZ,DE,FR,IT,ES';
+const TV_IMPACT = { 1: 'High', 0: 'Medium', '-1': 'Low' };
+
+function weekRange(week) {
+  const now = new Date();
+  const day = now.getUTCDay();
+  const mondayOffset = day === 0 ? -6 : 1 - day;
+  const monday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + mondayOffset));
+  if (week === 'nextweek') monday.setUTCDate(monday.getUTCDate() + 7);
+  const end = new Date(monday);
+  end.setUTCDate(end.getUTCDate() + 7);
+  return { from: monday.toISOString(), to: end.toISOString() };
+}
+
+async function fetchTvCalendar(week) {
+  const { from, to } = weekRange(week);
+  const url = `${TV_CALENDAR}?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&countries=${TV_COUNTRIES}`;
+  const resp = await fetch(url, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
+      Origin: 'https://www.tradingview.com',
+      Referer: 'https://www.tradingview.com/',
+    },
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!resp.ok) throw new Error(`Feed error ${resp.status}`);
+  const json = await resp.json();
+  return (json.result || []).map((e) => {
+    const d = new Date(e.date);
+    const fmt = (v) => (v === null || v === undefined ? '' : String(v));
+    return {
+      date: d.toISOString().slice(0, 10),
+      time: d.toISOString().slice(11, 16),
+      timestamp: d.getTime(),
+      country: e.country || '',
+      currency: e.currency || e.country || '',
+      event: e.title || '',
+      impact: TV_IMPACT[String(e.importance)] || 'Low',
+      actual: fmt(e.actual),
+      forecast: fmt(e.forecast),
+      previous: fmt(e.previous),
+      unit: e.unit || '',
+    };
+  });
+}
+
+async function fetchFfCalendar(week) {
+  const resp = await fetch(CALENDAR_FEEDS[week], {
+    headers: { 'User-Agent': 'Mozilla/5.0 EntryMarketDashboard' },
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!resp.ok) throw new Error(`Feed error ${resp.status}`);
+  const raw = await resp.json();
+  return raw.map((e) => {
+    const d = new Date(e.date);
+    return {
+      date: d.toISOString().slice(0, 10),
+      time: d.toISOString().slice(11, 16),
+      timestamp: d.getTime(),
+      country: e.country || '',
+      currency: e.country || '',
+      event: e.title || '',
+      impact: e.impact || 'Low',
+      actual: e.actual ?? '',
+      forecast: e.forecast ?? '',
+      previous: e.previous ?? '',
+    };
+  });
+}
+
 async function calendarHandler(req, res) {
   const week = req.query.week === 'nextweek' ? 'nextweek' : 'thisweek';
   try {
-    const raw = await cached(`calendar:${week}`, async () => {
-      const resp = await fetch(CALENDAR_FEEDS[week], {
-        headers: { 'User-Agent': 'Mozilla/5.0 EntryMarketDashboard' },
-      });
-      if (!resp.ok) throw new Error(`Feed error ${resp.status}`);
-      return resp.json();
-    });
-    const events = raw.map((e) => {
-      const d = new Date(e.date);
-      return {
-        date: d.toISOString().slice(0, 10),
-        time: d.toISOString().slice(11, 16),
-        timestamp: d.getTime(),
-        country: e.country || '',
-        currency: e.country || '',
-        event: e.title || '',
-        impact: e.impact || 'Low',
-        actual: e.actual ?? '',
-        forecast: e.forecast ?? '',
-        previous: e.previous ?? '',
-      };
-    }).sort((a, b) => a.timestamp - b.timestamp);
+    /* Cache pendek: nilai Actual baru muncul setelah rilis, jadi feed perlu
+       sering disegarkan agar hasil rilis cepat terlihat. */
+    const events = await cached(`calendar:${week}`, async () => {
+      let list;
+      try {
+        list = await fetchTvCalendar(week);
+      } catch {
+        list = await fetchFfCalendar(week);
+      }
+      return list.sort((a, b) => a.timestamp - b.timestamp);
+    }, 60000);
 
     const days = [...new Set(events.map((e) => e.date))].sort();
-    const day = req.query.day && days.includes(req.query.day) ? req.query.day : days[0] || null;
+    const today = new Date().toISOString().slice(0, 10);
+    const defaultDay = days.includes(today) ? today : days.find((d) => d >= today) || days[days.length - 1] || null;
+    const day = req.query.day && days.includes(req.query.day) ? req.query.day : defaultDay;
     const impact = String(req.query.impact || '').toLowerCase();
     const filtered = events.filter((e) => {
       if (day && e.date !== day) return false;
@@ -167,104 +229,11 @@ async function calendarHandler(req, res) {
         medium: events.filter((e) => e.impact === 'Medium').length,
         low: events.filter((e) => e.impact === 'Low').length,
       },
-      source: 'ForexFactory Economic Calendar',
+      source: 'TradingView Economic Calendar',
     });
   } catch (e) {
     res.status(502).json({ error: 'Gagal mengambil kalender ekonomi', detail: String(e.message) });
   }
-}
-
-const NEWS_FEEDS = [
-  { name: 'CNBC', url: 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114', scope: 'global' },
-  { name: 'CNBC Commodities', url: 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664', scope: 'global' },
-  { name: 'Investing', url: 'https://www.investing.com/rss/news_14.rss', scope: 'global' },
-  { name: 'Investing Commodities', url: 'https://www.investing.com/rss/news_11.rss', scope: 'global' },
-  { name: 'FXStreet', url: 'https://www.fxstreet.com/rss/news', scope: 'global' },
-  { name: 'Yahoo Finance', url: 'https://finance.yahoo.com/news/rssindex', scope: 'global' },
-  { name: 'CNBC Indonesia', url: 'https://www.cnbcindonesia.com/market/rss', scope: 'local' },
-  { name: 'Detik Finance', url: 'https://finance.detik.com/rss', scope: 'local' },
-  { name: 'Antara Ekonomi', url: 'https://www.antaranews.com/rss/ekonomi.xml', scope: 'local' },
-  { name: 'Tempo Bisnis', url: 'https://rss.tempo.co/bisnis', scope: 'local' },
-];
-
-function decodeEntities(s = '') {
-  return s
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&apos;/g, "'")
-    .replace(/&nbsp;/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function parseRss(xml, source, scope) {
-  const items = [];
-  const blocks = xml.split(/<item[\s>]/).slice(1);
-  for (const b of blocks.slice(0, 8)) {
-    const pick = (tag) => {
-      const m = b.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`, 'i'));
-      return m ? decodeEntities(m[1]) : '';
-    };
-    const title = pick('title');
-    if (!title) continue;
-    items.push({
-      source,
-      scope,
-      title,
-      link: pick('link'),
-      summary: pick('description').slice(0, 220),
-      image: pickImage(b),
-      published: pick('pubDate') ? new Date(pick('pubDate')).toISOString() : null,
-    });
-  }
-  return items;
-}
-
-/* Ambil gambar dari enclosure, media:content/thumbnail, atau <img> di deskripsi. */
-function pickImage(block) {
-  const attr = (tag, name) => {
-    const m = block.match(new RegExp(`<${tag}[^>]*\\s${name}=["']([^"']+)["']`, 'i'));
-    return m ? m[1].replace(/&amp;/g, '&').trim() : '';
-  };
-  const candidates = [
-    attr('enclosure', 'url'),
-    attr('media:content', 'url'),
-    attr('media:thumbnail', 'url'),
-    attr('img', 'src'),
-  ];
-  const found = candidates.find((u) => /^https?:\/\//i.test(u) && /\.(jpe?g|png|webp|gif)(\?|$)/i.test(u));
-  return found || '';
-}
-
-export const NEWS_CATEGORIES = [
-  { id: 'all', label: 'Semua' },
-  { id: 'forex', label: 'Mata Uang' },
-  { id: 'commodity', label: 'Komoditas' },
-  { id: 'gold', label: 'Gold' },
-  { id: 'oil', label: 'Minyak' },
-  { id: 'crypto', label: 'Kripto' },
-  { id: 'index', label: 'Indeks & Saham' },
-  { id: 'economy', label: 'Ekonomi Global' },
-];
-
-const CATEGORY_KEYWORDS = {
-  gold: ['gold', 'xau', 'bullion', 'precious metal', 'emas'],
-  oil: ['oil', 'crude', 'brent', 'wti', 'opec', 'petroleum'],
-  forex: ['forex', 'currency', 'dollar', 'euro', 'yen', 'pound', 'sterling', 'franc', 'aussie', 'kiwi', 'loonie', 'usd', 'eur', 'jpy', 'gbp', 'exchange rate', 'central bank', 'fed', 'ecb', 'boj', 'rba', 'boe', 'rupiah', 'kurs'],
-  crypto: ['bitcoin', 'crypto', 'ethereum', 'ether', 'blockchain', 'btc', 'eth', 'solana', 'token'],
-  index: ['stock', 'equit', 's&p', 'nasdaq', 'dow', 'index', 'shares', 'earnings', 'wall street', 'ftse', 'nikkei', 'ihsg', 'saham'],
-  economy: ['economy', 'economic', 'inflation', 'gdp', 'recession', 'trade', 'tariff', 'policy', 'jobs', 'payroll', 'cpi', 'rate hike', 'rate cut', 'inflasi', 'ekonomi', 'bi rate'],
-};
-
-function categorize(item) {
-  const hay = `${item.title} ${item.summary}`.toLowerCase();
-  const tags = [];
-  for (const [cat, words] of Object.entries(CATEGORY_KEYWORDS)) {
-    if (words.some((w) => hay.includes(w))) tags.push(cat);
-  }
-  if (tags.includes('gold') || tags.includes('oil')) tags.push('commodity');
-  return tags.length ? [...new Set(tags)] : ['economy'];
 }
 
 async function newsHandler(req, res) {

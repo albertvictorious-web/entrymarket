@@ -7,6 +7,23 @@ import { openAlertsSheet } from '../alerts.js';
 
 const IMPACT_LABEL = { High: 'High', Medium: 'Medium', Low: 'Low', Holiday: 'Holiday' };
 
+function countdown(ts) {
+  const diff = ts - Date.now();
+  if (diff <= 0) return null;
+  const mins = Math.floor(diff / 60000);
+  if (mins < 60) return `${mins} ${t('menit')}`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours} ${t('jam')} ${mins % 60} ${t('menit')}`;
+  return `${Math.floor(hours / 24)} ${t('hari')}`;
+}
+
+function statusOf(e) {
+  const released = e.actual !== '' && e.actual !== null && e.actual !== undefined;
+  if (released) return { cls: 'released', label: t('Rilis') };
+  if (e.timestamp <= Date.now()) return { cls: 'pending', label: t('Menunggu hasil') };
+  return { cls: 'upcoming', label: countdown(e.timestamp) };
+}
+
 export async function renderCalendar(view) {
   view.innerHTML = `<div class="page">
     <div class="page-head">
@@ -85,24 +102,33 @@ export async function renderCalendar(view) {
       });
 
       const events = data.events || [];
-      body.innerHTML = events.length ? events.map((e) => `
-        <div class="cal-card impact-${e.impact}">
+      body.innerHTML = events.length ? events.map((e) => {
+        const st = statusOf(e);
+        const hasActual = e.actual !== '' && e.actual !== null && e.actual !== undefined;
+        return `
+        <div class="cal-card impact-${e.impact} ${st.cls}">
           <div class="cc-head">
             <span class="cc-time">${e.time}</span>
             <span class="cc-cur">${esc(e.currency)}</span>
             <span class="cc-impact"><i class="impact-dot ${e.impact}"></i>${t(IMPACT_LABEL[e.impact] || e.impact)}</span>
+            <span class="cc-status ${st.cls}">${st.label}</span>
           </div>
           <h3>${esc(e.event)}</h3>
           <div class="cc-vals">
-            <div><span>${t('Actual')}</span><strong>${esc(e.actual || '—')}</strong></div>
+            <div class="${hasActual ? 'has-actual' : ''}"><span>${t('Actual')}</span><strong>${esc(hasActual ? e.actual : '—')}</strong></div>
             <div><span>${t('Forecast')}</span><strong>${esc(e.forecast || '—')}</strong></div>
             <div><span>${t('Previous')}</span><strong>${esc(e.previous || '—')}</strong></div>
           </div>
-        </div>`).join('') : `<div class="empty">${t('Tidak ada event pada filter ini')}</div>`;
+        </div>`;
+      }).join('') : `<div class="empty">${t('Tidak ada event pada filter ini')}</div>`;
     } catch (e) {
       body.innerHTML = `<div class="empty">${esc(e.message)}</div>`;
     }
   }
 
   load();
+
+  /* Segarkan otomatis agar nilai Actual muncul begitu rilis. */
+  const timer = setInterval(load, 60000);
+  return () => clearInterval(timer);
 }
