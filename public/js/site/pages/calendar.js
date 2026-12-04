@@ -28,7 +28,7 @@ export async function renderCalendar(view) {
   view.innerHTML = `<div class="page">
     <div class="page-head">
       <h1>${t('Kalender Ekonomi')}</h1>
-      <p>${t('Agenda ekonomi dunia dengan dampak terhadap pasar.')}</p>
+      <p>${t('Agenda ekonomi dunia dengan dampak terhadap pasar. Semua jam dalam WIB.')}</p>
       <button class="btn btn-glass btn-sm cal-alert-btn" type="button" data-cal-alerts>
         ${icons.bell} ${t('Atur notifikasi agenda')}
       </button>
@@ -108,7 +108,7 @@ export async function renderCalendar(view) {
         return `
         <div class="cal-card impact-${e.impact} ${st.cls}">
           <div class="cc-head">
-            <span class="cc-time">${e.time}</span>
+            <span class="cc-time">${e.time} <em>WIB</em></span>
             <span class="cc-cur">${esc(e.currency)}</span>
             <span class="cc-impact"><i class="impact-dot ${e.impact}"></i>${t(IMPACT_LABEL[e.impact] || e.impact)}</span>
             <span class="cc-status ${st.cls}">${st.label}</span>

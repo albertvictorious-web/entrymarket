@@ -126,15 +126,31 @@ const TV_CALENDAR = 'https://economic-calendar.tradingview.com/events';
 const TV_COUNTRIES = 'US,EU,GB,JP,AU,CA,CH,CN,NZ,DE,FR,IT,ES';
 const TV_IMPACT = { 1: 'High', 0: 'Medium', '-1': 'Low' };
 
+/* Semua waktu agenda disajikan dalam WIB (UTC+7). */
+const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
+
+function wibParts(date) {
+  const d = new Date(date.getTime() + WIB_OFFSET_MS);
+  return {
+    date: d.toISOString().slice(0, 10),
+    time: d.toISOString().slice(11, 16),
+  };
+}
+
+function wibToday() {
+  return wibParts(new Date()).date;
+}
+
+/* Rentang minggu dihitung dari Senin WIB agar hari pertama konsisten. */
 function weekRange(week) {
-  const now = new Date();
-  const day = now.getUTCDay();
+  const nowWib = new Date(Date.now() + WIB_OFFSET_MS);
+  const day = nowWib.getUTCDay();
   const mondayOffset = day === 0 ? -6 : 1 - day;
-  const monday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + mondayOffset));
-  if (week === 'nextweek') monday.setUTCDate(monday.getUTCDate() + 7);
-  const end = new Date(monday);
-  end.setUTCDate(end.getUTCDate() + 7);
-  return { from: monday.toISOString(), to: end.toISOString() };
+  const mondayWib = Date.UTC(nowWib.getUTCFullYear(), nowWib.getUTCMonth(), nowWib.getUTCDate() + mondayOffset);
+  const shift = week === 'nextweek' ? 7 * 86400000 : 0;
+  const from = new Date(mondayWib + shift - WIB_OFFSET_MS);
+  const to = new Date(mondayWib + shift + 7 * 86400000 - WIB_OFFSET_MS);
+  return { from: from.toISOString(), to: to.toISOString() };
 }
 
 async function fetchTvCalendar(week) {
@@ -152,10 +168,11 @@ async function fetchTvCalendar(week) {
   const json = await resp.json();
   return (json.result || []).map((e) => {
     const d = new Date(e.date);
+    const wib = wibParts(d);
     const fmt = (v) => (v === null || v === undefined ? '' : String(v));
     return {
-      date: d.toISOString().slice(0, 10),
-      time: d.toISOString().slice(11, 16),
+      date: wib.date,
+      time: wib.time,
       timestamp: d.getTime(),
       country: e.country || '',
       currency: e.currency || e.country || '',
@@ -178,9 +195,10 @@ async function fetchFfCalendar(week) {
   const raw = await resp.json();
   return raw.map((e) => {
     const d = new Date(e.date);
+    const wib = wibParts(d);
     return {
-      date: d.toISOString().slice(0, 10),
-      time: d.toISOString().slice(11, 16),
+      date: wib.date,
+      time: wib.time,
       timestamp: d.getTime(),
       country: e.country || '',
       currency: e.country || '',
@@ -209,7 +227,7 @@ async function calendarHandler(req, res) {
     }, 60000);
 
     const days = [...new Set(events.map((e) => e.date))].sort();
-    const today = new Date().toISOString().slice(0, 10);
+    const today = wibToday();
     const defaultDay = days.includes(today) ? today : days.find((d) => d >= today) || days[days.length - 1] || null;
     const day = req.query.day && days.includes(req.query.day) ? req.query.day : defaultDay;
     const impact = String(req.query.impact || '').toLowerCase();
@@ -230,6 +248,7 @@ async function calendarHandler(req, res) {
         medium: events.filter((e) => e.impact === 'Medium').length,
         low: events.filter((e) => e.impact === 'Low').length,
       },
+      timezone: 'WIB',
       source: 'TradingView Economic Calendar',
     });
   } catch (e) {

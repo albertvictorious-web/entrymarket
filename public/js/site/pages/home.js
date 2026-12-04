@@ -75,7 +75,7 @@ const CATEGORIES = [
   { id: 'copy-trade', label: 'Copy Trade', desc: 'Ikuti strategi trader profesional', icon: 'user', href: '#/tools' },
   { id: 'signal', label: 'Signal', desc: 'Sinyal harian multi-timeframe', icon: 'sparkle', href: '#/market' },
   { id: 'technical-rating', label: 'Technical Rating', desc: 'Ringkasan bias teknikal', icon: 'chart', href: '#/rating' },
-  { id: 'ebook', label: 'Ebook', desc: 'Panduan trading gratis', icon: 'news', href: '#/news' },
+  { id: 'ebook', label: 'Ebook', desc: 'Panduan trading gratis', icon: 'news', href: '#/ebook' },
   { id: 'support-resistance', label: 'Support & Resistance', desc: 'Level kunci per simbol', icon: 'target', href: '#/market' },
 ];
 
@@ -290,12 +290,13 @@ async function loadAnalysis(view) {
 
 async function loadCalendar(view) {
   const box = view.querySelector('#home-calendar');
-  const today = new Date().toISOString().slice(0, 10);
+  /* Tanggal acuan mengikuti WIB agar agenda hari ini tidak meleset. */
+  const today = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
   const rank = { high: 3, medium: 2, low: 1 };
   const paint = (events, note) => {
     box.innerHTML = events.length ? events.map((e) => `
       <div class="cal-mini">
-        <span class="cm-time">${e.time}</span>
+        <span class="cm-time">${e.time}<em>WIB</em></span>
         <span class="cm-cur">${esc(e.currency)}</span>
         <span class="cm-event">${esc(e.event)}</span>
         <span class="impact-dot ${e.impact}"></span>

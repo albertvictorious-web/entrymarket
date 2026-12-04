@@ -56,7 +56,7 @@ function notifyBrowser(e) {
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
   try {
     const n = new Notification(`${e.impact} · ${e.currency}`, {
-      body: `${e.time} — ${e.event}`,
+      body: `${e.time} WIB — ${e.event}`,
       icon: '/icon-192.png',
       tag: keyOf(e),
     });
@@ -72,7 +72,7 @@ function notifyBrowser(e) {
 
 function fire(e, diff) {
   const when = diff > 0 ? countdown(e.timestamp) : t('Sedang berlangsung');
-  toast(`${e.impact} · ${e.currency} ${e.time} — ${e.event} (${when})`, e.impact === 'High' ? 'error' : 'info');
+  toast(`${e.impact} · ${e.currency} ${e.time} WIB — ${e.event} (${when})`, e.impact === 'High' ? 'error' : 'info');
   notifyBrowser(e);
 }
 
@@ -135,7 +135,7 @@ export function openAlertsSheet() {
             <span class="impact-dot ${e.impact}"></span>
             <div class="alert-main">
               <strong>${esc(e.event)}</strong>
-              <span>${e.currency} · ${e.time} · ${countdown(e.timestamp)}</span>
+              <span>${e.currency} · ${e.time} WIB · ${countdown(e.timestamp)}</span>
             </div>
             <span class="alert-tag ${e.impact}">${t(e.impact)}</span>
           </div>`).join('') : `<div class="empty-sm">${t('Belum ada agenda High atau Medium dalam waktu dekat')}</div>`}
