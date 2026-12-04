@@ -65,6 +65,7 @@ export async function renderAppointments(root, ctx) {
             ${isAdmin ? `<span class="ac-chip">${icons.users}<b>${esc(a.marketingName)}</b></span>` : ''}
           </div>
           ${a.result ? `<div class="ac-result"><span>Hasil</span><p>${esc(a.result)}</p></div>` : ''}
+          ${a.photoCount ? `<button type="button" class="ac-photos-note" data-photos="${a.id}">${icons.image} ${a.photoCount} foto dokumentasi</button>` : ''}
           <div class="ac-actions">
             <button class="btn btn-sm btn-outline" data-progress="${a.id}">${icons.edit} Update Progres</button>
             <button class="icon-btn ac-del" data-del="${a.id}" title="Hapus">${icons.trash}</button>
@@ -81,6 +82,12 @@ export async function renderAppointments(root, ctx) {
       b.addEventListener('click', () => {
         const appt = all.find((x) => x.id === b.dataset.progress);
         openProgress(appt, load);
+      });
+    });
+    page.querySelectorAll('[data-photos]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const appt = all.find((x) => x.id === b.dataset.photos);
+        openPhotoGallery(appt);
       });
     });
     page.querySelectorAll('[data-del]').forEach((b) => {
@@ -148,6 +155,53 @@ function openApptForm(ctx, reload) {
   });
 }
 
+/* Galeri foto dokumentasi pertemuan. */
+function openPhotoGallery(appt) {
+  openModal({
+    title: `Foto · ${appt.clientName}`,
+    body: `<div id="gallery-body" class="gallery-grid"><div class="hint">Memuat foto…</div></div>`,
+    footer: `<button class="btn btn-ghost" data-close>Tutup</button>`,
+    onMount: async (modal) => {
+      const box = modal.querySelector('#gallery-body');
+      try {
+        const data = await api.get(`/appointments/${appt.id}/photos`);
+        const items = data.items || [];
+        box.innerHTML = items.length
+          ? items.map((p) => `<a class="gallery-item" href="${p.data}" target="_blank" rel="noopener">
+              <img src="${p.data}" alt="Foto dokumentasi ${esc(appt.clientName)}" loading="lazy" />
+            </a>`).join('')
+          : `<div class="hint">Belum ada foto dokumentasi.</div>`;
+      } catch (e) {
+        box.innerHTML = `<div class="hint">${esc(e.message)}</div>`;
+      }
+    },
+  });
+}
+
+/* Kompres foto di browser agar hemat kuota dan cepat diunggah. */
+function compressImage(file, maxSide = 1280, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Gagal membaca file'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('File bukan gambar yang valid'));
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 function openProgress(appt, reload) {
   openModal({
     title: 'Update Progres Pertemuan',
@@ -163,10 +217,71 @@ function openProgress(appt, reload) {
       </div>
       <div class="field"><label>Hasil Pertemuan</label>
         <textarea id="appt-result" placeholder="Contoh: nasabah tertarik, akan deposit $5.000 minggu depan">${esc(appt.result || '')}</textarea>
+      </div>
+      <div class="field">
+        <label>Foto Dokumentasi <span class="hint-inline">(maks 6 foto)</span></label>
+        <div class="photo-grid" id="photo-grid"></div>
+        <input type="file" id="photo-input" accept="image/*" multiple hidden />
+        <button type="button" class="btn btn-outline btn-sm photo-add" id="photo-add">${icons.image} Tambah Foto</button>
+        <div class="hint" id="photo-hint">Foto pertemuan dengan nasabah, maksimal 1,5 MB per foto.</div>
       </div>`,
     footer: `<button class="btn btn-ghost" data-close>Batal</button>
              <button class="btn btn-primary" id="save-progress">Simpan Progres</button>`,
-    onMount: (modal, close) => {
+    onMount: async (modal, close) => {
+      const grid = modal.querySelector('#photo-grid');
+      const input = modal.querySelector('#photo-input');
+      const addBtn = modal.querySelector('#photo-add');
+      const hint = modal.querySelector('#photo-hint');
+      let photos = [];
+
+      const paint = () => {
+        grid.innerHTML = photos.map((p) => `<div class="photo-item">
+          <img src="${p.data}" alt="Foto dokumentasi" />
+          <button type="button" class="photo-del" data-photo-del="${p.id}" aria-label="Hapus foto">${icons.close}</button>
+        </div>`).join('');
+        addBtn.style.display = photos.length >= 6 ? 'none' : '';
+        grid.querySelectorAll('[data-photo-del]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            const id = b.dataset.photoDel;
+            try {
+              await api.del(`/appointments/${appt.id}/photos/${id}`);
+              photos = photos.filter((p) => p.id !== id);
+              paint();
+              toast('Foto dihapus', 'success');
+            } catch (e) { toast(e.message, 'error'); }
+          });
+        });
+      };
+
+      try {
+        const data = await api.get(`/appointments/${appt.id}/photos`);
+        photos = data.items || [];
+        paint();
+      } catch { paint(); }
+
+      addBtn.addEventListener('click', () => input.click());
+
+      input.addEventListener('change', async () => {
+        const files = [...input.files];
+        input.value = '';
+        if (!files.length) return;
+        addBtn.disabled = true;
+        for (const file of files) {
+          if (photos.length >= 6) { toast('Maksimal 6 foto', 'error'); break; }
+          try {
+            hint.textContent = `Mengunggah ${file.name}…`;
+            const dataUrl = await compressImage(file);
+            const saved = await api.post(`/appointments/${appt.id}/photos`, { file: dataUrl });
+            photos.push(saved);
+            paint();
+          } catch (e) {
+            toast(e.message, 'error');
+          }
+        }
+        addBtn.disabled = false;
+        hint.textContent = 'Foto pertemuan dengan nasabah, maksimal 1,5 MB per foto.';
+      });
+
       modal.querySelector('#save-progress').addEventListener('click', async () => {
         try {
           await api.patch(`/appointments/${appt.id}`, {
