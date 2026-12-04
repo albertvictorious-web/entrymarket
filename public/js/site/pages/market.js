@@ -1,4 +1,5 @@
 import { getQuotes, getAnalysisList, getAnalysis } from '../data.js';
+import { startLive, stopLive, subscribe, fmtLive } from '../live.js';
 import { icons } from '../icons.js';
 import { esc, fmtPrice, fmtDate } from '../utils.js';
 import { sparkline, skeleton, openSheet } from '../ui.js';
@@ -29,6 +30,7 @@ export async function renderMarket(view) {
 
   const body = view.querySelector('#market-body');
   let tab = 'harga';
+  let offLive = null;
 
   view.querySelectorAll('.seg-tab').forEach((b) => {
     b.addEventListener('click', () => {
@@ -60,20 +62,40 @@ export async function renderMarket(view) {
           <div class="card quote-list">
             ${list.map((q) => {
               const up = q.percent >= 0;
-              return `<div class="quote-row">
+              return `<div class="quote-row" data-tick="${esc(q.short)}">
                 <div class="qr-left">
                   <strong>${esc(q.short)}</strong>
                   <span>${esc(q.label)}</span>
                 </div>
                 <div class="qr-right">
-                  <strong>${fmtPrice(q.price)}</strong>
-                  <span class="${up ? 'up' : 'down'}">${up ? '+' : ''}${q.percent.toFixed(2)}%</span>
+                  <strong data-price>${fmtPrice(q.price)}</strong>
+                  <span class="${up ? 'up' : 'down'}" data-chg>${up ? '+' : ''}${q.percent.toFixed(2)}%</span>
                 </div>
               </div>`;
             }).join('')}
           </div>
         </section>`;
       }).join('') + `<div class="source-note">${t('Sumber: Twelve Data · diperbarui otomatis')}</div>`;
+
+      startLive();
+      if (typeof offLive === 'function') offLive();
+      offLive = subscribe((state) => {
+        body.querySelectorAll('[data-tick]').forEach((row) => {
+          const q = state.get(row.dataset.tick);
+          if (!q) return;
+          const priceEl = row.querySelector('[data-price]');
+          const chgEl = row.querySelector('[data-chg]');
+          const prev = Number(priceEl.dataset.raw || 0);
+          priceEl.textContent = fmtLive(q.price, q.digits);
+          priceEl.dataset.raw = String(q.price);
+          priceEl.classList.remove('tick-up', 'tick-down');
+          if (prev && q.price > prev) priceEl.classList.add('tick-up');
+          else if (prev && q.price < prev) priceEl.classList.add('tick-down');
+          const up = q.percent >= 0;
+          chgEl.textContent = `${up ? '+' : ''}${q.percent.toFixed(2)}%`;
+          chgEl.className = `${up ? 'up' : 'down'}`;
+        });
+      });
     } catch (e) {
       body.innerHTML = `<div class="empty">${esc(e.message)}</div>`;
     }
@@ -154,4 +176,9 @@ export async function renderMarket(view) {
   }
 
   paint();
+
+  return () => {
+    if (typeof offLive === 'function') offLive();
+    stopLive();
+  };
 }

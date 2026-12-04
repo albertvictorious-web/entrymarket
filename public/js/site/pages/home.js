@@ -5,6 +5,7 @@ import { sparkline, skeleton, openSheet } from '../ui.js';
 import { t, i18n } from '../i18n.js';
 import { tradingTerminal, mountTradingTerminal } from '../terminal.js';
 import { shortsSection, mountShorts } from '../shorts.js';
+import { startLive, stopLive, subscribe, fmtLive } from '../live.js';
 
 const SIGNAL = {
   buy: { label: 'Buy', cls: 'up' },
@@ -196,6 +197,8 @@ export async function renderHome(view, ctx) {
   return () => {
     clearInterval(timer);
     stopTerminal();
+    if (typeof view.__tickerOff === 'function') view.__tickerOff();
+    stopLive();
   };
 }
 
@@ -225,12 +228,35 @@ async function loadTicker(view) {
     const top = quotes.slice(0, 6);
     box.innerHTML = top.map((q) => {
       const up = q.percent >= 0;
-      return `<a class="ticker-card" href="#/market">
+      return `<a class="ticker-card" href="#/market" data-tick="${esc(q.short)}">
         <span class="tc-sym">${esc(q.short)}</span>
-        <span class="tc-price">${fmtPrice(q.price)}</span>
-        <span class="tc-chg ${up ? 'up' : 'down'}">${up ? '+' : ''}${q.percent.toFixed(2)}%</span>
+        <span class="tc-price" data-price>${fmtPrice(q.price)}</span>
+        <span class="tc-chg ${up ? 'up' : 'down'}" data-chg>${up ? '+' : ''}${q.percent.toFixed(2)}%</span>
       </a>`;
     }).join('');
+
+    /* Harga bergerak: nilai asli jadi jangkar, angka diperbarui tiap 1,2 detik. */
+    startLive();
+    const off = subscribe((state) => {
+      box.querySelectorAll('[data-tick]').forEach((card) => {
+        const q = state.get(card.dataset.tick);
+        if (!q) return;
+        const priceEl = card.querySelector('[data-price]');
+        const chgEl = card.querySelector('[data-chg]');
+        const prev = Number(priceEl.dataset.raw || 0);
+        priceEl.textContent = fmtLive(q.price, q.digits);
+        priceEl.dataset.raw = String(q.price);
+        if (prev) {
+          priceEl.classList.remove('tick-up', 'tick-down');
+          if (q.price > prev) priceEl.classList.add('tick-up');
+          else if (q.price < prev) priceEl.classList.add('tick-down');
+        }
+        const up = q.percent >= 0;
+        chgEl.textContent = `${up ? '+' : ''}${q.percent.toFixed(2)}%`;
+        chgEl.className = `tc-chg ${up ? 'up' : 'down'}`;
+      });
+    });
+    view.__tickerOff = off;
   } catch (e) {
     box.innerHTML = `<div class="empty-sm">${esc(e.message)}</div>`;
   }
