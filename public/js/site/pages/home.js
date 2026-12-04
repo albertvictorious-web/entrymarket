@@ -76,7 +76,7 @@ const CATEGORIES = [
   { id: 'signal', label: 'Signal', desc: 'Sinyal harian multi-timeframe', icon: 'sparkle', href: '#/market' },
   { id: 'technical-rating', label: 'Technical Rating', desc: 'Ringkasan bias teknikal', icon: 'chart', href: '#/rating' },
   { id: 'ebook', label: 'Ebook', desc: 'Panduan trading gratis', icon: 'news', href: '#/ebook' },
-  { id: 'support-resistance', label: 'Support & Resistance', desc: 'Level kunci per simbol', icon: 'target', href: '#/market' },
+  { id: 'support-resistance', label: 'Support & Resistance', desc: 'Level kunci per simbol', icon: 'target', href: '#/levels' },
 ];
 
 function categorySection() {

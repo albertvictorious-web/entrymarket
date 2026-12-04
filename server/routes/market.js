@@ -524,6 +524,7 @@ r.get('/analysis/list', authRequired, analysisListHandler);
 r.get('/signals', authRequired, signalsHandler);
 r.get('/signals/:id', authRequired, signalDetailHandler);
 r.get('/ratings', authRequired, ratingsHandler);
+r.get('/levels', authRequired, levelsHandler);
 
 /* ================= SIGNAL & ANALISIS KVB ================= */
 /* Sumber: portal.kvb.co.id/insights/analyst (API publik social/analyst). */
@@ -770,6 +771,143 @@ async function ratingsHandler(req, res) {
   }
 }
 
+/* ================= SUPPORT & RESISTANCE ================= */
+/* Level kunci per simbol: pivot klasik, Fibonacci, Camarilla, dan rentang
+   harga historis. Semua dihitung dari data pasar terkini. */
+
+const SR_COLUMNS = [
+  'name', 'close', 'change',
+  'Pivot.M.Classic.Middle', 'Pivot.M.Classic.R1', 'Pivot.M.Classic.R2', 'Pivot.M.Classic.R3',
+  'Pivot.M.Classic.S1', 'Pivot.M.Classic.S2', 'Pivot.M.Classic.S3',
+  'Pivot.M.Fibonacci.R1', 'Pivot.M.Fibonacci.R2', 'Pivot.M.Fibonacci.R3',
+  'Pivot.M.Fibonacci.S1', 'Pivot.M.Fibonacci.S2', 'Pivot.M.Fibonacci.S3',
+  'Pivot.M.Camarilla.R1', 'Pivot.M.Camarilla.R2', 'Pivot.M.Camarilla.R3',
+  'Pivot.M.Camarilla.S1', 'Pivot.M.Camarilla.S2', 'Pivot.M.Camarilla.S3',
+  'Pivot.M.Classic.Middle|240', 'Pivot.M.Classic.R1|240', 'Pivot.M.Classic.S1|240',
+  'Pivot.M.Classic.Middle|1W', 'Pivot.M.Classic.R1|1W', 'Pivot.M.Classic.S1|1W',
+  'Pivot.M.Classic.Middle|1M', 'Pivot.M.Classic.R1|1M', 'Pivot.M.Classic.S1|1M',
+  'High.1M', 'Low.1M', 'High.3M', 'Low.3M', 'High.6M', 'Low.6M',
+  'price_52_week_high', 'price_52_week_low',
+  'ATR|60', 'ATR|240',
+];
+
+function buildLevels(row, meta) {
+  const d = row.d;
+  const idx = (name) => SR_COLUMNS.indexOf(name);
+  const get = (name) => num(d[idx(name)]);
+  const price = get('close');
+
+  const classic = {
+    r3: get('Pivot.M.Classic.R3'),
+    r2: get('Pivot.M.Classic.R2'),
+    r1: get('Pivot.M.Classic.R1'),
+    pivot: get('Pivot.M.Classic.Middle'),
+    s1: get('Pivot.M.Classic.S1'),
+    s2: get('Pivot.M.Classic.S2'),
+    s3: get('Pivot.M.Classic.S3'),
+  };
+  const fibonacci = {
+    r3: get('Pivot.M.Fibonacci.R3'),
+    r2: get('Pivot.M.Fibonacci.R2'),
+    r1: get('Pivot.M.Fibonacci.R1'),
+    s1: get('Pivot.M.Fibonacci.S1'),
+    s2: get('Pivot.M.Fibonacci.S2'),
+    s3: get('Pivot.M.Fibonacci.S3'),
+  };
+  const camarilla = {
+    r3: get('Pivot.M.Camarilla.R3'),
+    r2: get('Pivot.M.Camarilla.R2'),
+    r1: get('Pivot.M.Camarilla.R1'),
+    s1: get('Pivot.M.Camarilla.S1'),
+    s2: get('Pivot.M.Camarilla.S2'),
+    s3: get('Pivot.M.Camarilla.S3'),
+  };
+
+  const frames = [
+    { id: '240', label: '4J' },
+    { id: '1W', label: '1M' },
+    { id: '1M', label: '1B' },
+  ].map((f) => ({
+    id: f.id,
+    label: f.label,
+    pivot: get(`Pivot.M.Classic.Middle|${f.id}`),
+    r1: get(`Pivot.M.Classic.R1|${f.id}`),
+    s1: get(`Pivot.M.Classic.S1|${f.id}`),
+  }));
+
+  const ranges = [
+    { label: '1 Bulan', high: get('High.1M'), low: get('Low.1M') },
+    { label: '3 Bulan', high: get('High.3M'), low: get('Low.3M') },
+    { label: '6 Bulan', high: get('High.6M'), low: get('Low.6M') },
+    { label: '52 Minggu', high: get('price_52_week_high'), low: get('price_52_week_low') },
+  ];
+
+  /* Resistance = level R terdekat di atas harga; support = level S terdekat
+     di bawah harga. Camarilla dipakai lebih dulu karena paling dekat. */
+  const resCandidates = [
+    ...Object.entries(camarilla).filter(([k]) => k.startsWith('r')).map(([k, v]) => ({ name: `Camarilla ${k.toUpperCase()}`, value: v })),
+    ...Object.entries(classic).filter(([k]) => k.startsWith('r')).map(([k, v]) => ({ name: `Pivot ${k.toUpperCase()}`, value: v })),
+    ...Object.entries(fibonacci).filter(([k]) => k.startsWith('r')).map(([k, v]) => ({ name: `Fib ${k.toUpperCase()}`, value: v })),
+  ].filter((x) => x.value !== null && Number.isFinite(x.value) && x.value > price);
+
+  const supCandidates = [
+    ...Object.entries(camarilla).filter(([k]) => k.startsWith('s')).map(([k, v]) => ({ name: `Camarilla ${k.toUpperCase()}`, value: v })),
+    ...Object.entries(classic).filter(([k]) => k.startsWith('s')).map(([k, v]) => ({ name: `Pivot ${k.toUpperCase()}`, value: v })),
+    ...Object.entries(fibonacci).filter(([k]) => k.startsWith('s')).map(([k, v]) => ({ name: `Fib ${k.toUpperCase()}`, value: v })),
+  ].filter((x) => x.value !== null && Number.isFinite(x.value) && x.value < price);
+
+  const above = resCandidates.sort((a, b) => a.value - b.value)[0] || null;
+  const below = supCandidates.sort((a, b) => b.value - a.value)[0] || null;
+
+  return {
+    short: meta.short,
+    label: meta.label,
+    group: meta.group,
+    digits: meta.digits,
+    price,
+    change: get('change'),
+    classic,
+    fibonacci,
+    camarilla,
+    frames,
+    ranges,
+    nearest: { resistance: above, support: below },
+    atr: { h1: get('ATR|60'), h4: get('ATR|240') },
+  };
+}
+
+async function fetchLevels() {
+  const resp = await fetch('https://scanner.tradingview.com/global/scan', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'User-Agent': KVB_UA,
+      Origin: 'https://www.tradingview.com',
+      Referer: 'https://www.tradingview.com/',
+    },
+    body: JSON.stringify({
+      symbols: { tickers: TR_SYMBOLS.map((s) => s.ticker), query: { types: [] } },
+      columns: SR_COLUMNS,
+    }),
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!resp.ok) throw new Error(`Level error ${resp.status}`);
+  const json = await resp.json();
+  const byTicker = new Map((json.data || []).map((row) => [row.s, row]));
+  return TR_SYMBOLS
+    .filter((s) => byTicker.has(s.ticker))
+    .map((s) => buildLevels(byTicker.get(s.ticker), s));
+}
+
+async function levelsHandler(req, res) {
+  try {
+    const items = await cached('support-resistance', fetchLevels, 120000);
+    res.json({ items, total: items.length, updatedAt: new Date().toISOString() });
+  } catch (e) {
+    res.status(502).json({ error: 'Gagal memuat support & resistance', detail: String(e.message).slice(0, 120) });
+  }
+}
+
 /* Video pendek TikTok: daftar video diambil dari halaman embed profil resmi. */
 const SHORT_ACCOUNTS = [
   { handle: 'idxchannel', tag: 'Pasar Saham' },
@@ -857,6 +995,7 @@ publicMarket.get('/analysis/list', analysisListHandler);
 publicMarket.get('/signals', signalsHandler);
 publicMarket.get('/signals/:id', signalDetailHandler);
 publicMarket.get('/ratings', ratingsHandler);
+publicMarket.get('/levels', levelsHandler);
 publicMarket.get('/shorts', shortsHandler);
 publicMarket.get('/shorts/:id/video', shortVideoHandler);
 

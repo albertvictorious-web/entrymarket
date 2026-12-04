@@ -10,6 +10,7 @@ import { renderTools } from './pages/tools.js';
 import { renderAi } from './pages/ai.js';
 import { renderRating } from './pages/rating.js';
 import { renderEbook } from './pages/ebook.js';
+import { renderLevels } from './pages/levels.js';
 import { t, applyDocument } from './i18n.js';
 import { langButton, openLangSheet } from './lang.js';
 import { alertsButton, initAlerts } from './alerts.js';
@@ -23,6 +24,7 @@ const ROUTES = {
   calendar: { title: 'Kalender', render: renderCalendar, nav: 'market', icon: 'calendar' },
   rating: { title: 'Technical Rating', render: renderRating, nav: 'market', icon: 'chart' },
   ebook: { title: 'Ebook', render: renderEbook, nav: 'news', icon: 'news' },
+  levels: { title: 'Support & Resistance', render: renderLevels, nav: 'market', icon: 'target' },
 };
 
 const NAV = [

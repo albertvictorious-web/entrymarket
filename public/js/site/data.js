@@ -67,6 +67,16 @@ export async function getRatings(force = false) {
   return value;
 }
 
+/* Level support & resistance per simbol. */
+export async function getLevels(force = false) {
+  const hit = cache.get('levels');
+  if (!force && hit && Date.now() - hit.at < 120000) return hit.value;
+  const data = await api.get('/public/market/levels');
+  const value = { items: data.items || [], updatedAt: data.updatedAt || null };
+  if (value.items.length) cache.set('levels', { at: Date.now(), value });
+  return value;
+}
+
 export async function getSignalDetail(id) {
   return api.get(`/public/market/signals/${encodeURIComponent(id)}`);
 }

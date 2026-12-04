@@ -2614,3 +2614,122 @@ html[dir="rtl"] .pill { direction: rtl; }
 @media (min-width: 1024px) {
   .ebook-grid { grid-template-columns: repeat(4, 1fr); }
 }
+
+/* ============ SUPPORT & RESISTANCE ============ */
+.sr-list { display: flex; flex-direction: column; gap: 10px; }
+.sr-row {
+  width: 100%;
+  text-align: start;
+  padding: 13px;
+  border-radius: var(--r);
+  background: var(--ink-2);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sr-row:active { background: var(--ink-3); }
+.sr-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.sr-id strong { font-size: 14px; display: block; letter-spacing: .3px; }
+.sr-id span { font-size: 10.5px; color: var(--text-3); }
+.sr-quote { text-align: end; }
+.sr-quote strong { font-size: 14px; display: block; }
+.sr-quote span { font-size: 11px; font-weight: 700; }
+.sr-levels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sr-lv {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.sr-lv span { font-size: 9px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--text-3); }
+.sr-lv strong { font-size: 12.5px; }
+.sr-lv em { font-style: normal; font-size: 9px; color: var(--text-3); }
+.sr-lv.res strong { color: #fb7185; }
+.sr-lv.sup strong { color: #4ade80; }
+.sr-bar {
+  position: relative;
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(34, 197, 94, .5), rgba(255, 255, 255, .1), rgba(244, 63, 94, .5));
+}
+.sr-bar-fill { display: none; }
+.sr-bar-dot {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fff;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, .45);
+}
+
+.srd { display: flex; flex-direction: column; gap: 13px; }
+.srd-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.srd-price { font-size: 20px; font-weight: 800; margin-inline-end: 8px; }
+.srd-head .up, .srd-head .down { font-size: 12px; font-weight: 700; }
+.srd-label { font-size: 10.5px; color: var(--text-3); }
+.srd-nearest { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.srd-nearest div {
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--ink-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.srd-nearest span { font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--text-3); }
+.srd-nearest strong { font-size: 14px; }
+.srd-nearest em { font-style: normal; font-size: 9.5px; color: var(--text-3); }
+.srd-nearest .res strong { color: #fb7185; }
+.srd-nearest .sup strong { color: #4ade80; }
+.srd-title { font-size: 12px; letter-spacing: .3px; color: var(--text-3); font-weight: 700; }
+.srd-table { display: flex; flex-direction: column; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+.srd-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 11px;
+  background: var(--ink-2);
+  border-bottom: 1px solid var(--line);
+  font-size: 11.5px;
+}
+.srd-line:last-child { border-bottom: 0; }
+.srd-line span { color: var(--text-2); font-weight: 700; }
+.srd-line strong { font-variant-numeric: tabular-nums; }
+.srd-line.res strong { color: #fb7185; }
+.srd-line.sup strong { color: #4ade80; }
+.srd-line.range em { font-style: normal; }
+.srd-line.range em.hi { color: #fb7185; }
+.srd-line.range em.lo { color: #4ade80; }
+.srd-frames { display: flex; flex-direction: column; gap: 8px; }
+.srd-frame {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--ink-2);
+  border: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 34px repeat(3, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+.srd-frame > span { font-size: 10px; font-weight: 800; color: var(--brand-400); }
+.srd-frame div { display: flex; flex-direction: column; gap: 1px; }
+.srd-frame em { font-style: normal; font-size: 9px; color: var(--text-3); }
+.srd-frame b { font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.srd-atr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.srd-atr div {
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--ink-2);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+.srd-atr span { display: block; font-size: 9.5px; color: var(--text-3); }
+.srd-atr strong { font-size: 12.5px; }
