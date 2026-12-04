@@ -82,88 +82,14 @@ function categorySection() {
     <div class="section-head">
       <h2>${t('Kategori')}</h2>
     </div>
-    <div class="cat-grid">
+    <div class="cat-row">
       ${CATEGORIES.map((c) => `
         <a class="cat-tile" href="${c.href}" aria-label="${t(c.label)}">
           <span class="cat-ico">${icons[c.icon] || icons.chart}</span>
           <span class="cat-label">${t(c.label)}</span>
-          <span class="cat-desc">${t(c.desc)}</span>
         </a>`).join('')}
     </div>
   </section>`;
-}
-
-const COVER_VIDEOS = [
-  { src: '/video/ai-cover-1.mp4', poster: '/video/ai-cover-1.jpg' },
-  { src: '/video/ai-cover-2.mp4', poster: '/video/ai-cover-2.jpg' },
-  { src: '/video/ai-cover-3.mp4', poster: '/video/ai-cover-3.jpg' },
-];
-
-function coverSlider() {
-  return `<section class="section cover-slider-section">
-    <div class="cover-slider" id="home-cover">
-      ${COVER_VIDEOS.map((v, i) => `
-        <div class="cs-slide${i === 0 ? ' is-active' : ''}">
-          <video class="cs-video" src="${v.src}" poster="${v.poster}" muted loop playsinline preload="${i === 0 ? 'auto' : 'none'}" aria-hidden="true"></video>
-        </div>`).join('')}
-      <div class="cs-dots" role="tablist">
-        ${COVER_VIDEOS.map((v, i) => `<button class="cs-dot${i === 0 ? ' is-active' : ''}" type="button" data-slide="${i}" aria-label="${t('Slide')} ${i + 1}"></button>`).join('')}
-      </div>
-    </div>
-  </section>`;
-}
-
-function mountCoverSlider(view) {
-  const root = view.querySelector('#home-cover');
-  if (!root) return () => {};
-  const slides = [...root.querySelectorAll('.cs-slide')];
-  const videos = slides.map((s) => s.querySelector('video'));
-  const dots = [...root.querySelectorAll('.cs-dot')];
-  let index = 0;
-  let timer = null;
-
-  const play = (i) => {
-    const v = videos[i];
-    if (!v) return;
-    if (v.preload === 'none') v.preload = 'auto';
-    const p = v.play();
-    if (p && p.catch) p.catch(() => {});
-  };
-
-  const go = (next) => {
-    index = (next + slides.length) % slides.length;
-    slides.forEach((s, i) => s.classList.toggle('is-active', i === index));
-    dots.forEach((d, i) => d.classList.toggle('is-active', i === index));
-    videos.forEach((v, i) => {
-      if (!v) return;
-      if (i === index) play(i);
-      else v.pause();
-    });
-  };
-
-  const stop = () => {
-    if (timer) clearInterval(timer);
-    timer = null;
-  };
-  const start = () => {
-    stop();
-    timer = setInterval(() => go(index + 1), 8000);
-  };
-
-  dots.forEach((d) => d.addEventListener('click', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    go(Number(d.dataset.slide));
-    start();
-  }));
-
-  play(0);
-  start();
-
-  return () => {
-    stop();
-    videos.forEach((v) => v && v.pause());
-  };
 }
 
 export async function renderHome(view, ctx) {
@@ -182,8 +108,6 @@ export async function renderHome(view, ctx) {
     </section>
 
     ${shortsSection()}
-
-    ${coverSlider()}
 
     ${categorySection()}
 
@@ -259,7 +183,6 @@ export async function renderHome(view, ctx) {
 
   view.querySelector('[data-promo]')?.addEventListener('click', openPromo);
   const stopTerminal = mountTradingTerminal(view);
-  const stopSlider = mountCoverSlider(view);
   mountShorts(view);
 
   paintSessions(view);
@@ -273,7 +196,6 @@ export async function renderHome(view, ctx) {
   return () => {
     clearInterval(timer);
     stopTerminal();
-    stopSlider();
   };
 }
 
