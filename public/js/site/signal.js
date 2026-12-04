@@ -9,10 +9,10 @@ const SIGNAL = {
   neutral: { label: 'Netral', cls: 'flat' },
 };
 
-/* Detail signal KVB Analyst: ringkasan, chart, dan skenario lengkap. */
+/* Detail signal analisis: ringkasan, chart, dan skenario lengkap. */
 export function openSignal(id) {
   openSheet({
-    title: t('Signal KVB Analyst'),
+    title: t('Signal analisis'),
     body: `<div id="signal-body">${skeleton(180)}</div>`,
     onMount: async (sheet) => {
       const box = sheet.querySelector('#signal-body');
@@ -35,7 +35,7 @@ export function openSignal(id) {
           </div>
           ${a.image ? `<img class="signal-chart" src="${esc(a.image)}" alt="${esc(a.symbol)}" loading="lazy" referrerpolicy="no-referrer" />` : ''}
           ${content ? `<div class="signal-content">${esc(content).replace(/\n/g, '<br/>')}</div>` : ''}
-          <p class="detail-note">${t('Sumber: KVB Analyst (portal.kvb.co.id). Bukan rekomendasi trading.')}</p>`;
+          <p class="detail-note">${t('Sumber: analis pasar Entry Market. Bukan rekomendasi trading.')}</p>`;
       } catch (e) {
         box.innerHTML = `<div class="empty">${esc(e.message)}</div>`;
       }

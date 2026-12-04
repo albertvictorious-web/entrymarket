@@ -47,7 +47,7 @@ export async function getNews(params = {}) {
   return api.get(`/public/market/news${qs ? `?${qs}` : ''}`);
 }
 
-/* Signal & analisis harian dari KVB Analyst (portal.kvb.co.id/insights/analyst). */
+/* Signal & analisis harian (sumber data: portal.kvb.co.id/insights/analyst). */
 export async function getSignals(force = false) {
   const hit = cache.get('signals');
   if (!force && hit && Date.now() - hit.at < 180000) return hit.value;

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { authRequired } from '../auth.js';
+import { translateSignal } from '../lib/kvb-id.js';
 
 const r = Router();
 const KEY = process.env.TWELVE_DATA_KEY || '9e4cd33d14b24055ab8dea3a8a94060c';
@@ -540,7 +541,7 @@ async function fetchKvbList() {
   if (!resp.ok) throw new Error(`KVB error ${resp.status}`);
   const json = await resp.json();
   if (json.code !== 0) throw new Error(json.message || 'KVB menolak permintaan');
-  return (json.data?.items || []).map(kvbItem);
+  return (json.data?.items || []).map((raw) => translateSignal(kvbItem(raw)));
 }
 
 async function signalsHandler(req, res) {
@@ -577,7 +578,7 @@ async function signalDetailHandler(req, res) {
       if (!resp.ok) throw new Error(`KVB error ${resp.status}`);
       const json = await resp.json();
       if (json.code !== 0) throw new Error(json.message || 'KVB menolak permintaan');
-      return { ...kvbItem(json.data || {}), content: json.data?.content || '' };
+      return translateSignal({ ...kvbItem(json.data || {}), content: json.data?.content || '' });
     }, KVB_TTL);
     res.json(data);
   } catch (e) {

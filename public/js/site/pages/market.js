@@ -128,7 +128,7 @@ export async function renderMarket(view) {
           </button>`;
         }).join('')}
       </div>
-      <div class="source-note">${t('Signal & analisis harian dari KVB Analyst · bukan rekomendasi trading')}</div>`;
+      <div class="source-note">${t('Signal & analisis harian · bukan rekomendasi trading')}</div>`;
 
       body.querySelectorAll('[data-signal]').forEach((b) => {
         b.addEventListener('click', () => openSignal(b.dataset.signal));
