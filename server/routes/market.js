@@ -501,6 +501,89 @@ r.get('/calendar', authRequired, calendarHandler);
 r.get('/news', authRequired, newsHandler);
 r.get('/analysis', authRequired, analysisHandler);
 r.get('/analysis/list', authRequired, analysisListHandler);
+r.get('/signals', authRequired, signalsHandler);
+r.get('/signals/:id', authRequired, signalDetailHandler);
+
+/* ================= SIGNAL & ANALISIS KVB ================= */
+/* Sumber: portal.kvb.co.id/insights/analyst (API publik social/analyst). */
+
+const KVB_BASE = 'https://portal.kvb.co.id/api/v1/pro/social/analyst';
+const KVB_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36';
+const KVB_TTL = 300000;
+
+const KVB_TREND = { 1: 'buy', '-1': 'sell', 0: 'neutral' };
+
+function kvbItem(raw) {
+  const trend = Number(raw.trend);
+  return {
+    id: raw.id,
+    symbol: raw.symbol || '',
+    productType: raw.productType || '',
+    term: raw.term || '',
+    title: raw.title || '',
+    summary: raw.summary || '',
+    image: raw.imageUrl || raw.thumbnailUrls?.light || '',
+    thumb: raw.thumbnailUrls?.light || raw.imageUrl || '',
+    author: raw.author || 'KVB Analyst',
+    trend,
+    signal: KVB_TREND[String(trend)] || 'neutral',
+    published: raw.publishTime ? new Date(raw.publishTime * 1000).toISOString() : null,
+    timestamp: raw.publishTime ? raw.publishTime * 1000 : 0,
+  };
+}
+
+async function fetchKvbList() {
+  const resp = await fetch(`${KVB_BASE}/list?count=30&offset=0&symbol=`, {
+    headers: { 'User-Agent': KVB_UA, Accept: 'application/json' },
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!resp.ok) throw new Error(`KVB error ${resp.status}`);
+  const json = await resp.json();
+  if (json.code !== 0) throw new Error(json.message || 'KVB menolak permintaan');
+  return (json.data?.items || []).map(kvbItem);
+}
+
+async function signalsHandler(req, res) {
+  try {
+    const all = await cached('kvb-signals', fetchKvbList, KVB_TTL);
+    /* Satu sinyal terbaru per simbol untuk kartu ringkas. */
+    const latest = new Map();
+    for (const item of all) {
+      const prev = latest.get(item.symbol);
+      if (!prev || item.timestamp > prev.timestamp) latest.set(item.symbol, item);
+    }
+    const items = [...latest.values()].sort((a, b) => b.timestamp - a.timestamp);
+    res.json({
+      items,
+      history: all,
+      total: items.length,
+      source: 'KVB Analyst',
+      updatedAt: items[0]?.published || null,
+    });
+  } catch (e) {
+    res.status(502).json({ error: 'Gagal memuat signal KVB', detail: String(e.message).slice(0, 120) });
+  }
+}
+
+async function signalDetailHandler(req, res) {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id) || id <= 0) return res.status(400).json({ error: 'ID tidak valid' });
+  try {
+    const data = await cached(`kvb-signal:${id}`, async () => {
+      const resp = await fetch(`${KVB_BASE}/details/${id}`, {
+        headers: { 'User-Agent': KVB_UA, Accept: 'application/json' },
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!resp.ok) throw new Error(`KVB error ${resp.status}`);
+      const json = await resp.json();
+      if (json.code !== 0) throw new Error(json.message || 'KVB menolak permintaan');
+      return { ...kvbItem(json.data || {}), content: json.data?.content || '' };
+    }, KVB_TTL);
+    res.json(data);
+  } catch (e) {
+    res.status(502).json({ error: 'Gagal memuat detail signal', detail: String(e.message).slice(0, 120) });
+  }
+}
 
 /* Video pendek TikTok: daftar video diambil dari halaman embed profil resmi. */
 const SHORT_ACCOUNTS = [
@@ -586,6 +669,8 @@ publicMarket.get('/calendar', calendarHandler);
 publicMarket.get('/news', newsHandler);
 publicMarket.get('/analysis', analysisHandler);
 publicMarket.get('/analysis/list', analysisListHandler);
+publicMarket.get('/signals', signalsHandler);
+publicMarket.get('/signals/:id', signalDetailHandler);
 publicMarket.get('/shorts', shortsHandler);
 publicMarket.get('/shorts/:id/video', shortVideoHandler);
 

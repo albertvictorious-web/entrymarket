@@ -1,7 +1,8 @@
-import { getQuotes, getAnalysisList, getNews, getCalendar, SESSIONS, sessionState } from '../data.js';
+import { getQuotes, getSignals, getNews, getCalendar, SESSIONS, sessionState } from '../data.js';
 import { icons } from '../icons.js';
 import { esc, fmtPrice, timeAgo } from '../utils.js';
-import { sparkline, skeleton, openSheet } from '../ui.js';
+import { skeleton, openSheet } from '../ui.js';
+import { openSignal } from '../signal.js';
 import { t, i18n } from '../i18n.js';
 import { tradingTerminal, mountTradingTerminal } from '../terminal.js';
 import { shortsSection, mountShorts } from '../shorts.js';
@@ -265,25 +266,23 @@ async function loadTicker(view) {
 async function loadAnalysis(view) {
   const box = view.querySelector('#home-analysis');
   try {
-    /* Jangan menahan render: kalau data belum siap, tampilkan pesan ringkas. */
-    const items = await Promise.race([
-      getAnalysisList(),
-      new Promise((resolve) => setTimeout(() => resolve([]), 6000)),
-    ]);
+    const data = await getSignals();
+    const items = data.items.slice(0, 8);
     if (!items.length) { box.innerHTML = `<div class="empty-sm">${t('Analisis belum tersedia')}</div>`; return; }
     box.innerHTML = items.map((a) => {
       const sig = SIGNAL[a.signal] || SIGNAL.neutral;
-      return `<a class="analysis-card" href="#/market">
+      return `<button class="analysis-card" data-signal="${a.id}">
         <div class="ac-head">
-          <strong>${esc(a.short)}</strong>
+          <strong>${esc(a.symbol)}</strong>
           <span class="pill ${sig.cls}">${t(sig.label)}</span>
         </div>
-        <div class="ac-price">${fmtPrice(a.price)}</div>
-        <div class="ac-chg ${a.percent >= 0 ? 'up' : 'down'}">${a.percent >= 0 ? '+' : ''}${a.percent}%</div>
-        <div class="ac-spark">${sparkline(a.series, { width: 200, height: 54, id: `h-${a.short}`, color: a.percent >= 0 ? '#16a34a' : '#e11d48' })}</div>
-        <div class="ac-meta">RSI ${a.rsi14 ?? '—'} · ${esc(t(a.trend))}</div>
-      </a>`;
+        <div class="ac-title">${esc(a.title)}</div>
+        <div class="ac-meta">${esc(a.term || 'Intraday')} · ${timeAgo(a.published)}</div>
+      </button>`;
     }).join('');
+    box.querySelectorAll('[data-signal]').forEach((b) => {
+      b.addEventListener('click', () => openSignal(b.dataset.signal));
+    });
   } catch (e) {
     box.innerHTML = `<div class="empty-sm">${esc(e.message)}</div>`;
   }

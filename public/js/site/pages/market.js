@@ -1,9 +1,10 @@
-import { getQuotes, getAnalysisList, getAnalysis } from '../data.js';
+import { getQuotes, getSignals } from '../data.js';
 import { startLive, stopLive, subscribe, fmtLive } from '../live.js';
 import { icons } from '../icons.js';
-import { esc, fmtPrice, fmtDate } from '../utils.js';
-import { sparkline, skeleton, openSheet } from '../ui.js';
+import { esc, fmtPrice, timeAgo } from '../utils.js';
+import { skeleton } from '../ui.js';
 import { t } from '../i18n.js';
+import { openSignal } from '../signal.js';
 
 const SIGNAL = {
   buy: { label: 'Buy', cls: 'up' },
@@ -104,75 +105,37 @@ export async function renderMarket(view) {
   async function renderAnalysis() {
     body.innerHTML = `<div class="card">${skeleton(200)}</div>`;
     try {
-      const items = await getAnalysisList(true);
+      const data = await getSignals(true);
+      const items = data.items;
       if (!items.length) { body.innerHTML = `<div class="empty">${t('Analisis belum tersedia')}</div>`; return; }
       body.innerHTML = `<div class="analysis-list">
         ${items.map((a) => {
           const sig = SIGNAL[a.signal] || SIGNAL.neutral;
-          return `<button class="analysis-row" data-symbol="${esc(a.short)}">
+          return `<button class="analysis-row" data-signal="${a.id}">
             <div class="ar-top">
               <div>
-                <strong>${esc(a.short)}</strong>
-                <span class="ar-label">${esc(a.label)}</span>
+                <strong>${esc(a.symbol)}</strong>
+                <span class="ar-label">${esc(a.term || 'Intraday')}</span>
               </div>
               <span class="pill ${sig.cls}">${t(sig.label)}</span>
             </div>
-            <div class="ar-mid">
-              <span class="ar-price">${fmtPrice(a.price)}</span>
-              <span class="${a.percent >= 0 ? 'up' : 'down'}">${a.percent >= 0 ? '+' : ''}${a.percent}%</span>
-            </div>
-            <div class="ar-spark">${sparkline(a.series, { width: 300, height: 60, id: `m-${a.short}`, color: a.percent >= 0 ? '#16a34a' : '#e11d48' })}</div>
+            <div class="ar-title">${esc(a.title)}</div>
+            <div class="ar-summary">${esc(a.summary)}</div>
             <div class="ar-meta">
-              <span>${t(TREND_LABEL[a.trend] || a.trend)}</span>
-              <span>RSI ${a.rsi14 ?? '—'}</span>
-              <span>S/R ${fmtPrice(a.support)} / ${fmtPrice(a.resistance)}</span>
+              <span>${esc(a.author)}</span>
+              <span>${timeAgo(a.published)}</span>
             </div>
           </button>`;
         }).join('')}
       </div>
-      <div class="source-note">${t('Analisis indikator harian (SMA20/50, RSI14) · bukan rekomendasi trading')}</div>`;
+      <div class="source-note">${t('Signal & analisis harian dari KVB Analyst · bukan rekomendasi trading')}</div>`;
 
-      body.querySelectorAll('[data-symbol]').forEach((b) => {
-        b.addEventListener('click', () => openDetail(b.dataset.symbol));
+      body.querySelectorAll('[data-signal]').forEach((b) => {
+        b.addEventListener('click', () => openSignal(b.dataset.signal));
       });
     } catch (e) {
       body.innerHTML = `<div class="empty">${esc(e.message)}</div>`;
     }
-  }
-
-  async function openDetail(symbol) {
-    openSheet({
-      title: t('Analisis {symbol}', { symbol }),
-      body: `<div id="detail-body">${skeleton(200)}</div>`,
-      onMount: async (sheet) => {
-        const box = sheet.querySelector('#detail-body');
-        try {
-          const a = await getAnalysis(symbol);
-          const sig = SIGNAL[a.signal] || SIGNAL.neutral;
-          box.innerHTML = `
-            <div class="detail-hero">
-              <div>
-                <span class="dh-sym">${esc(a.symbol)}</span>
-                <strong class="dh-price">${fmtPrice(a.price)}</strong>
-                <span class="${a.percent >= 0 ? 'up' : 'down'}">${a.percent >= 0 ? '+' : ''}${a.percent}%</span>
-              </div>
-              <span class="pill ${sig.cls}">${t(sig.label)}</span>
-            </div>
-            <div class="detail-chart">${sparkline(a.series, { width: 320, height: 110, id: `d-${a.short}`, color: a.percent >= 0 ? '#16a34a' : '#e11d48' })}</div>
-            <div class="detail-grid">
-              <div><span>${t('SMA 20')}</span><strong>${fmtPrice(a.sma20)}</strong></div>
-              <div><span>${t('SMA 50')}</span><strong>${fmtPrice(a.sma50)}</strong></div>
-              <div><span>${t('RSI 14')}</span><strong>${a.rsi14 ?? '—'}</strong></div>
-              <div><span>${t('Tren')}</span><strong>${t(TREND_LABEL[a.trend] || a.trend)}</strong></div>
-              <div><span>${t('Support')}</span><strong>${fmtPrice(a.support)}</strong></div>
-              <div><span>${t('Resistance')}</span><strong>${fmtPrice(a.resistance)}</strong></div>
-            </div>
-            <p class="detail-note">${t('Data harian per {date} · sumber {source}. Analisis indikator otomatis, bukan rekomendasi trading.', { date: a.updatedAt ? fmtDate(a.updatedAt) : '—', source: esc(a.source) })}</p>`;
-        } catch (e) {
-          box.innerHTML = `<div class="empty">${esc(e.message)}</div>`;
-        }
-      },
-    });
   }
 
   paint();

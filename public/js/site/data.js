@@ -47,6 +47,20 @@ export async function getNews(params = {}) {
   return api.get(`/public/market/news${qs ? `?${qs}` : ''}`);
 }
 
+/* Signal & analisis harian dari KVB Analyst (portal.kvb.co.id/insights/analyst). */
+export async function getSignals(force = false) {
+  const hit = cache.get('signals');
+  if (!force && hit && Date.now() - hit.at < 180000) return hit.value;
+  const data = await api.get('/public/market/signals');
+  const value = { items: data.items || [], history: data.history || [], updatedAt: data.updatedAt || null };
+  if (value.items.length) cache.set('signals', { at: Date.now(), value });
+  return value;
+}
+
+export async function getSignalDetail(id) {
+  return api.get(`/public/market/signals/${encodeURIComponent(id)}`);
+}
+
 /* Sesi pasar dalam UTC. DST London/NY ditangani otomatis lewat jam lokal kota. */
 export const SESSIONS = [
   { id: 'sydney', name: 'Sydney', flag: '🇦🇺', open: 21, close: 6, tz: 'Australia/Sydney', city: 'Sydney', lat: -33.87, lng: 151.21 },

@@ -426,6 +426,43 @@ p { margin: 0; }
 .ac-chg { font-size: 11px; font-weight: 700; }
 .ac-spark { margin: 4px 0 2px; }
 .ac-meta { font-size: 10px; color: var(--text-3); }
+.ac-title {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.analysis-card { text-align: start; cursor: pointer; }
+.analysis-card:hover { border-color: var(--line-2); }
+
+/* Detail signal KVB */
+.signal-hero { display: flex; flex-direction: column; gap: 6px; }
+.sh-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sh-top strong { font-size: 15px; letter-spacing: .3px; }
+.signal-hero h3 { font-size: 14px; line-height: 1.45; }
+.signal-hero p { font-size: 12.5px; color: var(--text-2); line-height: 1.55; }
+.sh-meta { font-size: 10.5px; color: var(--text-3); }
+.signal-chart {
+  width: 100%;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  margin: 12px 0;
+  display: block;
+}
+.signal-content {
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--text-2);
+  padding: 12px;
+  border-radius: var(--r);
+  background: var(--ink-2);
+  border: 1px solid var(--line);
+}
+.ar-title { font-size: 12.5px; font-weight: 700; line-height: 1.4; }
+.ar-summary { font-size: 11.5px; color: var(--text-2); line-height: 1.5; }
 
 .cal-mini {
   display: flex;
