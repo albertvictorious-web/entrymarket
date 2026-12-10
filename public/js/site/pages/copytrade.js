@@ -65,7 +65,7 @@ function openLogin() {
   });
 }
 
-function openRegister() {
+function openRegister(onDone) {
   openSheet({
     title: 'Daftar Akun Trader',
     body: `<form id="ct-register">
@@ -86,11 +86,17 @@ function openRegister() {
           store.user = user;
           toast('Akun berhasil dibuat', 'success');
           close();
-          location.reload();
+          if (typeof onDone === 'function') onDone(user);
+          else location.reload();
         } catch (e) { toast(e.message, 'error'); }
       });
     },
   });
+}
+
+export function openRegisterForMaster() {
+  if (store.token) { openBecomeMaster(); return; }
+  openRegister(() => openBecomeMaster());
 }
 
 /* ================= Halaman ================= */
@@ -157,28 +163,27 @@ async function paintExplore(body, ctx) {
   const masters = data.masters || [];
   body.innerHTML = masters.length ? `<div class="ct-grid">
     ${masters.map((m) => `
-      <button class="ct-card" data-master="${esc(m.slug)}">
+      <div class="ct-card">
         <div class="ct-card-top">
           <div class="avatar">${esc((m.name || '?').slice(0, 1).toUpperCase())}</div>
-          <div class="ct-name"><strong>${esc(m.name)}</strong><span>${esc(m.account?.broker || 'Broker')} · ${esc(m.account?.server || '—')}</span></div>
-          <span class="pill ${m.stats.roi30d >= 0 ? 'up' : 'down'}">${pct(m.stats.roi30d)}</span>
+          <div class="ct-name">
+            <strong>${esc(m.name)}</strong>
+            <span>${esc(m.account?.broker || 'Broker partner')}</span>
+          </div>
         </div>
-        <div class="ct-stats">
-          <div><span>Win rate</span><b>${m.stats.winRate || 0}%</b></div>
-          <div><span>Followers</span><b>${m.stats.followers || 0}</b></div>
-          <div><span>Trade</span><b>${m.stats.trades || 0}</b></div>
-        </div>
-        <div class="ct-foot">
-          <span>Fee</span><b>${feeText(m.fee)}</b>
-        </div>
-        <div class="ct-foot">
-          <span>Modal minimum</span><b>${fmtIDR(m.fee.minCapital)}</b>
-        </div>
-      </button>`).join('')}
-  </div>` : `<div class="empty">Belum ada master aktif. Jadilah yang pertama!</div>`;
+        <p class="ct-desc">${esc(m.description || 'Tanpa deskripsi')}</p>
+        <div class="ct-foot"><span>Biaya</span><b>${feeText(m.fee)}</b></div>
+        <div class="ct-foot"><span>Modal minimum</span><b>${fmtIDR(m.fee.minCapital)}</b></div>
+        <button class="btn btn-primary btn-sm" data-follow="${esc(m.id)}" style="margin-top:4px">${icons.plus} Follow Trade</button>
+      </div>`).join('')}
+  </div>` : `<div class="empty">Belum ada master copy trade.</div>`;
 
-  body.querySelectorAll('[data-master]').forEach((b) => {
-    b.addEventListener('click', () => ctx.navigate(`copy/${b.dataset.master}`));
+  body.querySelectorAll('[data-follow]').forEach((b) => {
+    b.addEventListener('click', () => {
+      if (!requireLogin(ctx)) return;
+      const m = masters.find((x) => x.id === b.dataset.follow);
+      if (m) openFollow(m, ctx);
+    });
   });
 }
 
@@ -393,7 +398,7 @@ function openInvoice(out) {
 
 /* ================= Jadi master ================= */
 
-function openBecomeMaster() {
+export function openBecomeMaster() {
   openSheet({
     title: 'Jadi Master Copy Trade',
     body: `<form id="ct-master-form">

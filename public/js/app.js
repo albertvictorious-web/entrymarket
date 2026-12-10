@@ -212,7 +212,7 @@ function renderLogin() {
         </div>
         <div>
           <h2 class="login-headline">Trade Beyond <em>Limits</em></h1>
-          <p class="login-sub">Platform dashboard marketing Entry Market — pantau NMI, kelola leads, jadwalkan appointment, dan raih reward traveling.</p>
+          <p class="login-sub">Platform dashboard Entry Market — pantau NMI, kelola leads, jadwalkan appointment, dan raih reward traveling.</p>
         </div>
         <div class="login-stats">
           <div><strong>NMI</strong><span>Net Margin In</span></div>
@@ -230,7 +230,7 @@ function renderLogin() {
         </div>
         <div class="login-card">
           <h1>Masuk ke Dashboard</h1>
-          <p>Gunakan akun marketing, admin, atau Master Admin Anda.</p>
+          <p>Gunakan akun sales, admin, atau Master Admin Anda.</p>
           <form id="login-form">
             <div class="field">
               <label>Email</label>

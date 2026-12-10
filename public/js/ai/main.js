@@ -148,7 +148,7 @@ function renderAuth(mode = 'login') {
             <button class="auth-tab${isLogin ? '' : ' active'}" data-mode="register">Daftar</button>
           </div>
           <h1>${isLogin ? 'Masuk ke Entry AI Trader' : 'Buat akun Entry AI Trader'}</h1>
-          <p class="auth-sub">${isLogin ? 'Gunakan akun trader Anda untuk mengakses AI Trading System.' : 'Akun trader terpisah dari akun dashboard marketing.'}</p>
+          <p class="auth-sub">${isLogin ? 'Gunakan akun trader Anda untuk mengakses AI Trading System.' : 'Akun trader untuk mengakses AI Trading System.'}</p>
           <form id="auth-form">
             ${isLogin ? '' : `
             <div class="field"><label>Nama Lengkap</label><input name="name" placeholder="Nama Anda" required autocomplete="name" /></div>

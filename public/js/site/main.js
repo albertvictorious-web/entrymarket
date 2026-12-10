@@ -15,6 +15,32 @@ import { renderCopyTrade } from './pages/copytrade.js';
 import { t, applyDocument } from './i18n.js';
 import { langButton, openLangSheet } from './lang.js';
 import { alertsButton, initAlerts } from './alerts.js';
+import { openSheet } from './ui.js';
+import { openRegisterForMaster } from './pages/copytrade.js';
+
+function openDaftar() {
+  openSheet({
+    title: 'Daftar',
+    body: `<div class="reg-options">
+      <a class="reg-option" href="/ai">
+        <span class="ro-ico">${icons.sparkle}</span>
+        <span class="ro-txt"><strong>Join Entry AI</strong><em>Daftar akun trader & akses AI Trading System</em></span>
+        ${icons.chevronRight}
+      </a>
+      <button class="reg-option" id="reg-master">
+        <span class="ro-ico">${icons.user}</span>
+        <span class="ro-txt"><strong>Daftar Master Copy Trade</strong><em>Publikasikan akun real & tentukan biaya</em></span>
+        ${icons.chevronRight}
+      </button>
+    </div>`,
+    onMount: (sheet, close) => {
+      sheet.querySelector('#reg-master').addEventListener('click', () => {
+        close();
+        openRegisterForMaster();
+      });
+    },
+  });
+}
 
 const ROUTES = {
   home: { title: 'Beranda', render: renderHome, nav: 'home', icon: 'home' },
@@ -60,6 +86,7 @@ function shell() {
           ${langButton()}
           ${alertsButton()}
           <a class="icon-btn" href="#/calendar" aria-label="${t('Kalender ekonomi')}">${icons.calendar}</a>
+          ${user ? '' : `<button class="btn btn-primary btn-sm topbar-daftar" id="open-daftar">${t('Daftar')}</button>`}
           <a class="icon-btn" href="/ai" aria-label="${t('Akun')}">
             ${user ? `<span class="avatar-xs">${initials(user.name)}</span>` : icons.user}
           </a>
@@ -117,6 +144,7 @@ function boot() {
 }
 
 function bindTopbar() {
+  document.getElementById('open-daftar')?.addEventListener('click', openDaftar);
   const btn = document.getElementById('lang-btn');
   if (btn) btn.addEventListener('click', () => openLangSheet(() => boot()));
 }
