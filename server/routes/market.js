@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { authRequired } from '../auth.js';
 import { translateSignal } from '../lib/kvb-id.js';
+import { getDb } from '../db.js';
 
 const r = Router();
 const KEY = process.env.TWELVE_DATA_KEY || '9e4cd33d14b24055ab8dea3a8a94060c';
@@ -82,10 +83,105 @@ function empty(s) {
   return { ...s, price: 0, change: 0, percent: 0, high: 0, low: 0, open: 0, prevClose: 0, isOpen: false, updatedAt: null };
 }
 
+const TV_SCAN = 'https://scanner.tradingview.com/global/scan';
+const TV_HEADERS = {
+  'Content-Type': 'application/json',
+  'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
+  Origin: 'https://www.tradingview.com',
+  Referer: 'https://www.tradingview.com/',
+};
+
+/* Harga utama dari scanner TradingView (satu request untuk semua simbol,
+   tanpa kuota API key). Twelve Data tetap jadi cadangan. */
+async function fetchQuotesTV(targets) {
+  const trs = targets
+    .map((s) => TR_SYMBOLS.find((t) => t.short === s.short))
+    .filter(Boolean);
+  if (!trs.length) throw new Error('Simbol tidak dikenal');
+
+  const resp = await fetch(TV_SCAN, {
+    method: 'POST',
+    headers: TV_HEADERS,
+    body: JSON.stringify({
+      symbols: { tickers: trs.map((t) => t.ticker), query: { types: [] } },
+      columns: ['close', 'change', 'change_abs', 'high', 'low', 'open', 'prev_close', 'update_mode'],
+    }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!resp.ok) throw new Error(`TradingView ${resp.status}`);
+  const json = await resp.json();
+  const byTicker = new Map((json.data || []).map((row) => [row.s, row.d]));
+
+  return targets.map((s) => {
+    const tr = trs.find((t) => t.short === s.short);
+    const d = byTicker.get(tr?.ticker);
+    if (!d) return empty(s);
+    const [close, changePct, changeAbs, high, low, open, prevClose, mode] = d;
+    const price = Number(close) || 0;
+    if (!price) return empty(s);
+    const chg = Number(changeAbs) || 0;
+    return {
+      ...s,
+      price,
+      change: chg,
+      percent: Number(changePct) || 0,
+      high: Number(high) || 0,
+      low: Number(low) || 0,
+      open: Number(open) || 0,
+      prevClose: Number(prevClose) || Math.round((price - chg) * 1e6) / 1e6,
+      isOpen: String(mode || '').toLowerCase() === 'streaming' || price > 0,
+      updatedAt: new Date().toISOString(),
+    };
+  });
+}
+
+async function readQuoteCache(targets) {
+  try {
+    const db = getDb();
+    const doc = await db.collection('market_cache').findOne({ _id: 'quotes' });
+    if (!doc?.bySymbol) return null;
+    const list = targets.map((s) => doc.bySymbol[s.short] || empty(s));
+    return list.some((q) => q.price > 0) ? list : null;
+  } catch {
+    return null;
+  }
+}
+
+async function writeQuoteCache(list) {
+  const rows = list.filter((q) => q.price > 0);
+  if (!rows.length) return;
+  try {
+    const db = getDb();
+    const doc = await db.collection('market_cache').findOne({ _id: 'quotes' });
+    const bySymbol = { ...(doc?.bySymbol || {}) };
+    for (const q of rows) bySymbol[q.short] = q;
+    await db.collection('market_cache').updateOne(
+      { _id: 'quotes' },
+      { $set: { bySymbol, at: new Date() } },
+      { upsert: true },
+    );
+  } catch {
+    /* cache opsional */
+  }
+}
+
 async function quotesHandler(req, res) {
   const only = String(req.query.symbols || '').split(',').map((x) => x.trim()).filter(Boolean);
   const targets = only.length ? SYMBOLS.filter((s) => only.includes(s.short)) : SYMBOLS;
 
+  /* 1. TradingView — andal dan tanpa kuota. */
+  try {
+    const key = `quotes:tv:${targets.map((t) => t.short).sort().join(',')}`;
+    const list = await cached(key, () => fetchQuotesTV(targets), 30000);
+    if (list.length && list.every((q) => q.price > 0)) {
+      await writeQuoteCache(list);
+      return res.json({ quotes: list, source: 'TradingView' });
+    }
+  } catch {
+    /* lanjut ke cadangan */
+  }
+
+  /* 2. Twelve Data — cache di memori per instance. */
   const list = [];
   for (const s of targets) {
     const hit = cache.get(`quote:${s.symbol}`);
@@ -99,6 +195,13 @@ async function quotesHandler(req, res) {
     } catch {
       list.push(empty(s));
     }
+  }
+
+  if (list.every((q) => q.price === 0)) {
+    const stale = await readQuoteCache(targets);
+    if (stale) return res.json({ quotes: stale, source: 'cache', stale: true });
+  } else {
+    await writeQuoteCache(list);
   }
 
   res.json({ quotes: list, source: 'Twelve Data' });
