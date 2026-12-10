@@ -148,11 +148,11 @@ export async function openNmiForm(ctx, onDone) {
             <select name="type"><option value="in">Margin In (Deposit)</option><option value="out">Margin Out (Withdraw)</option></select>
           </div>
           <div class="field"><label>Nominal (USD)</label>
-            <input name="amount" type="number" min="1" step="100" placeholder="5000" required /></div>
+            <input name="amount" type="number" min="0.01" step="any" inputmode="decimal" placeholder="5000" required /></div>
         </div>
         <div class="field-row">
           <div class="field"><label>Lot</label>
-            <input name="lots" type="number" min="0" step="0.1" placeholder="2.5" /></div>
+            <input name="lots" type="number" min="0" step="any" inputmode="decimal" placeholder="2.5" /></div>
           <div class="field"><label>Tanggal</label>
             <input name="date" type="date" value="${today}" required /></div>
         </div>

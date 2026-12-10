@@ -149,7 +149,7 @@ function openLeadDetail(lead, ctx, marketers, reload) {
         </select>
       </div>
       <div class="field"><label>Potensi (USD)</label>
-        <input id="lead-potential" type="number" value="${lead.potential}" min="0" step="100" />
+        <input id="lead-potential" type="number" value="${lead.potential}" min="0" step="any" inputmode="decimal" />
       </div>
       <div class="field"><label>Catatan Progres</label>
         <textarea id="lead-note" placeholder="Hasil follow up, kendala, next step…">${esc(lead.note || '')}</textarea>
@@ -209,7 +209,7 @@ function openLeadForm(ctx, marketers, reload) {
         <div class="field"><label>Alamat</label>
           <input name="address" placeholder="Kota / alamat lengkap nasabah" /></div>
         <div class="field"><label>Estimasi Potensi (USD)</label>
-          <input name="potential" type="number" min="0" step="100" placeholder="5000" /></div>
+          <input name="potential" type="number" min="0" step="any" inputmode="decimal" placeholder="5000" /></div>
         <div class="field"><label>Catatan</label><textarea name="note" placeholder="Kebutuhan nasabah, hasil obrolan awal…"></textarea></div>
       </form>`,
     footer: `<button class="btn btn-ghost" data-close>Batal</button>
