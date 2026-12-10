@@ -18,7 +18,7 @@ export const PLATFORM = {
     maxFollowers: 1000,
   },
   bank: {
-    name: 'PT Sosial Grow Media Connection',
+    name: 'Isron Wijaya Saputra',
     bank: 'BCA',
     account: '5245132171',
     note: 'Konfirmasi transfer akan diverifikasi admin maksimal 1x24 jam.',
