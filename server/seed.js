@@ -75,7 +75,7 @@ async function main() {
     role: 'admin',
     phone: '0811-0000-1111',
     joinedAt: daysAgo(600),
-    company: 'Doo Financial Futures',
+    company: 'Entry Market',
     active: true,
   };
   const { insertedId: adminId } = await db.collection('users').insertOne(admin);
@@ -84,7 +84,7 @@ async function main() {
     ...m,
     password: marketerPw,
     role: 'marketing',
-    company: 'Doo Financial Futures',
+    company: 'Entry Market',
     active: true,
   }));
   const { insertedIds } = await db.collection('users').insertMany(marketerDocs);

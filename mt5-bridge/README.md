@@ -60,7 +60,7 @@ Buat file `config.json` di `C:\entrymarket-bridge`:
   "mt5_path": "C:\\Program Files\\MetaTrader 5\\terminal64.exe",
   "mt5_login": 12345678,
   "mt5_password": "password-akun-anda",
-  "mt5_server": "Doo-Live",
+  "mt5_server": "NamaServer-Live",
   "poll_seconds": 5,
   "heartbeat_seconds": 30,
   "magic": 20261130,
@@ -92,7 +92,7 @@ python bridge.py
 Log yang benar akan terlihat seperti:
 
 ```
-[12:00:01] MT5 terhubung: akun 12345678 (Doo-Live) balance 5000.00 USD
+[12:00:01] MT5 terhubung: akun 12345678 (NamaServer-Live) balance 5000.00 USD
 [12:00:01] heartbeat OK
 [12:00:06] order 6b0d... EURUSD BUY 0.10 -> tiket 123456789 @ 1.09012
 ```

@@ -21,7 +21,7 @@ import { mountAiAssistant } from './ai.js';
 
 /** Pengaturan broker partner — diisi admin, dipakai di sidebar & profil. */
 export const settings = {
-  brokerName: 'Doo Financial Futures',
+  brokerName: 'Broker Partner',
   brokerLogo: '',
   async load() {
     try {
@@ -36,7 +36,7 @@ export const settings = {
   /** Logo partner: pakai upload admin bila ada, jika tidak pakai aset bawaan. */
   logo(variant = 'color') {
     if (this.brokerLogo) return this.brokerLogo;
-    return variant === 'white' ? '/img/partner-doo-white.png' : '/img/partner-doo.png';
+    return variant === 'white' ? '/img/logo-lockup-white.png' : '/img/logo-mark.png';
   },
 };
 

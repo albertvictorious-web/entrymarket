@@ -4,7 +4,7 @@ import { authRequired } from '../auth.js';
 
 const r = Router();
 
-const SYSTEM_PROMPT = `Anda adalah "Entry AI", asisten di dashboard Entry Market (broker partner Doo Financial Futures).
+const SYSTEM_PROMPT = `Anda adalah "Entry AI", asisten di platform Entry Market.
 Anda membantu marketing dan admin memahami data mereka: NMI (Net Margin In = margin in - margin out),
 total lot, jumlah nasabah, leads, appointment, reward cash closing, dan reward traveling.
 Jawab singkat, jelas, dalam Bahasa Indonesia, dan gunakan angka dari konteks yang diberikan.
@@ -36,7 +36,7 @@ async function buildContext(db, user) {
 
   const s = agg[0] || { marginIn: 0, marginOut: 0, lots: 0, clients: [] };
   const base = {
-    user: { name: user.name, role: user.role, company: user.company || 'Doo Financial Futures' },
+    user: { name: user.name, role: user.role, company: user.company || 'Entry Market' },
     periode: '30 hari terakhir',
     marginIn: Math.round(s.marginIn),
     marginOut: Math.round(s.marginOut),

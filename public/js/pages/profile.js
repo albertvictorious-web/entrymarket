@@ -27,7 +27,7 @@ export async function renderProfile(root, ctx) {
             </div>
           </div>
           <div style="display:inline-flex;align-items:center;gap:9px;padding:7px 13px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)">
-            <img src="${ctx.settings?.logo('white') || '/img/partner-doo-white.png'}" alt="${esc(ctx.settings?.brokerName || me.company)}" style="height:26px;width:auto;max-width:120px;object-fit:contain" />
+            <img src="${ctx.settings?.logo('white') || '/img/logo-lockup-white.png'}" alt="${esc(ctx.settings?.brokerName || me.company)}" style="height:26px;width:auto;max-width:120px;object-fit:contain" />
             <span style="font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.45);line-height:1.3;text-align:left">Official<br />Partner</span>
           </div>
         </div>` : ''}
@@ -76,13 +76,13 @@ export async function renderProfile(root, ctx) {
         <div><h3>Broker Partner</h3><div class="hint">Nama & logo partner yang tampil di dashboard sales</div></div>
       </div>
       <div class="field"><label>Nama Broker Partner</label>
-        <input id="broker-name" value="${esc(ctx.settings?.brokerName || '')}" placeholder="Doo Financial Futures" maxlength="120" /></div>
+        <input id="broker-name" value="${esc(ctx.settings?.brokerName || '')}" placeholder="Nama broker partner" maxlength="120" /></div>
       <div class="field"><label>Logo Broker Partner (PNG / JPG)</label>
         <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
           <div class="broker-logo-preview" id="broker-preview">
             ${ctx.settings?.brokerLogo
               ? `<img src="${ctx.settings.brokerLogo}" alt="logo" />`
-              : `<img src="/img/partner-doo.png" alt="logo" />`}
+              : `<img src="/img/logo-mark.png" alt="logo" />`}
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <label class="btn btn-ghost btn-sm" style="cursor:pointer">
@@ -168,7 +168,7 @@ export async function renderProfile(root, ctx) {
           <button class="icon-btn" id="lm-close" style="width:32px;height:32px">${icons.close}</button>
         </div>
         <div class="field"><label>Judul Link</label>
-          <input id="lm-title" placeholder="Contoh: Registrasi Doo Futures" value="${esc(link?.title || '')}" maxlength="120" /></div>
+          <input id="lm-title" placeholder="Contoh: Registrasi Broker" value="${esc(link?.title || '')}" maxlength="120" /></div>
         <div class="field"><label>URL Registrasi</label>
           <input id="lm-url" placeholder="https://..." value="${esc(link?.url || '')}" /></div>
         <div class="field"><label>Keterangan (opsional)</label>
@@ -235,7 +235,7 @@ export async function renderProfile(root, ctx) {
 
     root.querySelector('#broker-clear').addEventListener('click', () => {
       pendingLogo = '';
-      root.querySelector('#broker-preview').innerHTML = `<img src="/img/partner-doo.png" alt="logo" />`;
+      root.querySelector('#broker-preview').innerHTML = `<img src="/img/logo-mark.png" alt="logo" />`;
     });
 
     root.querySelector('#broker-save').addEventListener('click', async () => {

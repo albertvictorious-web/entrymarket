@@ -1,14 +1,31 @@
 const TOKEN_KEY = 'em_trader_token';
 const USER_KEY = 'em_trader_user';
+const LEGACY_TOKEN_KEY = 'em_ai_token';
+const LEGACY_USER_KEY = 'em_ai_user';
+
+/* Satu sesi trader dipakai bersama situs dan aplikasi /ai. */
+function readShared(key, legacy) {
+  let v = localStorage.getItem(key);
+  if (v == null) {
+    const old = localStorage.getItem(legacy);
+    if (old != null) { localStorage.setItem(key, old); v = old; }
+  }
+  return v;
+}
 
 export const store = {
-  get token() { return localStorage.getItem(TOKEN_KEY); },
+  get token() { return readShared(TOKEN_KEY, LEGACY_TOKEN_KEY); },
   set token(v) { v ? localStorage.setItem(TOKEN_KEY, v) : localStorage.removeItem(TOKEN_KEY); },
   get user() {
-    try { return JSON.parse(localStorage.getItem(USER_KEY) || 'null'); } catch { return null; }
+    try { return JSON.parse(readShared(USER_KEY, LEGACY_USER_KEY) || 'null'); } catch { return null; }
   },
   set user(v) { v ? localStorage.setItem(USER_KEY, JSON.stringify(v)) : localStorage.removeItem(USER_KEY); },
-  clear() { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); },
+  clear() {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+    localStorage.removeItem(LEGACY_TOKEN_KEY);
+    localStorage.removeItem(LEGACY_USER_KEY);
+  },
 };
 
 async function request(path, options = {}) {

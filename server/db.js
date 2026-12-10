@@ -84,7 +84,7 @@ async function migrateTenants(database) {
     const now = new Date();
     try {
       const { insertedId } = await tenants.insertOne({
-        name: owner?.company || 'Doo Financial Futures',
+        name: owner?.company || 'Entry Market',
         slug: 'entrymarket-default',
         plan: 'Legacy',
         subscriptionStatus: 'active',

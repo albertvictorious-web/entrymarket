@@ -4,7 +4,7 @@ import { authRequired, adminOnly } from '../auth.js';
 
 const r = Router();
 
-const DEFAULTS = (tenantName = 'Doo Financial Futures') => ({
+const DEFAULTS = (tenantName = '') => ({
   brokerName: tenantName,
   brokerLogo: '',
 });

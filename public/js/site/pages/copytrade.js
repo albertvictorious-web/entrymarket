@@ -445,8 +445,8 @@ function openMasterAccount(masterId) {
     title: 'Hubungkan Akun Real MT5',
     body: `<form id="ct-account-form">
       <div class="field"><label>Login MT5</label><input name="login" required inputmode="numeric" /></div>
-      <div class="field"><label>Server</label><input name="server" required placeholder="Doo-Live" /></div>
-      <div class="field"><label>Broker</label><input name="broker" placeholder="Doo Financial" /></div>
+      <div class="field"><label>Server</label><input name="server" required placeholder="NamaServer-Live" /></div>
+      <div class="field"><label>Broker</label><input name="broker" placeholder="Nama broker" /></div>
       <div class="field"><label>Balance (USD, opsional)</label><input name="balance" type="number" min="0" step="0.01" /></div>
       <p class="hint">Hanya akun <strong>real</strong> yang diterima. Admin akan memverifikasi sebelum strategi tampil.</p>
     </form>`,

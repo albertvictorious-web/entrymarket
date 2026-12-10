@@ -76,7 +76,7 @@ export function publicUser(u) {
     phone: u.phone || '',
     avatar: u.avatar || '',
     joinedAt: u.joinedAt,
-    company: u.company || 'Doo Financial Futures',
+    company: u.company || 'Entry Market',
     active: u.active !== false,
     tenantId: u.tenantId ? String(u.tenantId) : '',
     tenantName: u.tenantName || '',

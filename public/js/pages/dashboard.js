@@ -189,8 +189,8 @@ export async function renderDashboard(root, ctx) {
             <div class="hero-eyebrow"><span class="pulse"></span> Live Dashboard · ${rangeLabel}</div>
             <h1>Halo, ${esc(d.me.name.split(' ')[0])} 👋</h1>
             <p class="hero-sub" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <img src="${ctx.settings?.logo('white') || '/img/partner-doo-white.png'}" alt="${esc(ctx.settings?.brokerName || 'Broker partner')}" style="width:auto;height:20px;max-width:90px;object-fit:contain" />
-              <span>${esc(ctx.settings?.brokerName || 'Doo Financial Futures')} · Peringkat #${d.myRank || '-'} dari ${d.totalMarketers} marketing</span>
+              <img src="${ctx.settings?.logo('white') || '/img/logo-lockup-white.png'}" alt="${esc(ctx.settings?.brokerName || 'Broker partner')}" style="width:auto;height:20px;max-width:90px;object-fit:contain" />
+              <span>${esc(ctx.settings?.brokerName || 'Broker Partner')} · Peringkat #${d.myRank || '-'} dari ${d.totalMarketers} marketing</span>
             </p>
           </div>
           <div class="seg" style="background:rgba(255,255,255,.08)">
