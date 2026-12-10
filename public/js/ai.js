@@ -136,7 +136,69 @@ export function mountAiAssistant(user) {
     fab.classList.remove('hidden');
   }
 
-  fab.addEventListener('click', open);
+  /* --- Tombol AI bisa digeser (posisi disimpan) --- */
+  const FAB_POS_KEY = 'em_ai_fab_pos';
+  const FAB_MARGIN = 8;
+  let dragged = false;
+
+  function clampFab(x, y) {
+    const w = fab.offsetWidth || 56;
+    const h = fab.offsetHeight || 56;
+    const maxX = Math.max(FAB_MARGIN, window.innerWidth - w - FAB_MARGIN);
+    const maxY = Math.max(FAB_MARGIN, window.innerHeight - h - FAB_MARGIN);
+    return { x: Math.min(Math.max(FAB_MARGIN, x), maxX), y: Math.min(Math.max(FAB_MARGIN, y), maxY) };
+  }
+
+  function placeFab(pos) {
+    if (!pos) return;
+    const c = clampFab(pos.x, pos.y);
+    fab.style.left = `${c.x}px`;
+    fab.style.top = `${c.y}px`;
+    fab.style.right = 'auto';
+    fab.style.bottom = 'auto';
+  }
+
+  try { placeFab(JSON.parse(localStorage.getItem(FAB_POS_KEY) || 'null')); } catch { /* abaikan */ }
+
+  let dragState = null;
+  fab.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    const r = fab.getBoundingClientRect();
+    dragged = false;
+    dragState = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, x0: e.clientX, y0: e.clientY, moved: false };
+    fab.setPointerCapture(e.pointerId);
+  });
+
+  fab.addEventListener('pointermove', (e) => {
+    if (!dragState || e.pointerId !== dragState.id) return;
+    if (!dragState.moved && Math.hypot(e.clientX - dragState.x0, e.clientY - dragState.y0) < 5) return;
+    dragState.moved = true;
+    e.preventDefault();
+    fab.classList.add('dragging');
+    placeFab({ x: e.clientX - dragState.dx, y: e.clientY - dragState.dy });
+  });
+
+  function endFabDrag(e) {
+    if (!dragState || e.pointerId !== dragState.id) return;
+    const moved = dragState.moved;
+    dragState = null;
+    fab.classList.remove('dragging');
+    if (moved) {
+      dragged = true;
+      try { localStorage.setItem(FAB_POS_KEY, JSON.stringify({ x: fab.offsetLeft, y: fab.offsetTop })); } catch { /* abaikan */ }
+    }
+  }
+  fab.addEventListener('pointerup', endFabDrag);
+  fab.addEventListener('pointercancel', endFabDrag);
+
+  window.addEventListener('resize', () => {
+    if (fab.style.left) placeFab({ x: fab.offsetLeft, y: fab.offsetTop });
+  });
+
+  fab.addEventListener('click', (e) => {
+    if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; return; }
+    open();
+  });
   root.querySelector('#ai-close').addEventListener('click', close);
   root.querySelector('#ai-clear').addEventListener('click', async () => {
     try {

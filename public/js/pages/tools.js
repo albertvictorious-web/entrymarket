@@ -2,6 +2,7 @@ import { api } from '../api.js';
 import { icons } from '../icons.js';
 import { toast } from '../ui.js';
 import { esc, fmtDate } from '../utils.js';
+import { marketSectionsHTML, mountMarketSections } from '../market-sections.js';
 
 /* Sesi pasar dalam UTC. DST London/NY ditangani otomatis. */
 const SESSIONS = [
@@ -12,6 +13,7 @@ const SESSIONS = [
 ];
 
 const TABS = [
+  { id: 'pasar', label: 'Pasar', icon: 'globe' },
   { id: 'harga', label: 'Harga Pasar', icon: 'chart' },
   { id: 'kalender', label: 'Kalender Ekonomi', icon: 'calendar' },
   { id: 'sesi', label: 'Jam Sesi Pasar', icon: 'clock' },
@@ -57,7 +59,8 @@ function fmtPrice(v) {
 
 export async function renderTools(root, ctx) {
   const initial = new URLSearchParams(location.hash.split('?')[1] || '').get('tab');
-  let tab = TABS.some((t) => t.id === initial) ? initial : 'harga';
+  let tab = TABS.some((t) => t.id === initial) ? initial : 'pasar';
+  let tabCleanup = null;
   let calWeek = 'thisweek';
   let calDay = null;
   let calImpact = 'all';
@@ -291,7 +294,7 @@ export async function renderTools(root, ctx) {
     });
     paintSessions(tzMode);
     const timer = setInterval(() => paintSessions(tzMode), 1000);
-    ctx.onCleanup(() => clearInterval(timer));
+    tabCleanup = () => clearInterval(timer);
   }
 
   function tzOffsetHours(mode) {
@@ -559,7 +562,11 @@ export async function renderTools(root, ctx) {
 
   /* ================= ROUTER TAB ================= */
   function paint() {
-    if (tab === 'harga') renderHarga();
+    if (tabCleanup) { tabCleanup(); tabCleanup = null; }
+    if (tab === 'pasar') {
+      body.innerHTML = marketSectionsHTML();
+      tabCleanup = mountMarketSections(body);
+    } else if (tab === 'harga') renderHarga();
     else if (tab === 'kalender') renderKalender();
     else if (tab === 'sesi') renderSesi();
     else if (tab === 'kalkulator') renderKalkulator();
@@ -577,4 +584,6 @@ export async function renderTools(root, ctx) {
   await loadQuotes();
   paint();
   warmQuotes();
+
+  ctx.onCleanup?.(() => { if (tabCleanup) tabCleanup(); });
 }
