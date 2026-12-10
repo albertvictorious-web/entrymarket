@@ -22,7 +22,11 @@ export async function renderRewards(root, ctx) {
       <div class="skeleton" style="height:260px;border-radius:20px"></div>
       <div class="skeleton" style="height:260px;border-radius:20px"></div>
     </div>
+    <div id="rw-info"></div>
     <div class="card" style="margin-bottom:18px" id="rw-md"></div>
+    <div id="rw-quarter"></div>
+    <div id="rw-gala"></div>
+    <div id="rw-terms"></div>
     <div class="card">
       <div class="card-head">
         <div>
@@ -196,12 +200,102 @@ export async function renderRewards(root, ctx) {
     });
   }
 
+  function prizeList(prizes) {
+    const pos = ['1st', '2nd', '3rd'];
+    return `<div class="rw-pos-list">${prizes.map((v, i) => `<div class="rw-pos"><span>${pos[i] || `#${i + 1}`}</span><b>${fmtIDR(v)}</b></div>`).join('')}</div>`;
+  }
+
+  function paintInfo(programs, myLevel) {
+    page.querySelector('#rw-info').innerHTML = programs.bulanan.map((g) => `
+      <div class="card rw-catalog">
+        <div class="card-head" style="flex-wrap:wrap">
+          <div>
+            <h3>${esc(g.title)}</h3>
+            <div class="hint" style="max-width:640px">${esc(g.desc)}</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span class="badge brand">Level ${esc(g.level)}</span>
+            ${g.level === myLevel ? '<span class="badge green">Level Anda</span>' : ''}
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tipe Reward</th><th>Kriteria</th><th>Hadiah</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              ${g.items.map((it) => `
+                <tr>
+                  <td><strong>${esc(it.title)}</strong><span class="rw-sub">${esc(it.type)}</span></td>
+                  <td class="rw-criteria">${esc(it.criteria)}</td>
+                  <td>${prizeList(it.prizes)}</td>
+                  <td class="rw-note">${esc(it.note)}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="rw-budget">Total budget bulanan <b>${fmtIDR(g.budget)}</b></div>
+      </div>`).join('');
+
+    page.querySelector('#rw-quarter').innerHTML = `
+      <div class="card rw-catalog">
+        <div class="card-head" style="flex-wrap:wrap">
+          <div>
+            <h3>${esc(programs.quarterly.title)}</h3>
+            <div class="hint" style="max-width:640px">${esc(programs.quarterly.desc)}</div>
+          </div>
+          <span class="badge amber">Total ${fmtIDR(programs.quarterly.total)}</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Posisi</th><th>Nama Reward</th><th>Kriteria</th><th class="num">Reward</th></tr></thead>
+            <tbody>
+              ${programs.quarterly.rows.map((row) => `
+                <tr>
+                  <td><span class="badge ${row.position === myLevel ? 'green' : 'gray'}">${esc(row.position)}</span></td>
+                  <td><strong>${esc(row.name)}</strong></td>
+                  <td class="rw-criteria">${esc(row.criteria)}</td>
+                  <td class="num" style="font-weight:800;color:var(--brand)">${fmtIDR(row.reward)}</td>
+                </tr>`).join('')}
+            </tbody>
+            <tfoot>
+              <tr><td colspan="3"><strong>Total</strong></td><td class="num"><strong>${fmtIDR(programs.quarterly.total)}</strong></td></tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>`;
+
+    const gala = programs.gala;
+    page.querySelector('#rw-gala').innerHTML = `
+      <div class="card rw-gala">
+        <div class="rw-gala-ico">${icons.plane}</div>
+        <div style="min-width:0">
+          <h3>${esc(gala.title)}</h3>
+          <p class="rw-cat-desc">${esc(gala.desc)}</p>
+          <div class="rw-gala-meta">
+            <span><b>Waktu</b>${esc(gala.when)}</span>
+            <span><b>Tempat</b>${esc(gala.place)}</span>
+            <span><b>Kuota</b>${esc(gala.quota)}</span>
+          </div>
+        </div>
+      </div>`;
+
+    page.querySelector('#rw-terms').innerHTML = `
+      <div class="card rw-terms">
+        <div class="card-head"><div><h3>Syarat &amp; Ketentuan</h3><div class="hint">Berlaku untuk seluruh program Q4 2026</div></div></div>
+        <h4>Reward Bulanan</h4>
+        <ol>${programs.terms.bulanan.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
+        <h4>MVP of the Quarter &amp; Gala Dinner</h4>
+        <ol>${programs.terms.quarterly.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
+      </div>`;
+  }
+
   async function load() {
-    const [progress, rewards] = await Promise.all([
+    const [progress, rewards, programs] = await Promise.all([
       api.get('/rewards/progress'),
       api.get('/rewards'),
+      api.get('/rewards/programs'),
     ]);
     paintProgress(progress);
+    paintInfo(programs, progress.level);
     paintRewards(rewards);
   }
 

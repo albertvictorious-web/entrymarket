@@ -98,6 +98,121 @@ export const MD_TIERS = [
   { tier: 5, nmi: 300000, lots: 2100, share: '1%', pool: 3000 },
 ];
 
+/* Skema lengkap untuk ditampilkan di halaman Reward. */
+export const BULANAN = [
+  {
+    id: 'rm',
+    level: 'RM',
+    title: 'Reward Bulanan',
+    desc: 'Reward individu untuk level RM.',
+    budget: 5500000,
+    items: [
+      {
+        title: 'Ace of Deposit',
+        type: 'NMI Teratas Bulanan',
+        criteria: 'NMI tertinggi dalam bulan berjalan dengan kriteria min. $20.000 & 100 lot (tidak termasuk Stocks).',
+        prizes: [1500000, 1000000, 750000],
+        note: 'Pemenang reward akan mendapatkan sertifikat.',
+      },
+      {
+        title: 'Trading Star',
+        type: 'Volume Trading Teratas Bulanan',
+        criteria: 'Trading volume dalam bulan berjalan dengan min. requirement 200 lot (tidak termasuk Stocks).',
+        prizes: [1000000, 750000, 500000],
+        note: 'Pemenang reward akan mendapatkan sertifikat.',
+      },
+    ],
+  },
+  {
+    id: 'bm',
+    level: 'BM',
+    title: 'Reward Performa Bulanan Team',
+    desc: 'Reward dibuat untuk membantu meningkatkan kinerja Online Sales. Berikut skema untuk BM.',
+    budget: 18000000,
+    items: [
+      {
+        title: 'Most Valuable Leader',
+        type: 'NMI Teratas Bulanan',
+        criteria: 'NMI tertinggi bulan ini dengan syarat minimal NMI $75.000 & volume trading tim 200 lot (tidak termasuk Stocks).',
+        prizes: [5000000, 4000000, 3000000],
+        note: 'Pemenang reward akan mendapatkan sertifikat.',
+      },
+      {
+        title: 'Investor Whisperer',
+        type: 'Volume Trading Teratas Bulanan',
+        criteria: 'Volume trading tertinggi bulan ini dengan syarat minimal 500 lot (tidak termasuk Stocks).',
+        prizes: [3000000, 2000000, 1000000],
+        note: 'Pemenang reward akan mendapatkan sertifikat.',
+      },
+    ],
+  },
+  {
+    id: 'sd',
+    level: 'SD',
+    title: 'Reward Performa Bulanan Team',
+    desc: 'Reward untuk masing-masing Online Sales guna meningkatkan performa kerja. Berikut skema untuk SD.',
+    budget: 34000000,
+    items: [
+      {
+        title: 'Most Valuable Leader',
+        type: 'NMI Team Teratas Bulanan',
+        criteria: 'Tim dengan NMI bulanan tertinggi dengan syarat minimum NMI $150.000 & volume transaksi tim 500 lot (tidak termasuk Stocks).',
+        prizes: [10000000, 7000000, 5000000],
+        note: 'Pemenang reward akan mendapatkan sertifikat.',
+      },
+      {
+        title: 'Investor Whisperer',
+        type: 'Volume Trading Teratas Bulanan',
+        criteria: 'Individu dengan volume transaksi bulanan tertinggi dengan syarat minimum 750 lot (tidak termasuk Stocks).',
+        prizes: [5000000, 4000000, 3000000],
+        note: 'Pemenang reward akan mendapatkan sertifikat.',
+      },
+    ],
+  },
+];
+
+export const MD_DESC = 'Performa Team Bulanan Terbaik — program reward individu untuk mendorong peningkatan performa. Berikut skema reward untuk MD.';
+
+export const QUARTERLY = {
+  title: 'MVP of the Quarter',
+  desc: 'Pada akhir kuartal, seluruh performa Sales akan dievaluasi, dan Sales dengan performa terbaik akan mendapatkan reward.',
+  rows: [
+    { position: 'RM', name: 'The Best NMI of the Quarter', criteria: 'Net Deposit tertinggi pada Q4, minimum $50.000 & volume 200 lot (tidak termasuk Stocks).', reward: 15000000 },
+    { position: 'RM', name: 'The Best Trading Volume of the Quarter', criteria: 'Volume transaksi tertinggi pada Q4, minimum 400 lot (tidak termasuk Stocks).', reward: 10000000 },
+    { position: 'BM', name: 'The Best NMI of the Quarter', criteria: 'Net Deposit tertinggi pada Q4, minimum $150.000 & volume 400 lot (tidak termasuk Stocks).', reward: 20000000 },
+    { position: 'BM', name: 'The Best Trading Volume of the Quarter', criteria: 'Volume transaksi tertinggi pada Q4, minimum 400 lot (tidak termasuk Stocks).', reward: 15000000 },
+    { position: 'SD', name: 'The Best NMI of the Quarter', criteria: 'Net Deposit tertinggi pada Q4, minimum $300.000 & volume 600 lot (tidak termasuk Stocks).', reward: 30000000 },
+    { position: 'SD', name: 'The Best Trading Volume of the Quarter', criteria: 'Volume transaksi tertinggi pada Q4, minimum 1.000 lot (tidak termasuk Stocks).', reward: 20000000 },
+    { position: 'MD', name: 'The Best NMI of the Quarter', criteria: 'Net Deposit tertinggi pada Q4, minimum $1.500.000 & volume 2.500 lot (tidak termasuk Stocks).', reward: 100000000 },
+  ],
+  total: 210000000,
+};
+
+export const GALA = {
+  title: 'Quarterly Gala Dinner',
+  desc: 'Sales dengan performa terbaik akan diundang untuk menghadiri jamuan makan malam eksklusif bersama tim manajemen.',
+  when: 'Januari 2027',
+  place: 'Masih dalam tahap peninjauan',
+  quota: 'Maksimal 50 orang',
+};
+
+export const TERMS = {
+  bulanan: [
+    'Program ini berlaku untuk periode Oktober–Desember 2026. Perhitungan reward dilakukan pada awal setiap bulan, dan pembayaran akan diproses dalam waktu 10 hari kerja setelah validasi akhir selesai.',
+    'Performa akan dihitung setiap bulan berdasarkan hasil aktual.',
+    'Setiap Sales wajib memenuhi seluruh persyaratan kualifikasi untuk menerima reward khusus ini.',
+    'Seluruh hasil akan melalui proses verifikasi internal. Aktivitas trading yang tidak wajar dapat dikecualikan dari perhitungan.',
+    'Perusahaan memiliki wewenang penuh dan keputusan akhir dalam menentukan validitas performa serta kelayakan penerimaan reward.',
+  ],
+  quarterly: [
+    'Program ini berlaku untuk periode Oktober–Desember 2026. Perhitungan reward dilakukan pada pertengahan Januari. Pemberian hadiah akan diproses dalam waktu gala dinner.',
+    'Performa akan dihitung pada Q4 berdasarkan hasil aktual.',
+    'Setiap Sales wajib memenuhi seluruh persyaratan kualifikasi untuk menerima reward khusus ini.',
+    'Seluruh hasil akan melalui proses verifikasi internal. Aktivitas trading yang tidak wajar dapat dikecualikan dari perhitungan.',
+    'Perusahaan memiliki wewenang penuh dan keputusan akhir dalam menentukan validitas performa serta kelayakan penerimaan reward.',
+  ],
+};
+
 const defFor = (role) => PROGRAMS[role] || PROGRAMS.marketing;
 
 /* Bulan berjalan menurut WIB. */
@@ -150,7 +265,16 @@ const pct = (v, target) => (target > 0 ? Math.min(100, Math.max(0, Math.round((v
 
 r.get('/programs', authRequired, (req, res) => {
   const def = defFor(req.user.role);
-  res.json({ program: PROGRAM, ...def, mdTiers: MD_TIERS });
+  res.json({
+    program: PROGRAM,
+    ...def,
+    mdTiers: MD_TIERS,
+    mdDesc: MD_DESC,
+    bulanan: BULANAN,
+    quarterly: QUARTERLY,
+    gala: GALA,
+    terms: TERMS,
+  });
 });
 
 r.get('/progress', authRequired, async (req, res) => {
