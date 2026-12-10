@@ -20,7 +20,7 @@ export const PLATFORM = {
   bank: {
     name: 'PT Sosial Grow Media Connection',
     bank: 'BCA',
-    account: '000-000-0000',
+    account: '5245132171',
     note: 'Konfirmasi transfer akan diverifikasi admin maksimal 1x24 jam.',
   },
 };
