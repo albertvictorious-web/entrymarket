@@ -6,74 +6,125 @@ import { authRequired, adminOnly } from '../auth.js';
 const r = Router();
 const oid = (v) => new ObjectId(String(v));
 
-export const CASH_TIERS = [
-  { closing: 10000, cash: 500000 },
-  { closing: 20000, cash: 1000000 },
-  { closing: 30000, cash: 1500000 },
-  { closing: 40000, cash: 2000000 },
-  { closing: 50000, cash: 2500000 },
-  { closing: 60000, cash: 3000000 },
-  { closing: 70000, cash: 3500000 },
-  { closing: 80000, cash: 4000000 },
-  { closing: 90000, cash: 4500000 },
-  { closing: 100000, cash: 5000000 },
-];
+/* ============================================================
+   Q4 2026 — KVB Year End Apex Sovereign
+   Sumber: dokumen Sales Rewards Q4 2026.
+   ============================================================ */
 
-export const TRAVEL_PROGRAMS = [
-  {
-    id: 'bali',
-    title: 'Reward Traveling Bali',
-    destination: 'Bali, Indonesia',
-    targetNmi: 25000,
-    targetLots: 250,
-    periodDays: 30,
-    cover: 'bali',
-    benefits: [
-      'Tiket pesawat pulang-pergi',
-      'Akomodasi hotel / vila selama perjalanan',
-      'Uang saku Rp 1.000.000',
+export const PROGRAM = {
+  name: 'KVB Year End Apex Sovereign',
+  tagline: 'One Team. One Target. One Final Push of 2026.',
+  period: 'Oktober – Desember 2026',
+};
+
+export const PROGRAMS = {
+  marketing: {
+    level: 'RM',
+    scope: 'individual',
+    scopeLabel: 'Reward Individu',
+    items: [
+      {
+        id: 'ace-of-deposit',
+        title: 'Ace of Deposit',
+        desc: 'NMI tertinggi dalam bulan berjalan',
+        minNmi: 20000,
+        minLots: 100,
+        prizes: [1500000, 1000000, 750000],
+      },
+      {
+        id: 'trading-star',
+        title: 'Trading Star',
+        desc: 'Volume trading tertinggi dalam bulan berjalan',
+        minNmi: 0,
+        minLots: 200,
+        prizes: [1000000, 750000, 500000],
+      },
     ],
   },
-  {
-    id: 'three-countries',
-    title: 'Reward Traveling 3 Negara',
-    destination: 'Malaysia · Singapore · Thailand',
-    targetNmi: 60000,
-    targetLots: 600,
-    periodDays: 30,
-    cover: 'three',
-    benefits: [
-      'Tiket pesawat pulang-pergi',
-      'Uang saku Rp 6.000.000',
+  admin: {
+    level: 'BM',
+    scope: 'team',
+    scopeLabel: 'Reward Performa Tim',
+    items: [
+      {
+        id: 'mvl-bm',
+        title: 'Most Valuable Leader',
+        desc: 'NMI tim tertinggi bulan ini',
+        minNmi: 75000,
+        minLots: 200,
+        prizes: [5000000, 4000000, 3000000],
+      },
+      {
+        id: 'iw-bm',
+        title: 'Investor Whisperer',
+        desc: 'Volume trading tim tertinggi bulan ini',
+        minNmi: 0,
+        minLots: 500,
+        prizes: [3000000, 2000000, 1000000],
+      },
     ],
   },
+  master: {
+    level: 'SD',
+    scope: 'team',
+    scopeLabel: 'Reward Performa Tim',
+    items: [
+      {
+        id: 'mvl-sd',
+        title: 'Most Valuable Leader',
+        desc: 'NMI tim tertinggi bulan ini',
+        minNmi: 150000,
+        minLots: 500,
+        prizes: [10000000, 7000000, 5000000],
+      },
+      {
+        id: 'iw-sd',
+        title: 'Investor Whisperer',
+        desc: 'Volume trading tim tertinggi bulan ini',
+        minNmi: 0,
+        minLots: 750,
+        prizes: [5000000, 4000000, 3000000],
+      },
+    ],
+  },
+};
+
+/* Target tingkat MD (perusahaan) — prize pool dari NMI. */
+export const MD_TIERS = [
+  { tier: 1, nmi: 1500000, lots: 10500, share: '5%', pool: 75000 },
+  { tier: 2, nmi: 1000000, lots: 7000, share: '3%', pool: 30000 },
+  { tier: 3, nmi: 750000, lots: 5250, share: '2%', pool: 15000 },
+  { tier: 4, nmi: 500000, lots: 3500, share: '1.5%', pool: 7500 },
+  { tier: 5, nmi: 300000, lots: 2100, share: '1%', pool: 3000 },
 ];
 
-r.get('/programs', authRequired, (req, res) => res.json({ cashTiers: CASH_TIERS, travel: TRAVEL_PROGRAMS }));
+const defFor = (role) => PROGRAMS[role] || PROGRAMS.marketing;
 
-r.get('/', authRequired, async (req, res) => {
-  const db = getDb();
-  const match = { tenantId: req.tenantId };
-  if (req.user.role !== 'admin') match.marketingId = req.user._id;
-  const rows = await db.collection('rewards').find(match).sort({ createdAt: -1 }).toArray();
-  const users = await db.collection('users').find({ tenantId: req.tenantId, role: 'marketing' }).toArray();
-  const byId = new Map(users.map((u) => [String(u._id), u.name]));
-  res.json(rows.map((x) => ({
-    ...x,
-    id: String(x._id),
-    marketingId: String(x.marketingId),
-    marketingName: byId.get(String(x.marketingId)) || '-',
-  })));
-});
+/* Bulan berjalan menurut WIB. */
+function currentPeriod() {
+  const now = new Date();
+  const wib = new Date(now.getTime() + 7 * 3600000);
+  const y = wib.getUTCFullYear();
+  const m = wib.getUTCMonth();
+  const start = new Date(Date.UTC(y, m, 1) - 7 * 3600000);
+  const end = new Date(Date.UTC(y, m + 1, 1) - 7 * 3600000);
+  const key = `${y}-${String(m + 1).padStart(2, '0')}`;
+  const label = start.toLocaleDateString('id-ID', { month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' });
+  return { start, end, key, label };
+}
 
-r.get('/progress', authRequired, async (req, res) => {
-  const db = getDb();
-  const marketingId = req.user.role === 'admin' && req.query.marketingId
-    ? oid(req.query.marketingId)
-    : req.user._id;
-  const since = new Date(Date.now() - 30 * 86400000);
+/* NMI & lot untuk individu (RM) atau tim (BM/SD) pada bulan berjalan. */
+async function periodStats(db, req, def) {
+  const { start, end, key } = currentPeriod();
+  const match = { date: { $gte: start, $lt: end } };
+  if (def.scope === 'team') {
+    if (req.tenantId) match.tenantId = req.tenantId;
+  } else {
+    match.tenantId = req.tenantId;
+    match.marketingId = req.user._id;
+  }
   const agg = await db.collection('nmi').aggregate([
-    { $match: { tenantId: req.tenantId, marketingId, date: { $gte: since } } },
+    { $match: match },
     {
       $group: {
         _id: null,
@@ -84,89 +135,117 @@ r.get('/progress', authRequired, async (req, res) => {
     },
   ]).toArray();
   const s = agg[0] || { marginIn: 0, marginOut: 0, lots: 0 };
-  const nmi = s.marginIn - s.marginOut;
-  const lots = Math.round(s.lots * 10) / 10;
+  return {
+    key,
+    start,
+    end,
+    nmi: Math.round((s.marginIn - s.marginOut) * 100) / 100,
+    marginIn: Math.round(s.marginIn * 100) / 100,
+    marginOut: Math.round(s.marginOut * 100) / 100,
+    lots: Math.round(s.lots * 10) / 10,
+  };
+}
 
-  /* Closing = total margin in pada periode berjalan. */
-  const closing = Math.round(s.marginIn);
-  const maxTier = CASH_TIERS[CASH_TIERS.length - 1].closing;
-  const nextTier = CASH_TIERS.find((t) => closing < t.closing) || null;
-  const cashTiers = CASH_TIERS.map((t) => ({
-    ...t,
-    progress: Math.min(100, Math.round((closing / t.closing) * 100)),
-    achieved: closing >= t.closing,
-  }));
+const pct = (v, target) => (target > 0 ? Math.min(100, Math.max(0, Math.round((v / target) * 100))) : 100);
+
+r.get('/programs', authRequired, (req, res) => {
+  const def = defFor(req.user.role);
+  res.json({ program: PROGRAM, ...def, mdTiers: MD_TIERS });
+});
+
+r.get('/progress', authRequired, async (req, res) => {
+  const db = getDb();
+  const def = defFor(req.user.role);
+  const stats = await periodStats(db, req, def);
+
+  const claims = await db.collection('rewards').find({
+    tenantId: req.tenantId,
+    marketingId: req.user._id,
+    type: 'program',
+    periodKey: stats.key,
+  }).toArray();
+  const claimedByProgram = new Map(claims.map((c) => [c.programId, c]));
+
+  const items = def.items.map((p) => {
+    const claim = claimedByProgram.get(p.id) || null;
+    return {
+      ...p,
+      nmiProgress: pct(stats.nmi, p.minNmi),
+      lotsProgress: pct(stats.lots, p.minLots),
+      eligible: stats.nmi >= p.minNmi && stats.lots >= p.minLots,
+      claim: claim ? { id: String(claim._id), status: claim.status } : null,
+    };
+  });
+
+  const achievedTier = [...MD_TIERS].reverse().find((t) => stats.nmi >= t.nmi && stats.lots >= t.lots) || null;
+  const nextTier = MD_TIERS.slice().reverse().find((t) => stats.nmi < t.nmi || stats.lots < t.lots) || null;
 
   res.json({
-    nmi,
-    lots,
-    closing,
-    closingProgress: Math.min(100, Math.round((closing / maxTier) * 100)),
+    program: PROGRAM,
+    level: def.level,
+    scope: def.scope,
+    scopeLabel: def.scopeLabel,
+    period: { key: stats.key, label: stats.start.toLocaleDateString('id-ID', { month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }) },
+    stats: { nmi: stats.nmi, marginIn: stats.marginIn, marginOut: stats.marginOut, lots: stats.lots },
+    items,
+    mdTiers: MD_TIERS,
+    achievedTier,
     nextTier,
-    cashTiers,
-    travel: TRAVEL_PROGRAMS.map((p) => ({
-      ...p,
-      nmiProgress: Math.min(100, Math.round((nmi / p.targetNmi) * 100)),
-      lotsProgress: Math.min(100, Math.round((lots / p.targetLots) * 100)),
-      achieved: nmi >= p.targetNmi && lots >= p.targetLots,
-    })),
   });
 });
 
-r.post('/', authRequired, adminOnly, async (req, res) => {
+r.get('/', authRequired, async (req, res) => {
   const db = getDb();
-  const { marketingId, type, title, closingAmount, cashValue } = req.body || {};
-  if (!marketingId || !title) return res.status(400).json({ error: 'Marketing dan judul wajib' });
-  const ownerId = oid(marketingId);
-  if (!await db.collection('users').findOne({ _id: ownerId, tenantId: req.tenantId, role: 'marketing' })) {
-    return res.status(400).json({ error: 'Marketing tujuan tidak valid' });
-  }
-  const doc = {
-    tenantId: req.tenantId,
-    marketingId: ownerId,
-    type: type || 'cash',
-    title,
-    closingAmount: Number(closingAmount) || 0,
-    cashValue: Number(cashValue) || 0,
-    status: 'available',
-    createdAt: new Date(),
-    claimedAt: null,
-  };
-  const { insertedId } = await db.collection('rewards').insertOne(doc);
-  res.status(201).json({ id: String(insertedId) });
+  const match = {};
+  if (req.tenantId) match.tenantId = req.tenantId;
+  if (!['admin', 'master'].includes(req.user.role)) match.marketingId = req.user._id;
+  const rows = await db.collection('rewards').find(match).sort({ createdAt: -1 }).toArray();
+  const users = await db.collection('users').find(req.tenantId ? { tenantId: req.tenantId } : {}).toArray();
+  const byId = new Map(users.map((u) => [String(u._id), u.name]));
+  res.json(rows.map((x) => ({
+    ...x,
+    id: String(x._id),
+    marketingId: String(x.marketingId),
+    marketingName: byId.get(String(x.marketingId)) || x.claimantName || '-',
+  })));
 });
 
-/* Marketing mengajukan claim tier yang sudah tercapai; admin memverifikasi. */
-r.post('/request', authRequired, async (req, res) => {
+/* Ajukan claim program bulanan — syarat NMI & lot harus terpenuhi. */
+r.post('/claim', authRequired, async (req, res) => {
   const db = getDb();
-  const closing = Number(req.body?.closingAmount);
-  const tier = CASH_TIERS.find((t) => t.closing === closing);
-  if (!tier) return res.status(400).json({ error: 'Tier reward tidak valid' });
+  const programId = String(req.body?.programId || '');
+  const def = defFor(req.user.role);
+  const item = def.items.find((p) => p.id === programId);
+  if (!item) return res.status(400).json({ error: 'Program reward tidak valid' });
 
-  const since = new Date(Date.now() - 30 * 86400000);
-  const agg = await db.collection('nmi').aggregate([
-    { $match: { tenantId: req.tenantId, marketingId: req.user._id, date: { $gte: since } } },
-    { $group: { _id: null, marginIn: { $sum: { $cond: [{ $eq: ['$type', 'in'] }, '$amount', 0] } } } },
-  ]).toArray();
-  const closingNow = Math.round(agg[0]?.marginIn || 0);
-  if (closingNow < tier.closing) {
-    return res.status(400).json({ error: `Closing Anda ${closingNow.toLocaleString('en-US')} belum mencapai ${closing.toLocaleString('en-US')}` });
+  const stats = await periodStats(db, req, def);
+  if (stats.nmi < item.minNmi || stats.lots < item.minLots) {
+    const need = [];
+    if (stats.nmi < item.minNmi) need.push(`NMI ${item.minNmi.toLocaleString('en-US')}`);
+    if (stats.lots < item.minLots) need.push(`${item.minLots} lot`);
+    return res.status(400).json({ error: `Syarat belum terpenuhi: minimal ${need.join(' & ')}` });
   }
 
   const existing = await db.collection('rewards').findOne({
-    tenantId: req.tenantId, marketingId: req.user._id, type: 'cash', closingAmount: tier.closing,
+    tenantId: req.tenantId,
+    marketingId: req.user._id,
+    type: 'program',
+    programId,
+    periodKey: stats.key,
   });
-  if (existing) return res.status(400).json({ error: 'Reward tier ini sudah diajukan' });
+  if (existing) return res.status(400).json({ error: 'Program ini sudah diajukan bulan ini' });
 
   const { insertedId } = await db.collection('rewards').insertOne({
     tenantId: req.tenantId,
     marketingId: req.user._id,
-    type: 'cash',
-    title: `Reward Cash Closing $${tier.closing.toLocaleString('en-US')}`,
-    closingAmount: tier.closing,
-    cashValue: tier.cash,
-    status: 'available',
-    requestedBy: 'marketing',
+    claimantName: req.user.name,
+    type: 'program',
+    programId,
+    periodKey: stats.key,
+    title: `${item.title} · ${stats.key}`,
+    cashValue: item.prizes[0],
+    status: 'pending',
+    requestedBy: req.user.role,
     createdAt: new Date(),
     claimedAt: null,
   });
@@ -177,7 +256,7 @@ r.post('/:id/claim', authRequired, async (req, res) => {
   const db = getDb();
   const reward = await db.collection('rewards').findOne({ _id: oid(req.params.id), tenantId: req.tenantId });
   if (!reward) return res.status(404).json({ error: 'Reward tidak ditemukan' });
-  if (req.user.role !== 'admin' && String(reward.marketingId) !== String(req.user._id)) {
+  if (!['admin', 'master'].includes(req.user.role) && String(reward.marketingId) !== String(req.user._id)) {
     return res.status(403).json({ error: 'Bukan reward Anda' });
   }
   if (reward.status === 'claimed') return res.status(400).json({ error: 'Reward sudah di-claim' });

@@ -45,7 +45,7 @@ const ROUTES = {
   leads: { title: 'Leads', sub: 'Pipeline prospek nasabah', icon: 'leads', render: renderLeads, group: 'Utama' },
   leaderboard: { title: 'Leaderboard', sub: 'Peringkat NMI marketing', icon: 'trophy', render: renderLeaderboard, group: 'Utama' },
   appointments: { title: 'Appointment', sub: 'Jadwal pertemuan prospek', icon: 'calendar', render: renderAppointments, group: 'Aktivitas' },
-  rewards: { title: 'Reward', sub: 'Cash & traveling reward', icon: 'gift', render: renderRewards, group: 'Aktivitas' },
+  rewards: { title: 'Reward', sub: 'Program Q4 2026 · target NMI & lot', icon: 'gift', render: renderRewards, group: 'Aktivitas' },
   announcements: { title: 'Pengumuman', sub: 'Info & berita dari admin', icon: 'megaphone', render: renderAnnouncements, group: 'Aktivitas' },
   notes: { title: 'Catatan', sub: 'Catatan pribadi & pengingat', icon: 'edit', render: renderNotes, group: 'Aktivitas' },
   tools: { title: 'Tools Trading', sub: 'Harga, kalender, sesi & berita', icon: 'tools', render: renderTools, group: 'Trading' },
