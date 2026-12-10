@@ -343,7 +343,13 @@ Menu **Copy Trade** di grup Platform/Admin:
 
 ---
 
-## 11. Keputusan yang perlu ditetapkan
+## 11. Keputusan yang sudah ditetapkan
+
+- **Pembayaran:** manual (transfer bank + verifikasi admin) untuk fase 1.
+- **Komisi platform:** 20% dari fee master.
+- **Eksekusi otomatis:** belum ditentukan (MetaApi vs bridge) — ditunda ke fase 2.
+
+## 12. Keputusan yang masih terbuka
 
 1. Model fee default & batas maksimum per model?
 2. Payment gateway: Midtrans, Xendit, atau manual dulu?

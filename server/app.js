@@ -17,6 +17,7 @@ import masterRoutes from './routes/master.js';
 import traderRoutes from './routes/traders.js';
 import publicAiRoutes from './routes/publicAi.js';
 import aiTradingRoutes, { bridge as mt5BridgeRoutes } from './routes/aiTrading.js';
+import copyTradeRoutes from './routes/copyTrade.js';
 import { publicMarket } from './routes/market.js';
 import { authRequired, tenantOnly } from './auth.js';
 import { traderRequired } from './routes/traders.js';
@@ -36,6 +37,7 @@ export function createApp() {
   app.use('/api/traders', traderRoutes);
   app.use('/api/public/market', publicMarket);
   app.use('/api/public/ai', publicAiRoutes);
+  app.use('/api/copy-trade', copyTradeRoutes);
   app.use('/api/dashboard', authRequired, tenantOnly, dashboardRoutes);
   app.use('/api/leads', authRequired, tenantOnly, leadRoutes);
   app.use('/api/appointments', authRequired, tenantOnly, appointmentRoutes);

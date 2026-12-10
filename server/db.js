@@ -38,6 +38,20 @@ async function ensureIndexes(database) {
   await database.collection('ai_settings').createIndex({ ownerId: 1 }, { unique: true });
   await database.collection('ai_bridge_orders').createIndex({ status: 1, createdAt: 1 });
   await database.collection('ai_bridge_orders').createIndex({ ownerId: 1, createdAt: -1 });
+
+  /* Copy Trade */
+  await database.collection('copy_masters').createIndex({ slug: 1 }, { unique: true });
+  await database.collection('copy_masters').createIndex({ traderId: 1 });
+  await database.collection('copy_masters').createIndex({ status: 1, 'stats.roi30d': -1 });
+  await database.collection('copy_accounts').createIndex({ masterId: 1, followerTraderId: 1 }, { unique: true });
+  await database.collection('copy_accounts').createIndex({ followerTraderId: 1, status: 1 });
+  await database.collection('copy_trades').createIndex({ masterId: 1, openedAt: -1 });
+  await database.collection('copy_orders').createIndex({ idempotencyKey: 1 }, { unique: true, sparse: true });
+  await database.collection('copy_orders').createIndex({ status: 1, createdAt: 1 });
+  await database.collection('copy_invoices').createIndex({ copyAccountId: 1, period: 1 });
+  await database.collection('copy_invoices').createIndex({ status: 1, createdAt: -1 });
+  await database.collection('copy_equity').createIndex({ masterId: 1, at: -1 });
+  await database.collection('copy_payouts').createIndex({ masterId: 1, createdAt: -1 });
   await migrateTenants(database);
 }
 

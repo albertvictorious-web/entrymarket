@@ -16,6 +16,7 @@ import { renderAdmin } from './pages/admin.js';
 import { renderProfile } from './pages/profile.js';
 import { renderNotes } from './pages/notes.js';
 import { renderMaster } from './pages/master.js';
+import { renderCopyAdmin } from './pages/copytrade.js';
 import { mountAiAssistant } from './ai.js';
 
 /** Pengaturan broker partner — diisi admin, dipakai di sidebar & profil. */
@@ -53,6 +54,7 @@ const ROUTES = {
   ebook: { title: 'Ebook', sub: 'Panduan trading gratis', icon: 'news', render: renderEbook, group: 'Trading' },
   admin: { title: 'Manajemen Marketing', sub: 'Kelola akun & akses', icon: 'users', render: renderAdmin, group: 'Admin', adminOnly: true },
   tenants: { title: 'Master Admin', sub: 'Broker, tenant & langganan', icon: 'building', render: renderMaster, group: 'Platform', masterOnly: true },
+  copytrade: { title: 'Copy Trade', sub: 'Verifikasi master & invoice', icon: 'users', render: renderCopyAdmin, group: 'Platform', adminOnly: true },
   profile: { title: 'Profil', sub: 'Keanggotaan & akun', icon: 'shield', render: renderProfile, group: 'Akun' },
 };
 

@@ -11,6 +11,7 @@ import { renderAi } from './pages/ai.js';
 import { renderRating } from './pages/rating.js';
 import { renderEbook } from './pages/ebook.js';
 import { renderLevels } from './pages/levels.js';
+import { renderCopyTrade } from './pages/copytrade.js';
 import { t, applyDocument } from './i18n.js';
 import { langButton, openLangSheet } from './lang.js';
 import { alertsButton, initAlerts } from './alerts.js';
@@ -25,6 +26,7 @@ const ROUTES = {
   rating: { title: 'Technical Rating', render: renderRating, nav: 'market', icon: 'chart' },
   ebook: { title: 'Ebook', render: renderEbook, nav: 'news', icon: 'news' },
   levels: { title: 'Support & Resistance', render: renderLevels, nav: 'market', icon: 'target' },
+  copy: { title: 'Copy Trade', render: renderCopyTrade, nav: 'copy', icon: 'user' },
 };
 
 const NAV = [
@@ -33,6 +35,7 @@ const NAV = [
   { id: 'news', label: 'Berita', icon: 'news' },
   { id: 'tools', label: 'Tools', icon: 'target' },
   { id: 'ai', label: 'AI', icon: 'sparkle' },
+  { id: 'copy', label: 'Copy Trade', icon: 'user' },
 ];
 
 const root = document.getElementById('site');
@@ -41,7 +44,8 @@ let cleanup = null;
 
 function routeFromHash() {
   const h = location.hash.replace('#/', '').split('?')[0];
-  return ROUTES[h] ? h : 'home';
+  const key = h.split('/')[0];
+  return ROUTES[key] ? h : 'home';
 }
 
 function shell() {
@@ -82,10 +86,11 @@ function paintNav(route) {
 }
 
 async function navigate(route) {
-  const def = ROUTES[route] || ROUTES.home;
+  const key = String(route).split('/')[0];
+  const def = ROUTES[key] || ROUTES.home;
   current = route;
   if (typeof cleanup === 'function') { cleanup(); cleanup = null; }
-  paintNav(route);
+  paintNav(key);
   const view = document.getElementById('view');
   view.innerHTML = '';
   view.scrollTop = 0;
