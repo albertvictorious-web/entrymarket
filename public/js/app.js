@@ -54,7 +54,7 @@ const ROUTES = {
   ebook: { title: 'Ebook', sub: 'Panduan trading gratis', icon: 'news', render: renderEbook, group: 'Trading' },
   admin: { title: 'Manajemen Marketing', sub: 'Kelola akun & akses', icon: 'users', render: renderAdmin, group: 'Admin', adminOnly: true },
   tenants: { title: 'Master Admin', sub: 'Broker, tenant & langganan', icon: 'building', render: renderMaster, group: 'Platform', masterOnly: true },
-  copytrade: { title: 'Copy Trade', sub: 'Verifikasi master & invoice', icon: 'users', render: renderCopyAdmin, group: 'Platform', adminOnly: true },
+  copytrade: { title: 'Copy Trade', sub: 'Verifikasi master & invoice', icon: 'users', render: renderCopyAdmin, group: 'Platform', masterOnly: true },
   profile: { title: 'Profil', sub: 'Keanggotaan & akun', icon: 'shield', render: renderProfile, group: 'Akun' },
 };
 
@@ -83,7 +83,7 @@ function navGroups(user) {
 function shell(user) {
   const isMaster = user.role === 'master';
   const groups = navGroups(user);
-  const mobileNav = isMaster ? ['tenants'] : MOBILE_NAV;
+  const mobileNav = isMaster ? ['tenants', 'copytrade'] : MOBILE_NAV;
   return `
     <div class="shell">
       <aside class="sidebar">

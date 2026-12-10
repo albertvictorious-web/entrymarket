@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { ObjectId } from 'mongodb';
 import { getDb } from '../db.js';
-import { authRequired } from '../auth.js';
+import { authRequired, masterOnly } from '../auth.js';
 import { traderRequired } from './traders.js';
 
 const r = Router();
@@ -376,12 +376,7 @@ r.post('/follows/:id/pay', traderRequired, async (req, res) => {
 
 /* ================= Admin ================= */
 
-function adminOnlyAny(req, res, next) {
-  if (!['admin', 'master'].includes(req.user?.role)) return res.status(403).json({ error: 'Akses khusus admin' });
-  next();
-}
-
-r.get('/admin/masters', authRequired, adminOnlyAny, async (req, res) => {
+r.get('/admin/masters', authRequired, masterOnly, async (req, res) => {
   const db = getDb();
   const status = String(req.query.status || '');
   const match = status ? { status } : {};
@@ -400,7 +395,7 @@ r.get('/admin/masters', authRequired, adminOnlyAny, async (req, res) => {
   })));
 });
 
-r.post('/admin/masters/:id/approve', authRequired, adminOnlyAny, async (req, res) => {
+r.post('/admin/masters/:id/approve', authRequired, masterOnly, async (req, res) => {
   const db = getDb();
   const m = await db.collection('copy_masters').findOne({ _id: oid(req.params.id) });
   if (!m) return res.status(404).json({ error: 'Master tidak ditemukan' });
@@ -410,7 +405,7 @@ r.post('/admin/masters/:id/approve', authRequired, adminOnlyAny, async (req, res
   res.json({ ok: true });
 });
 
-r.post('/admin/masters/:id/reject', authRequired, adminOnlyAny, async (req, res) => {
+r.post('/admin/masters/:id/reject', authRequired, masterOnly, async (req, res) => {
   const db = getDb();
   const m = await db.collection('copy_masters').findOne({ _id: oid(req.params.id) });
   if (!m) return res.status(404).json({ error: 'Master tidak ditemukan' });
@@ -420,7 +415,7 @@ r.post('/admin/masters/:id/reject', authRequired, adminOnlyAny, async (req, res)
   res.json({ ok: true });
 });
 
-r.get('/admin/invoices', authRequired, adminOnlyAny, async (req, res) => {
+r.get('/admin/invoices', authRequired, masterOnly, async (req, res) => {
   const db = getDb();
   const status = String(req.query.status || '');
   const match = status ? { status } : {};
@@ -446,7 +441,7 @@ r.get('/admin/invoices', authRequired, adminOnlyAny, async (req, res) => {
   })));
 });
 
-r.post('/admin/invoices/:id/confirm', authRequired, adminOnlyAny, async (req, res) => {
+r.post('/admin/invoices/:id/confirm', authRequired, masterOnly, async (req, res) => {
   const db = getDb();
   const inv = await db.collection('copy_invoices').findOne({ _id: oid(req.params.id) });
   if (!inv) return res.status(404).json({ error: 'Invoice tidak ditemukan' });
@@ -459,7 +454,7 @@ r.post('/admin/invoices/:id/confirm', authRequired, adminOnlyAny, async (req, re
   res.json({ ok: true });
 });
 
-r.post('/admin/invoices/:id/reject', authRequired, adminOnlyAny, async (req, res) => {
+r.post('/admin/invoices/:id/reject', authRequired, masterOnly, async (req, res) => {
   const db = getDb();
   await db.collection('copy_invoices').updateOne({ _id: oid(req.params.id) }, {
     $set: { status: 'rejected', note: String(req.body?.reason || '').slice(0, 200) },

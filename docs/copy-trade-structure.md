@@ -213,7 +213,9 @@ Prefix: `/api/copy-trade`. Auth trader memakai token `traders` (sudah ada); admi
 | GET | `/executor/orders` | token per-akun | Ambil order follower (jika bridge) |
 | POST | `/executor/orders/:id/result` | token per-akun | Hasil eksekusi |
 
-### 4.4 Admin
+### 4.4 Master Admin (platform)
+Kontrol copy trade hanya untuk role **master** (Master Admin), bukan admin tenant.
+
 | Method | Path | Fungsi |
 |---|---|---|
 | GET | `/admin/masters?status=pending` | Verifikasi master |
@@ -303,8 +305,8 @@ Perlindungan follower: max lot, stop-out %, batas loss harian, pause manual.
 
 Menu kategori di beranda: tile **Copy Trade** → `#/copy` (sudah ada di data kategori, tinggal arahkan).
 
-### Dashboard internal (admin)
-Menu **Copy Trade** di grup Platform/Admin:
+### Dashboard internal (Master Admin)
+Menu **Copy Trade** di grup Platform — hanya muncul untuk role `master`:
 - Master pending (approve/reject + cek akun real)
 - Semua master + performa
 - Invoice & payout
@@ -348,6 +350,7 @@ Menu **Copy Trade** di grup Platform/Admin:
 - **Pembayaran:** manual (transfer bank + verifikasi admin) untuk fase 1.
 - **Komisi platform:** 20% dari fee master.
 - **Eksekusi otomatis:** belum ditentukan (MetaApi vs bridge) — ditunda ke fase 2.
+- **Kontrol copy trade:** hanya Master Admin (role `master`), bukan admin tenant.
 
 ## 12. Keputusan yang masih terbuka
 
