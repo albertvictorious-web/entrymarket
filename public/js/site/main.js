@@ -63,7 +63,6 @@ const NAV = [
   { id: 'news', label: 'Berita', icon: 'news' },
   { id: 'tools', label: 'Tools', icon: 'target' },
   { id: 'ai', label: 'AI', icon: 'sparkle' },
-  { id: 'copy', label: 'Copy Trade', icon: 'user' },
 ];
 
 const root = document.getElementById('site');

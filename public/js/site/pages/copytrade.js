@@ -109,52 +109,17 @@ export async function renderCopyTrade(view, ctx) {
   view.innerHTML = `<div class="page">
     <div class="page-head">
       <h1>Copy Trade</h1>
-      <p>Ikuti strategi trader profesional, atau publikasikan akun real Anda dan tentukan biaya sendiri.</p>
+      <p>Daftar master copy trade. Klik Follow Trade untuk mengikuti strategi.</p>
     </div>
-    <div class="ct-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-      <button class="btn btn-primary btn-sm" id="ct-become">${icons.plus} Jadi Master</button>
-      ${store.token
-        ? `<span class="badge green">Masuk sebagai ${esc(store.user?.name || 'Trader')}</span>`
-        : `<button class="btn btn-glass btn-sm" id="ct-login-btn">${icons.user} Masuk / Daftar</button>`}
-    </div>
-    <div class="seg-tabs" id="ct-tabs">
-      <button class="seg-tab active" data-tab="explore">Master</button>
-      <button class="seg-tab" data-tab="follows">Copy Saya</button>
-      <button class="seg-tab" data-tab="master">Master Saya</button>
-    </div>
-    <div id="ct-body">${skeleton(200)}</div>
+    <div id="ct-body"><div class="skeleton" style="height:220px"></div></div>
   </div>`;
 
-  const page = view.querySelector('.page');
-  let tab = 'explore';
-
-  view.querySelector('#ct-login-btn')?.addEventListener('click', openLogin);
-  view.querySelector('#ct-become').addEventListener('click', () => {
-    if (!requireLogin(ctx)) return;
-    openBecomeMaster();
-  });
-
-  view.querySelectorAll('#ct-tabs .seg-tab').forEach((b) => {
-    b.addEventListener('click', () => {
-      tab = b.dataset.tab;
-      view.querySelectorAll('#ct-tabs .seg-tab').forEach((x) => x.classList.toggle('active', x === b));
-      paint();
-    });
-  });
-
-  async function paint() {
-    const body = view.querySelector('#ct-body');
-    body.innerHTML = skeleton(200);
-    try {
-      if (tab === 'explore') await paintExplore(body, ctx);
-      else if (tab === 'follows') await paintFollows(body, ctx);
-      else await paintMyMaster(body, ctx);
-    } catch (e) {
-      body.innerHTML = `<div class="empty">${esc(e.message)}</div>`;
-    }
+  const body = view.querySelector('#ct-body');
+  try {
+    await paintExplore(body, ctx);
+  } catch (e) {
+    body.innerHTML = `<div class="empty">${esc(e.message)}</div>`;
   }
-
-  await paint();
   return () => {};
 }
 
@@ -184,116 +149,6 @@ async function paintExplore(body, ctx) {
       const m = masters.find((x) => x.id === b.dataset.follow);
       if (m) openFollow(m, ctx);
     });
-  });
-}
-
-async function paintFollows(body) {
-  if (!store.token) {
-    body.innerHTML = `<div class="empty">Masuk untuk melihat langganan copy trade Anda.</div>`;
-    return;
-  }
-  const rows = await api.get('/copy-trade/mine/follows');
-  if (!rows.length) {
-    body.innerHTML = `<div class="empty">Belum mengikuti master. Pilih master di tab Master.</div>`;
-    return;
-  }
-  body.innerHTML = `<div class="ct-follows">
-    ${rows.map((f) => `
-      <div class="ct-follow">
-        <div class="ct-name"><strong>${esc(f.master?.name || '-')}</strong><span>${STATUS_LABEL[f.status] || f.status}</span></div>
-        <div class="ct-follow-meta">
-          <span>Mode ${esc(f.mode)}</span>
-          <span>Ratio ${f.ratio}</span>
-          <span>Fee ${feeText(f.master?.fee)}</span>
-        </div>
-        ${f.invoice ? `<div class="ct-invoice">
-          <div><strong>${esc(f.invoice.number)}</strong><span>${fmtIDR(f.invoice.amount)} · ${STATUS_LABEL[f.invoice.status] || f.invoice.status}</span></div>
-          ${f.invoice.status === 'pending' ? `<button class="btn btn-sm btn-primary" data-pay="${esc(f.id)}">Saya sudah transfer</button>` : ''}
-        </div>` : ''}
-        <div class="ct-follow-actions">
-          <button class="btn btn-sm btn-glass" data-toggle="${esc(f.id)}" data-status="${f.status}">${f.status === 'paused' ? 'Lanjutkan' : 'Jeda'}</button>
-          <button class="btn btn-sm btn-ghost" data-cancel="${esc(f.id)}">Berhenti</button>
-        </div>
-      </div>`).join('')}
-  </div>`;
-
-  body.querySelectorAll('[data-pay]').forEach((b) => {
-    b.addEventListener('click', () => confirmTransfer(b.dataset.pay));
-  });
-  body.querySelectorAll('[data-toggle]').forEach((b) => {
-    b.addEventListener('click', async () => {
-      try {
-        await api.patch(`/copy-trade/follows/${b.dataset.toggle}`, { status: b.dataset.status === 'paused' ? 'active' : 'paused' });
-        toast('Status diperbarui');
-        b.closest('.ct-follows')?.replaceChildren();
-        location.reload();
-      } catch (e) { toast(e.message, 'error'); }
-    });
-  });
-  body.querySelectorAll('[data-cancel]').forEach((b) => {
-    b.addEventListener('click', async () => {
-      try {
-        await api.delete(`/copy-trade/follows/${b.dataset.cancel}`);
-        toast('Langganan dihentikan');
-        location.reload();
-      } catch (e) { toast(e.message, 'error'); }
-    });
-  });
-}
-
-function confirmTransfer(followId) {
-  openSheet({
-    title: 'Konfirmasi Transfer',
-    body: `<p class="hint">Masukkan catatan/referensi transfer (nama pengirim atau no. referensi) agar admin mudah memverifikasi.</p>
-      <div class="field"><label>Catatan transfer</label><input id="ct-transfer-note" placeholder="Contoh: BCA 10 Des 2026, a.n. Budi" /></div>`,
-    footer: `<button class="btn btn-ghost" data-close>Batal</button><button class="btn btn-primary" data-submit>Kirim Konfirmasi</button>`,
-    onMount: (sheet, close) => {
-      sheet.querySelector('[data-submit]').addEventListener('click', async () => {
-        try {
-          await api.post(`/copy-trade/follows/${followId}/pay`, { note: sheet.querySelector('#ct-transfer-note').value });
-          toast('Konfirmasi terkirim, menunggu verifikasi admin', 'success');
-          close();
-          location.reload();
-        } catch (e) { toast(e.message, 'error'); }
-      });
-    },
-  });
-}
-
-async function paintMyMaster(body, ctx) {
-  if (!store.token) {
-    body.innerHTML = `<div class="empty">Masuk untuk mengelola strategi master Anda.</div>`;
-    return;
-  }
-  const data = await api.get('/copy-trade/mine/master');
-  const m = data.master;
-  if (!m) {
-    body.innerHTML = `<div class="empty">Anda belum mendaftarkan strategi. <button class="link-more" data-become>Jadi Master</button></div>`;
-    body.querySelector('[data-become]').addEventListener('click', () => openBecomeMaster());
-    return;
-  }
-  body.innerHTML = `<div class="card ct-master">
-    <div class="card-head">
-      <div><h3>${esc(m.name)}</h3><span class="badge ${m.status === 'active' ? 'green' : m.status === 'pending' ? 'amber' : 'gray'}">${m.status}</span></div>
-    </div>
-    <p class="hint">${esc(m.description || 'Tanpa deskripsi')}</p>
-    <div class="ct-stats" style="margin:12px 0">
-      <div><span>Followers</span><b>${m.stats.followers}</b></div>
-      <div><span>ROI 30d</span><b>${pct(m.stats.roi30d)}</b></div>
-      <div><span>Fee</span><b>${feeText(m.fee)}</b></div>
-    </div>
-    <div class="ct-follow-actions">
-      ${m.status === 'active' ? '<button class="btn btn-sm btn-glass" data-pause>Jeda strategi</button>' : ''}
-      ${m.status === 'draft' ? '<button class="btn btn-sm btn-primary" data-publish>Ajukan verifikasi</button>' : ''}
-    </div>
-    <p class="hint" style="margin-top:10px">Status: ${m.status === 'pending' ? 'menunggu verifikasi admin' : m.status === 'active' ? 'tampil di daftar master' : 'belum aktif'}.</p>
-  </div>`;
-
-  body.querySelector('[data-pause]')?.addEventListener('click', async () => {
-    try { await api.post(`/copy-trade/masters/${m.id}/pause`, {}); toast('Strategi dijeda'); location.reload(); } catch (e) { toast(e.message, 'error'); }
-  });
-  body.querySelector('[data-publish]')?.addEventListener('click', async () => {
-    try { await api.post(`/copy-trade/masters/${m.id}/publish`, {}); toast('Diajukan untuk verifikasi'); location.reload(); } catch (e) { toast(e.message, 'error'); }
   });
 }
 

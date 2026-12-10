@@ -2793,3 +2793,13 @@ html[dir="rtl"] .pill { direction: rtl; }
 .chart-price span { font-size: 12px; font-weight: 700; }
 .chart-card { height: 68vh; min-height: 420px; padding: 0; overflow: hidden; }
 .chart-card #tv-chart, .chart-card .tradingview-widget-container { height: 100% !important; }
+
+/* Banner Copy Trade di Tools */
+.tools-banner { display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; padding: 14px; margin-bottom: 14px; border-radius: var(--r); border: 1px solid var(--line); background: linear-gradient(120deg, rgba(152, 39, 136, 0.22), var(--ink-2)); color: var(--text); }
+.tools-banner:active { background: var(--ink-3); }
+.tb-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--brand-soft); color: #e879d9; flex: none; }
+.tb-ico svg { width: 18px; height: 18px; }
+.tb-txt { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.tb-txt strong { font-size: 13.5px; }
+.tb-txt span { font-size: 11px; color: var(--text-3); }
+.tb-arrow { width: 16px; height: 16px; color: var(--text-3); flex: none; }

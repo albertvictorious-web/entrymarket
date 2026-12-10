@@ -3,12 +3,18 @@ import { icons } from '../icons.js';
 import { esc } from '../utils.js';
 import { t, i18n } from '../i18n.js';
 
-export async function renderTools(view) {
+export async function renderTools(view, ctx) {
   view.innerHTML = `<div class="page">
     <div class="page-head">
       <h1>${t('Tools Trader')}</h1>
       <p>${t('Jam sesi pasar dan kalkulator profit.')}</p>
     </div>
+
+    <button class="tools-banner" id="tools-copy">
+      <span class="tb-ico">${icons.user}</span>
+      <span class="tb-txt"><strong>${t('Copy Trade')}</strong><span>${t('Ikuti strategi trader profesional')}</span></span>
+      <span class="tb-arrow">${icons.chevronRight}</span>
+    </button>
 
     <div class="seg-tabs" id="tool-tabs">
       <button class="seg-tab active" data-tab="sesi">${t('Jam Sesi')}</button>
@@ -19,6 +25,7 @@ export async function renderTools(view) {
   </div>`;
 
   const body = view.querySelector('#tool-body');
+  view.querySelector('#tools-copy').addEventListener('click', () => ctx?.navigate?.('copy'));
   let tab = 'sesi';
   let timer = null;
 
