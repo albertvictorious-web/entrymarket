@@ -10,6 +10,8 @@ import { renderAppointments } from './pages/appointments.js';
 import { renderRewards } from './pages/rewards.js';
 import { renderAnnouncements } from './pages/announcements.js';
 import { renderTools } from './pages/tools.js';
+import { renderMarket } from './pages/market.js';
+import { renderEbook } from './pages/ebook.js';
 import { renderAdmin } from './pages/admin.js';
 import { renderProfile } from './pages/profile.js';
 import { renderNotes } from './pages/notes.js';
@@ -47,6 +49,8 @@ const ROUTES = {
   announcements: { title: 'Pengumuman', sub: 'Info & berita dari admin', icon: 'megaphone', render: renderAnnouncements, group: 'Aktivitas' },
   notes: { title: 'Catatan', sub: 'Catatan pribadi & pengingat', icon: 'edit', render: renderNotes, group: 'Aktivitas' },
   tools: { title: 'Tools Trading', sub: 'Harga, kalender, sesi & berita', icon: 'tools', render: renderTools, group: 'Trading' },
+  market: { title: 'Pasar & Analisa', sub: 'Harga, analisa, rating & level kunci', icon: 'chart', render: renderMarket, group: 'Trading' },
+  ebook: { title: 'Ebook', sub: 'Panduan trading gratis', icon: 'news', render: renderEbook, group: 'Trading' },
   admin: { title: 'Manajemen Marketing', sub: 'Kelola akun & akses', icon: 'users', render: renderAdmin, group: 'Admin', adminOnly: true },
   tenants: { title: 'Master Admin', sub: 'Broker, tenant & langganan', icon: 'building', render: renderMaster, group: 'Platform', masterOnly: true },
   profile: { title: 'Profil', sub: 'Keanggotaan & akun', icon: 'shield', render: renderProfile, group: 'Akun' },
@@ -149,7 +153,11 @@ async function navigate(key) {
   if (user.role === 'master' && !ROUTES[key].masterOnly) key = 'tenants';
   if (ROUTES[key].masterOnly && user.role !== 'master') key = 'dashboard';
   currentRoute = key;
-  if (location.hash !== `#/${key}`) history.replaceState(null, '', `#/${key}`);
+  const raw = location.hash.replace('#/', '');
+  const [hashKey, hashQs] = raw.split('?');
+  const qs = hashKey === key ? hashQs : null;
+  const target = `#/${key}${qs ? `?${qs}` : ''}`;
+  if (location.hash !== target) history.replaceState(null, '', target);
 
   document.querySelectorAll('[data-route]').forEach((el) => {
     el.classList.toggle('active', el.dataset.route === key);

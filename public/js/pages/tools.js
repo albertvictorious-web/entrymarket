@@ -56,7 +56,8 @@ function fmtPrice(v) {
 }
 
 export async function renderTools(root, ctx) {
-  let tab = 'harga';
+  const initial = new URLSearchParams(location.hash.split('?')[1] || '').get('tab');
+  let tab = TABS.some((t) => t.id === initial) ? initial : 'harga';
   let calWeek = 'thisweek';
   let calDay = null;
   let calImpact = 'all';

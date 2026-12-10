@@ -14,10 +14,10 @@ const RANGES = [
 
 /* Menu kategori — disamakan dengan situs publik, tanpa Copy Trade. */
 const CATEGORIES = [
-  { label: 'Signal', desc: 'Sinyal harian multi-timeframe', icon: 'sparkle', href: '/site#/market' },
-  { label: 'Technical Rating', desc: 'Ringkasan bias teknikal', icon: 'chart', href: '/site#/rating' },
-  { label: 'Ebook', desc: 'Panduan trading gratis', icon: 'news', href: '/site#/ebook' },
-  { label: 'Support & Resistance', desc: 'Level kunci per simbol', icon: 'target', href: '/site#/levels' },
+  { label: 'Signal', desc: 'Sinyal harian multi-timeframe', icon: 'sparkle', href: '#/market?tab=analisa' },
+  { label: 'Technical Rating', desc: 'Ringkasan bias teknikal', icon: 'chart', href: '#/market?tab=rating' },
+  { label: 'Ebook', desc: 'Panduan trading gratis', icon: 'news', href: '#/ebook' },
+  { label: 'Support & Resistance', desc: 'Level kunci per simbol', icon: 'target', href: '#/market?tab=levels' },
 ];
 
 const IMPACT_CLS = { High: 'red', Medium: 'amber', Low: 'gray', Holiday: 'blue' };
@@ -93,7 +93,7 @@ export async function renderDashboard(root, ctx) {
       const items = sig.status === 'fulfilled' ? (sig.value.items || []).slice(0, 5) : [];
       sigBox.innerHTML = items.length ? items.map((a) => {
         const m = SIGNAL_META[a.signal] || SIGNAL_META.neutral;
-        return `<a class="dash-row dash-link" href="/site#/market" target="_blank" rel="noopener">
+        return `<a class="dash-row dash-link" href="#/market?tab=analisa">
           <div class="dr-main">
             <strong>${esc(a.symbol)} <span class="badge ${m.cls}" style="margin-left:4px">${m.label}</span></strong>
             <span>${esc(a.title)}</span>
@@ -362,11 +362,11 @@ export async function renderDashboard(root, ctx) {
           <h3>Kategori</h3>
           <div class="hint">Insight & tools trading untuk sales</div>
         </div>
-        <a class="btn btn-sm btn-ghost" href="/site" target="_blank" rel="noopener">Buka Situs</a>
+        <a class="btn btn-sm btn-ghost" href="#/tools" >Buka Tools</a>
       </div>
       <div class="dash-cats">
         ${CATEGORIES.map((c) => `
-          <a class="dash-cat" href="${c.href}" target="_blank" rel="noopener">
+          <a class="dash-cat" href="${c.href}">
             <span class="ico">${icons[c.icon] || icons.chart}</span>
             <span class="txt"><strong>${c.label}</strong><span>${c.desc}</span></span>
           </a>`).join('')}
@@ -379,21 +379,21 @@ export async function renderDashboard(root, ctx) {
       <div class="card">
         <div class="card-head">
           <div><h3>Agenda Ekonomi</h3><div class="hint">High impact · WIB</div></div>
-          <a class="btn btn-sm btn-ghost" href="/site#/calendar" target="_blank" rel="noopener">Semua</a>
+          <a class="btn btn-sm btn-ghost" href="#/tools?tab=kalender">Semua</a>
         </div>
         <div id="dash-agenda-body"><div class="skeleton" style="height:110px"></div></div>
       </div>
       <div class="card">
         <div class="card-head">
           <div><h3>Analisa</h3><div class="hint">Signal KVB Analyst</div></div>
-          <a class="btn btn-sm btn-ghost" href="/site#/market" target="_blank" rel="noopener">Semua</a>
+          <a class="btn btn-sm btn-ghost" href="#/market?tab=analisa">Semua</a>
         </div>
         <div id="dash-analysis-body"><div class="skeleton" style="height:110px"></div></div>
       </div>
       <div class="card">
         <div class="card-head">
           <div><h3>Berita Pasar</h3><div class="hint">Sumber global & lokal</div></div>
-          <a class="btn btn-sm btn-ghost" href="/site#/news" target="_blank" rel="noopener">Semua</a>
+          <a class="btn btn-sm btn-ghost" href="#/tools?tab=berita">Semua</a>
         </div>
         <div id="dash-news-body"><div class="skeleton" style="height:110px"></div></div>
       </div>
@@ -407,7 +407,10 @@ export async function renderDashboard(root, ctx) {
           <h3>Harga Pasar</h3>
           <div class="hint">Realtime via Twelve Data</div>
         </div>
-        <span class="chip" style="font-size:11px"><span class="live-dot"></span> Live</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="chip" style="font-size:11px"><span class="live-dot"></span> Live</span>
+          <a class="btn btn-sm btn-ghost" href="#/market?tab=harga">Semua</a>
+        </div>
       </div>
       <div class="ticker">
         ${quotes.map((q) => `
