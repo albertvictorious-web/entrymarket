@@ -12,6 +12,7 @@ import { renderRating } from './pages/rating.js';
 import { renderEbook } from './pages/ebook.js';
 import { renderLevels } from './pages/levels.js';
 import { renderCopyTrade } from './pages/copytrade.js';
+import { renderChart } from './pages/chart.js';
 import { t, applyDocument } from './i18n.js';
 import { langButton, openLangSheet } from './lang.js';
 import { alertsButton, initAlerts } from './alerts.js';
@@ -53,6 +54,7 @@ const ROUTES = {
   ebook: { title: 'Ebook', render: renderEbook, nav: 'news', icon: 'news' },
   levels: { title: 'Support & Resistance', render: renderLevels, nav: 'market', icon: 'target' },
   copy: { title: 'Copy Trade', render: renderCopyTrade, nav: 'copy', icon: 'user' },
+  chart: { title: 'Chart', render: renderChart, nav: 'market', icon: 'chart' },
 };
 
 const NAV = [
@@ -116,6 +118,7 @@ async function navigate(route) {
   const key = String(route).split('/')[0];
   const def = ROUTES[key] || ROUTES.home;
   current = route;
+  if (location.hash !== `#/${route}`) history.replaceState(null, '', `#/${route}`);
   if (typeof cleanup === 'function') { cleanup(); cleanup = null; }
   paintNav(key);
   const view = document.getElementById('view');

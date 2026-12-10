@@ -1,6 +1,7 @@
 import { api } from '../api.js';
 import { icons } from '../icons.js';
 import { openModal } from '../ui.js';
+import { mountTradingViewChart } from '../tv-chart.js';
 import { esc, timeAgo } from '../utils.js';
 
 const TABS = [
@@ -228,6 +229,15 @@ export async function renderMarket(root, ctx) {
     }
   }
 
+  function openChart(q) {
+    openModal({
+      title: `${q.short} · ${q.label || 'Chart'}`,
+      size: '900px',
+      body: `<div id="mk-chart" style="height:62vh;min-height:380px;border-radius:12px;overflow:hidden"></div>`,
+      onMount: (modal) => mountTradingViewChart(modal.querySelector('#mk-chart'), q.chart || q.short, { interval: '60' }),
+    });
+  }
+
   /* ================= HARGA PASAR ================= */
   function paintHarga(data) {
     const quotes = data.quotes || [];
@@ -242,7 +252,7 @@ export async function renderMarket(root, ctx) {
         return `<div class="qgroup-label">${g.label}</div>
           <div class="grid grid-3" style="margin-bottom:16px">
             ${list.map((q) => `
-              <div class="qcard">
+              <div class="qcard" data-chart="${esc(q.short)}">
                 <div class="qcard-top">
                   <span class="qcard-sym">${esc(q.short)}</span>
                   <span class="live-dot" style="opacity:${q.isOpen ? 1 : 0.25}"></span>
@@ -256,7 +266,14 @@ export async function renderMarket(root, ctx) {
               </div>`).join('')}
           </div>`;
       }).join('') || '<div class="empty">Harga belum tersedia</div>'}
-      <div class="source-note">Harga indikatif dari Twelve Data · bukan harga eksekusi broker</div>`;
+      <div class="source-note">Harga indikatif · klik simbol untuk membuka chart analisa</div>`;
+
+    body.querySelectorAll('[data-chart]').forEach((card) => {
+      card.addEventListener('click', () => {
+        const item = quotes.find((x) => x.short === card.dataset.chart);
+        if (item) openChart(item);
+      });
+    });
 
     body.querySelector('#mk-refresh')?.addEventListener('click', async () => {
       cache.harga = null;

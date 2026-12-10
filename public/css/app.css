@@ -2930,3 +2930,6 @@ tbody tr:hover td .cell-user span { color: var(--text-3); }
 .rw-terms ol { margin: 0 0 6px; padding-left: 20px; }
 .rw-terms li { font-size: 12.5px; line-height: 1.65; color: var(--text-2); margin-bottom: 8px; }
 .rw-terms h4 { margin: 16px 0 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-3); }
+
+/* Kartu harga bisa diklik untuk chart */
+.qcard { cursor: pointer; }

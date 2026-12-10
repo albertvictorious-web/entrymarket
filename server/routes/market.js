@@ -8,15 +8,17 @@ const KEY = process.env.TWELVE_DATA_KEY || '9e4cd33d14b24055ab8dea3a8a94060c';
 const BASE = 'https://api.twelvedata.com';
 
 export const SYMBOLS = [
-  { symbol: 'XAU/USD', label: 'Gold', short: 'XAUUSD', group: 'commodity' },
-  { symbol: 'EUR/USD', label: 'Euro', short: 'EURUSD', group: 'forex' },
-  { symbol: 'GBP/USD', label: 'Pound Sterling', short: 'GBPUSD', group: 'forex' },
-  { symbol: 'USD/JPY', label: 'US Dollar / Yen', short: 'USDJPY', group: 'forex' },
-  { symbol: 'AUD/USD', label: 'Aussie Dollar', short: 'AUDUSD', group: 'forex' },
-  { symbol: 'USD/CHF', label: 'Swiss Franc', short: 'USDCHF', group: 'forex' },
-  { symbol: 'USD/CAD', label: 'Canadian Dollar', short: 'USDCAD', group: 'forex' },
-  { symbol: 'NZD/USD', label: 'Kiwi Dollar', short: 'NZDUSD', group: 'forex' },
-  { symbol: 'BTC/USD', label: 'Bitcoin', short: 'BTCUSD', group: 'crypto' },
+  { symbol: 'XAU/USD', label: 'Gold / US Dollar', short: 'XAUUSD', group: 'commodity', chart: 'FX_IDC:XAUUSD' },
+  { symbol: 'XAG/USD', label: 'Silver / US Dollar', short: 'XAGUSD', group: 'commodity', chart: 'TVC:SILVER' },
+  { symbol: 'WTI', label: 'Crude Oil WTI', short: 'WTI', group: 'commodity', chart: 'FX:USOIL' },
+  { symbol: 'EUR/USD', label: 'Euro / US Dollar', short: 'EURUSD', group: 'forex', chart: 'FX:EURUSD' },
+  { symbol: 'GBP/USD', label: 'Pound / US Dollar', short: 'GBPUSD', group: 'forex', chart: 'FX:GBPUSD' },
+  { symbol: 'AUD/USD', label: 'Aussie / US Dollar', short: 'AUDUSD', group: 'forex', chart: 'FX:AUDUSD' },
+  { symbol: 'NZD/USD', label: 'Kiwi / US Dollar', short: 'NZDUSD', group: 'forex', chart: 'FX:NZDUSD' },
+  { symbol: 'USD/JPY', label: 'US Dollar / Yen', short: 'USDJPY', group: 'forex', chart: 'FX:USDJPY' },
+  { symbol: 'USD/CAD', label: 'US Dollar / Canadian', short: 'USDCAD', group: 'forex', chart: 'FX:USDCAD' },
+  { symbol: 'USD/CHF', label: 'US Dollar / Franc', short: 'USDCHF', group: 'forex', chart: 'FX:USDCHF' },
+  { symbol: 'GBP/JPY', label: 'Pound / Yen', short: 'GBPJPY', group: 'forex', chart: 'FX:GBPJPY' },
 ];
 
 const cache = new Map();
@@ -722,11 +724,11 @@ const TR_SYMBOLS = [
   { ticker: 'FX:USDCAD', short: 'USDCAD', label: 'US Dollar / Canadian', group: 'forex', digits: 4 },
   { ticker: 'FX:USDCHF', short: 'USDCHF', label: 'US Dollar / Franc', group: 'forex', digits: 4 },
   { ticker: 'FX:NZDUSD', short: 'NZDUSD', label: 'Kiwi / US Dollar', group: 'forex', digits: 4 },
+  { ticker: 'FX:GBPJPY', short: 'GBPJPY', label: 'Pound / Yen', group: 'forex', digits: 3 },
   { ticker: 'FX_IDC:XAUUSD', short: 'XAUUSD', label: 'Gold Spot', group: 'commodity', digits: 2 },
   { ticker: 'TVC:SILVER', short: 'XAGUSD', label: 'Silver Spot', group: 'commodity', digits: 3 },
-  { ticker: 'FX:USOIL', short: 'USOIL', label: 'Crude Oil WTI', group: 'commodity', digits: 2 },
+  { ticker: 'FX:USOIL', short: 'WTI', label: 'Crude Oil WTI', group: 'commodity', digits: 2 },
   { ticker: 'FX:UKOIL', short: 'UKOIL', label: 'Brent Oil', group: 'commodity', digits: 2 },
-  { ticker: 'BINANCE:BTCUSDT', short: 'BTCUSD', label: 'Bitcoin', group: 'crypto', digits: 2 },
 ];
 
 /* Timeframe ringkas: label tampilan → kunci kolom. */

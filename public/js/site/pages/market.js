@@ -14,7 +14,7 @@ const SIGNAL = {
 
 const TREND_LABEL = { uptrend: 'Uptrend', downtrend: 'Downtrend', sideways: 'Sideways' };
 
-export async function renderMarket(view) {
+export async function renderMarket(view, ctx) {
   view.innerHTML = `<div class="page">
     <div class="page-head">
       <h1>${t('Pasar')}</h1>
@@ -63,7 +63,7 @@ export async function renderMarket(view) {
           <div class="card quote-list">
             ${list.map((q) => {
               const up = q.percent >= 0;
-              return `<div class="quote-row" data-tick="${esc(q.short)}">
+              return `<button class="quote-row" data-tick="${esc(q.short)}" data-open="${esc(q.short)}">
                 <div class="qr-left">
                   <strong>${esc(q.short)}</strong>
                   <span>${esc(q.label)}</span>
@@ -72,11 +72,15 @@ export async function renderMarket(view) {
                   <strong data-price>${fmtPrice(q.price)}</strong>
                   <span class="${up ? 'up' : 'down'}" data-chg>${up ? '+' : ''}${q.percent.toFixed(2)}%</span>
                 </div>
-              </div>`;
+              </button>`;
             }).join('')}
           </div>
         </section>`;
-      }).join('') + `<div class="source-note">${t('Sumber: Twelve Data · diperbarui otomatis')}</div>`;
+      }).join('') + `<div class="source-note">${t('Harga indikatif · klik simbol untuk membuka chart')}</div>`;
+
+      body.querySelectorAll('[data-open]').forEach((row) => {
+        row.addEventListener('click', () => ctx?.navigate?.(`chart/${row.dataset.open}`));
+      });
 
       startLive();
       if (typeof offLive === 'function') offLive();

@@ -229,7 +229,7 @@ async function loadTicker(view) {
     const top = quotes.slice(0, 6);
     box.innerHTML = top.map((q) => {
       const up = q.percent >= 0;
-      return `<a class="ticker-card" href="#/market" data-tick="${esc(q.short)}">
+      return `<a class="ticker-card" href="#/chart/${esc(q.short)}" data-tick="${esc(q.short)}">
         <span class="tc-sym">${esc(q.short)}</span>
         <span class="tc-price" data-price>${fmtPrice(q.price)}</span>
         <span class="tc-chg ${up ? 'up' : 'down'}" data-chg>${up ? '+' : ''}${q.percent.toFixed(2)}%</span>
