@@ -12,6 +12,21 @@ const RANGES = [
   { id: '90d', label: '90 hari' },
 ];
 
+/* Menu kategori — disamakan dengan situs publik, tanpa Copy Trade. */
+const CATEGORIES = [
+  { label: 'Signal', desc: 'Sinyal harian multi-timeframe', icon: 'sparkle', href: '/site#/market' },
+  { label: 'Technical Rating', desc: 'Ringkasan bias teknikal', icon: 'chart', href: '/site#/rating' },
+  { label: 'Ebook', desc: 'Panduan trading gratis', icon: 'news', href: '/site#/ebook' },
+  { label: 'Support & Resistance', desc: 'Level kunci per simbol', icon: 'target', href: '/site#/levels' },
+];
+
+const IMPACT_CLS = { High: 'red', Medium: 'amber', Low: 'gray', Holiday: 'blue' };
+const SIGNAL_META = {
+  buy: { label: 'Buy', cls: 'green' },
+  sell: { label: 'Sell', cls: 'red' },
+  neutral: { label: 'Netral', cls: 'gray' },
+};
+
 export async function renderDashboard(root, ctx) {
   const state = { range: '30d' };
 
@@ -27,10 +42,66 @@ export async function renderDashboard(root, ctx) {
   async function load() {
     const [data, quotes, leads] = await Promise.all([
       api.get(`/dashboard/overview?range=${state.range}`),
-      api.get('/market/quotes?symbols=XAUUSD,EURUSD,GBPUSD,USDJPY').catch(() => ({ quotes: [] })),
+      api.get('/market/quotes?symbols=XAUUSD,EURUSD,GBPUSD,USDJPY,AUDUSD,USDCHF,USDCAD,BTCUSD').catch(() => ({ quotes: [] })),
       api.get('/leads').catch(() => []),
     ]);
     paint(data, quotes.quotes || [], leads);
+    hydrateInsights(page);
+  }
+
+  /* Kartu insight pasar dimuat menyusul agar dashboard utama tidak menunggu
+     feed eksternal (kalender, berita, sinyal). */
+  async function hydrateInsights(page) {
+    const [cal, news, sig] = await Promise.allSettled([
+      api.get('/market/calendar?week=thisweek'),
+      api.get('/market/news'),
+      api.get('/market/signals'),
+    ]);
+
+    const agenda = page.querySelector('#dash-agenda-body');
+    if (agenda) {
+      const events = cal.status === 'fulfilled' ? (cal.value.all || []) : [];
+      const now = Date.now() - 5 * 60 * 1000;
+      const upcoming = events
+        .filter((e) => e.timestamp >= now)
+        .sort((a, b) => a.timestamp - b.timestamp)
+        .slice(0, 5);
+      agenda.innerHTML = upcoming.length ? upcoming.map((e) => {
+        const day = e.date ? new Date(`${e.date}T00:00:00`).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }) : '';
+        return `<div class="dash-row">
+          <div class="dr-main">
+            <strong>${esc(e.event)}</strong>
+            <span>${esc(e.currency)} · ${day} ${esc(e.time)} WIB</span>
+          </div>
+          <span class="badge ${IMPACT_CLS[e.impact] || 'gray'}">${esc(e.impact)}</span>
+        </div>`;
+      }).join('') : '<div class="empty" style="padding:12px 0">Tidak ada agenda mendatang</div>';
+    }
+
+    const newsBox = page.querySelector('#dash-news-body');
+    if (newsBox) {
+      const items = news.status === 'fulfilled' ? (news.value.items || []).slice(0, 5) : [];
+      newsBox.innerHTML = items.length ? items.map((n) => `
+        <a class="dash-news-item" href="${esc(n.link)}" target="_blank" rel="noopener">
+          <strong>${esc(n.title)}</strong>
+          <span>${esc(n.source)} · ${n.published ? timeAgo(n.published) : ''}</span>
+        </a>`).join('') : '<div class="empty" style="padding:12px 0">Berita belum tersedia</div>';
+    }
+
+    const sigBox = page.querySelector('#dash-analysis-body');
+    if (sigBox) {
+      const items = sig.status === 'fulfilled' ? (sig.value.items || []).slice(0, 5) : [];
+      sigBox.innerHTML = items.length ? items.map((a) => {
+        const m = SIGNAL_META[a.signal] || SIGNAL_META.neutral;
+        return `<a class="dash-row dash-link" href="/site#/market" target="_blank" rel="noopener">
+          <div class="dr-main">
+            <strong>${esc(a.symbol)} <span class="badge ${m.cls}" style="margin-left:4px">${m.label}</span></strong>
+            <span>${esc(a.title)}</span>
+          </div>
+          <span class="dr-time">${a.published ? timeAgo(a.published) : ''}</span>
+        </a>`;
+      }).join('') : '<div class="empty" style="padding:12px 0">Analisa belum tersedia</div>';
+    }
   }
 
   function paint(d, quotes, leads) {
@@ -102,6 +173,8 @@ export async function renderDashboard(root, ctx) {
           <button class="btn btn-glass" data-go="admin">${icons.users} Kelola Marketing</button>
         </div>
       </section>
+
+      ${categoryMenu()}
 
       <div class="grid grid-4" style="margin-bottom:18px">
         ${statCard('Marketing Aktif', `${active}/${perf.length}`, 'akun terdaftar', 'users', 'var(--brand)', 'var(--brand-soft)')}
@@ -178,6 +251,7 @@ export async function renderDashboard(root, ctx) {
       </div>
 
       ${marketCard(quotes)}
+      ${insightCards()}
       ${bottomCards(d, topLeads)}
     `;
   }
@@ -225,6 +299,8 @@ export async function renderDashboard(root, ctx) {
         </div>
       </section>
 
+      ${categoryMenu()}
+
       <div class="grid grid-4" style="margin-bottom:18px">
         ${statCard('Total NMI Tim', fmtUSD(d.totals.nmi), `${d.totalMarketers} marketing aktif`, 'chart', 'var(--brand)', 'var(--brand-soft)')}
         ${statCard('Total Lot Tim', fmtNum(d.totals.lots), 'akumulasi valid lot', 'target', 'var(--blue)', 'var(--blue-soft)')}
@@ -267,6 +343,7 @@ export async function renderDashboard(root, ctx) {
       </div>
 
       ${marketCard(quotes)}
+      ${insightCards()}
       ${bottomCards(d, topLeads)}
     `;
   }
@@ -276,6 +353,51 @@ export async function renderDashboard(root, ctx) {
       value: t.nmi,
       label: new Date(t.date).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }),
     }));
+  }
+
+  function categoryMenu() {
+    return `<div class="card" style="margin-bottom:18px">
+      <div class="card-head">
+        <div>
+          <h3>Kategori</h3>
+          <div class="hint">Insight & tools trading untuk sales</div>
+        </div>
+        <a class="btn btn-sm btn-ghost" href="/site" target="_blank" rel="noopener">Buka Situs</a>
+      </div>
+      <div class="dash-cats">
+        ${CATEGORIES.map((c) => `
+          <a class="dash-cat" href="${c.href}" target="_blank" rel="noopener">
+            <span class="ico">${icons[c.icon] || icons.chart}</span>
+            <span class="txt"><strong>${c.label}</strong><span>${c.desc}</span></span>
+          </a>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  function insightCards() {
+    return `<div class="grid grid-3" style="margin-bottom:18px">
+      <div class="card">
+        <div class="card-head">
+          <div><h3>Agenda Ekonomi</h3><div class="hint">High impact · WIB</div></div>
+          <a class="btn btn-sm btn-ghost" href="/site#/calendar" target="_blank" rel="noopener">Semua</a>
+        </div>
+        <div id="dash-agenda-body"><div class="skeleton" style="height:110px"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div><h3>Analisa</h3><div class="hint">Signal KVB Analyst</div></div>
+          <a class="btn btn-sm btn-ghost" href="/site#/market" target="_blank" rel="noopener">Semua</a>
+        </div>
+        <div id="dash-analysis-body"><div class="skeleton" style="height:110px"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div><h3>Berita Pasar</h3><div class="hint">Sumber global & lokal</div></div>
+          <a class="btn btn-sm btn-ghost" href="/site#/news" target="_blank" rel="noopener">Semua</a>
+        </div>
+        <div id="dash-news-body"><div class="skeleton" style="height:110px"></div></div>
+      </div>
+    </div>`;
   }
 
   function marketCard(quotes) {
