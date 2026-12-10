@@ -1,6 +1,7 @@
 import { api } from '../api.js';
 import { icons } from '../icons.js';
 import { areaChart } from '../ui.js';
+import { startLive, stopLive, subscribe, fmtLive } from '../live.js';
 import {
   fmtUSD, fmtCompact, fmtNum, timeAgo, initials, esc, LEAD_STATUS,
 } from '../utils.js';
@@ -12,20 +13,20 @@ const RANGES = [
   { id: '90d', label: '90 hari' },
 ];
 
-/* Menu kategori — disamakan dengan situs publik, tanpa Copy Trade. */
+/* Menu kategori — disamakan dengan kategori situs publik, tanpa Copy Trade. */
 const CATEGORIES = [
-  { label: 'Signal', desc: 'Sinyal harian multi-timeframe', icon: 'sparkle', href: '#/market?tab=analisa' },
-  { label: 'Technical Rating', desc: 'Ringkasan bias teknikal', icon: 'chart', href: '#/market?tab=rating' },
-  { label: 'Ebook', desc: 'Panduan trading gratis', icon: 'news', href: '#/ebook' },
-  { label: 'Support & Resistance', desc: 'Level kunci per simbol', icon: 'target', href: '#/market?tab=levels' },
+  { label: 'Signal', icon: 'sparkle', href: '#/market?tab=analisa' },
+  { label: 'Technical Rating', icon: 'chart', href: '#/market?tab=rating' },
+  { label: 'Ebook', icon: 'news', href: '#/ebook' },
+  { label: 'Support & Resistance', icon: 'target', href: '#/market?tab=levels' },
 ];
 
-const IMPACT_CLS = { High: 'red', Medium: 'amber', Low: 'gray', Holiday: 'blue' };
-const SIGNAL_META = {
-  buy: { label: 'Buy', cls: 'green' },
-  sell: { label: 'Sell', cls: 'red' },
-  neutral: { label: 'Netral', cls: 'gray' },
+const SIGNAL = {
+  buy: { label: 'Buy', cls: 'up' },
+  sell: { label: 'Sell', cls: 'down' },
+  neutral: { label: 'Netral', cls: 'flat' },
 };
+const IMPACT_RANK = { high: 3, medium: 2, low: 1 };
 
 export async function renderDashboard(root, ctx) {
   const state = { range: '30d' };
@@ -38,73 +39,141 @@ export async function renderDashboard(root, ctx) {
   </div>`;
 
   const page = root.querySelector('#dash-page');
+  let liveOff = null;
 
   async function load() {
-    const [data, quotes, leads] = await Promise.all([
+    if (liveOff) { liveOff(); liveOff = null; }
+    stopLive();
+    const [data, leads] = await Promise.all([
       api.get(`/dashboard/overview?range=${state.range}`),
-      api.get('/market/quotes?symbols=XAUUSD,EURUSD,GBPUSD,USDJPY,AUDUSD,USDCHF,USDCAD,BTCUSD').catch(() => ({ quotes: [] })),
       api.get('/leads').catch(() => []),
     ]);
-    paint(data, quotes.quotes || [], leads);
-    hydrateInsights(page);
+    paint(data, leads);
+    hydrateMarket(page);
   }
 
-  /* Kartu insight pasar dimuat menyusul agar dashboard utama tidak menunggu
-     feed eksternal (kalender, berita, sinyal). */
-  async function hydrateInsights(page) {
-    const [cal, news, sig] = await Promise.allSettled([
-      api.get('/market/calendar?week=thisweek'),
-      api.get('/market/news'),
-      api.get('/market/signals'),
-    ]);
+  /* Bagian pasar disamakan persis dengan situs publik: harga bergerak,
+     agenda ekonomi, analisa, dan berita bergambar. Dimuat progresif agar
+     dashboard utama tidak menunggu feed eksternal. */
+  async function hydrateMarket(page) {
+    const box = page.querySelector('#dash-market');
+    if (!box) return;
 
-    const agenda = page.querySelector('#dash-agenda-body');
-    if (agenda) {
-      const events = cal.status === 'fulfilled' ? (cal.value.all || []) : [];
-      const now = Date.now() - 5 * 60 * 1000;
-      const upcoming = events
-        .filter((e) => e.timestamp >= now)
-        .sort((a, b) => a.timestamp - b.timestamp)
-        .slice(0, 5);
-      agenda.innerHTML = upcoming.length ? upcoming.map((e) => {
-        const day = e.date ? new Date(`${e.date}T00:00:00`).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }) : '';
-        return `<div class="dash-row">
-          <div class="dr-main">
-            <strong>${esc(e.event)}</strong>
-            <span>${esc(e.currency)} · ${day} ${esc(e.time)} WIB</span>
-          </div>
-          <span class="badge ${IMPACT_CLS[e.impact] || 'gray'}">${esc(e.impact)}</span>
-        </div>`;
-      }).join('') : '<div class="empty" style="padding:12px 0">Tidak ada agenda mendatang</div>';
-    }
-
-    const newsBox = page.querySelector('#dash-news-body');
-    if (newsBox) {
-      const items = news.status === 'fulfilled' ? (news.value.items || []).slice(0, 5) : [];
-      newsBox.innerHTML = items.length ? items.map((n) => `
-        <a class="dash-news-item" href="${esc(n.link)}" target="_blank" rel="noopener">
-          <strong>${esc(n.title)}</strong>
-          <span>${esc(n.source)} · ${n.published ? timeAgo(n.published) : ''}</span>
-        </a>`).join('') : '<div class="empty" style="padding:12px 0">Berita belum tersedia</div>';
-    }
-
-    const sigBox = page.querySelector('#dash-analysis-body');
-    if (sigBox) {
-      const items = sig.status === 'fulfilled' ? (sig.value.items || []).slice(0, 5) : [];
-      sigBox.innerHTML = items.length ? items.map((a) => {
-        const m = SIGNAL_META[a.signal] || SIGNAL_META.neutral;
-        return `<a class="dash-row dash-link" href="#/market?tab=analisa">
-          <div class="dr-main">
-            <strong>${esc(a.symbol)} <span class="badge ${m.cls}" style="margin-left:4px">${m.label}</span></strong>
-            <span>${esc(a.title)}</span>
-          </div>
-          <span class="dr-time">${a.published ? timeAgo(a.published) : ''}</span>
+    /* --- Harga pasar (ticker live) --- */
+    const ticker = box.querySelector('#dash-ticker');
+    try {
+      const data = await api.get('/market/quotes');
+      const top = (data.quotes || []).slice(0, 6);
+      ticker.innerHTML = top.map((q) => {
+        const up = q.percent >= 0;
+        return `<a class="ticker-card" href="#/market?tab=harga" data-tick="${esc(q.short)}">
+          <span class="tc-sym">${esc(q.short)}</span>
+          <span class="tc-price" data-price>${q.price ? fmtLive(q.price, q.digits) : '—'}</span>
+          <span class="tc-chg ${up ? 'up' : 'down'}" data-chg>${up ? '+' : ''}${Number(q.percent || 0).toFixed(2)}%</span>
         </a>`;
-      }).join('') : '<div class="empty" style="padding:12px 0">Analisa belum tersedia</div>';
+      }).join('') || '<div class="empty-sm">Harga belum tersedia</div>';
+
+      startLive();
+      const off = subscribe((live) => {
+        ticker.querySelectorAll('[data-tick]').forEach((card) => {
+          const q = live.get(card.dataset.tick);
+          if (!q) return;
+          const priceEl = card.querySelector('[data-price]');
+          const chgEl = card.querySelector('[data-chg]');
+          const prev = Number(priceEl.dataset.raw || 0);
+          priceEl.textContent = fmtLive(q.price, q.digits);
+          priceEl.dataset.raw = String(q.price);
+          if (prev) {
+            priceEl.classList.remove('tick-up', 'tick-down');
+            if (q.price > prev) priceEl.classList.add('tick-up');
+            else if (q.price < prev) priceEl.classList.add('tick-down');
+          }
+          const up = q.percent >= 0;
+          chgEl.textContent = `${up ? '+' : ''}${q.percent.toFixed(2)}%`;
+          chgEl.className = `tc-chg ${up ? 'up' : 'down'}`;
+        });
+      });
+      ctx.onCleanup?.(() => { off(); if (liveOff === off) liveOff = null; stopLive(); });
+      liveOff = off;
+    } catch (e) {
+      ticker.innerHTML = `<div class="empty-sm">${esc(e.message)}</div>`;
+    }
+
+    /* --- Agenda ekonomi --- */
+    const calBox = box.querySelector('#dash-calendar');
+    try {
+      const data = await api.get('/market/calendar?week=thisweek');
+      const today = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+      const all = data.all || data.events || [];
+      const upcoming = all
+        .filter((e) => e.date >= today)
+        .sort((a, b) => (IMPACT_RANK[String(b.impact).toLowerCase()] || 0) - (IMPACT_RANK[String(a.impact).toLowerCase()] || 0) || a.timestamp - b.timestamp);
+      const todayEvents = upcoming.filter((e) => e.date === today);
+      let list = todayEvents;
+      let note = '';
+      if (!list.length && upcoming.length) {
+        const nextDate = upcoming[0].date;
+        list = upcoming.filter((e) => e.date === nextDate);
+        note = `Agenda berikutnya: ${new Date(`${nextDate}T00:00:00`).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' })}`;
+      }
+      calBox.innerHTML = list.length ? list.slice(0, 4).map((e) => `
+        <div class="cal-mini">
+          <span class="cm-time">${esc(e.time)}<em>WIB</em></span>
+          <span class="cm-cur">${esc(e.currency)}</span>
+          <span class="cm-event">${esc(e.event)}</span>
+          <span class="impact-dot ${esc(String(e.impact).toLowerCase())}"></span>
+        </div>`).join('') + (note ? `<div class="cal-note">${note}</div>` : '')
+        : '<div class="empty-sm">Tidak ada agenda high impact</div>';
+    } catch (e) {
+      calBox.innerHTML = `<div class="empty-sm">${esc(e.message)}</div>`;
+    }
+
+    /* --- Analisa --- */
+    const sigBox = box.querySelector('#dash-analysis-list');
+    try {
+      const data = await api.get('/market/signals');
+      const items = (data.items || []).slice(0, 8);
+      sigBox.innerHTML = items.length ? items.map((a) => {
+        const s = SIGNAL[a.signal] || SIGNAL.neutral;
+        return `<a class="analysis-card" href="#/market?tab=analisa">
+          <div class="ac-head">
+            <strong>${esc(a.symbol)}</strong>
+            <span class="pill ${s.cls}">${s.label}</span>
+          </div>
+          <div class="ac-title">${esc(a.title)}</div>
+          <div class="ac-meta">${esc(a.term || 'Intraday')} · ${a.published ? timeAgo(a.published) : ''}</div>
+        </a>`;
+      }).join('') : '<div class="empty-sm">Analisa belum tersedia</div>';
+    } catch (e) {
+      sigBox.innerHTML = `<div class="empty-sm">${esc(e.message)}</div>`;
+    }
+
+    /* --- Berita bergambar --- */
+    const newsBox = box.querySelector('#dash-news');
+    try {
+      const data = await api.get('/market/news');
+      const items = (data.items || []).slice(0, 4);
+      newsBox.innerHTML = items.length ? items.map((n) => `
+        <a class="news-card has-thumb" href="${esc(n.link)}" target="_blank" rel="noopener">
+          <div class="nc-thumb">
+            ${n.image ? `<img src="${esc(n.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('no-img');this.remove()" />` : ''}
+            <span class="nc-thumb-fallback">${icons.news}</span>
+          </div>
+          <div class="nc-content">
+            <div class="nc-top">
+              <span class="nc-src">${esc(n.source)}</span>
+              <span class="nc-scope ${n.scope || 'global'}">${n.scope === 'local' ? 'Lokal' : 'Global'}</span>
+            </div>
+            <h3>${esc(n.title)}</h3>
+            <span class="nc-time">${n.published ? timeAgo(n.published) : ''}</span>
+          </div>
+        </a>`).join('') : '<div class="empty-sm">Belum ada berita</div>';
+    } catch (e) {
+      newsBox.innerHTML = `<div class="empty-sm">${esc(e.message)}</div>`;
     }
   }
 
-  function paint(d, quotes, leads) {
+  function paint(d, leads) {
     const isAdmin = d.me.role === 'admin';
     const trend = d.trend.map((t) => ({
       value: t.nmi,
@@ -116,8 +185,8 @@ export async function renderDashboard(root, ctx) {
     const rangeLabel = RANGES.find((r) => r.id === state.range).label;
 
     page.innerHTML = isAdmin
-      ? adminView(d, perf, quotes, topLeads, rangeLabel)
-      : marketingView(d, quotes, topLeads, maxNmi, rangeLabel);
+      ? adminView(d, perf, topLeads, rangeLabel)
+      : marketingView(d, topLeads, maxNmi, rangeLabel);
 
     page.querySelectorAll('[data-range]').forEach((b) => {
       b.addEventListener('click', () => { state.range = b.dataset.range; load(); });
@@ -128,7 +197,7 @@ export async function renderDashboard(root, ctx) {
   }
 
   /* ================= ADMIN — performa seluruh sales ================= */
-  function adminView(d, perf, quotes, topLeads, rangeLabel) {
+  function adminView(d, perf, topLeads, rangeLabel) {
     const active = perf.filter((p) => p.active).length;
     const totalLeads = perf.reduce((a, p) => a + p.leads, 0);
     const totalClosing = perf.reduce((a, p) => a + p.closing, 0);
@@ -173,8 +242,6 @@ export async function renderDashboard(root, ctx) {
           <button class="btn btn-glass" data-go="admin">${icons.users} Kelola Marketing</button>
         </div>
       </section>
-
-      ${categoryMenu()}
 
       <div class="grid grid-4" style="margin-bottom:18px">
         ${statCard('Marketing Aktif', `${active}/${perf.length}`, 'akun terdaftar', 'users', 'var(--brand)', 'var(--brand-soft)')}
@@ -250,14 +317,13 @@ export async function renderDashboard(root, ctx) {
         </div>
       </div>
 
-      ${marketCard(quotes)}
-      ${insightCards()}
+      ${marketSections()}
       ${bottomCards(d, topLeads)}
     `;
   }
 
   /* ================= MARKETING ================= */
-  function marketingView(d, quotes, topLeads, maxNmi, rangeLabel) {
+  function marketingView(d, topLeads, maxNmi, rangeLabel) {
     return `
       <section class="hero">
         <div class="hero-top">
@@ -298,8 +364,6 @@ export async function renderDashboard(root, ctx) {
           <button class="btn btn-glass" data-go="leads">${icons.leads} Lihat Leads</button>
         </div>
       </section>
-
-      ${categoryMenu()}
 
       <div class="grid grid-4" style="margin-bottom:18px">
         ${statCard('Total NMI Tim', fmtUSD(d.totals.nmi), `${d.totalMarketers} marketing aktif`, 'chart', 'var(--brand)', 'var(--brand-soft)')}
@@ -342,8 +406,7 @@ export async function renderDashboard(root, ctx) {
         </div>
       </div>
 
-      ${marketCard(quotes)}
-      ${insightCards()}
+      ${marketSections()}
       ${bottomCards(d, topLeads)}
     `;
   }
@@ -355,71 +418,51 @@ export async function renderDashboard(root, ctx) {
     }));
   }
 
-  function categoryMenu() {
-    return `<div class="card" style="margin-bottom:18px">
-      <div class="card-head">
-        <div>
-          <h3>Kategori</h3>
-          <div class="hint">Insight & tools trading untuk sales</div>
+  /* Bagian pasar di dashboard — markup & kelas sama persis dengan situs. */
+  function marketSections() {
+    return `<div class="em-market" id="dash-market" style="margin-bottom:18px">
+      <section class="section">
+        <div class="section-head"><h2>Kategori</h2></div>
+        <div class="cat-row">
+          ${CATEGORIES.map((c) => `
+            <a class="cat-tile" href="${c.href}">
+              <span class="cat-ico">${icons[c.icon] || icons.chart}</span>
+              <span class="cat-label">${esc(c.label)}</span>
+            </a>`).join('')}
         </div>
-        <a class="btn btn-sm btn-ghost" href="#/tools" >Buka Tools</a>
-      </div>
-      <div class="dash-cats">
-        ${CATEGORIES.map((c) => `
-          <a class="dash-cat" href="${c.href}">
-            <span class="ico">${icons[c.icon] || icons.chart}</span>
-            <span class="txt"><strong>${c.label}</strong><span>${c.desc}</span></span>
-          </a>`).join('')}
-      </div>
-    </div>`;
-  }
+      </section>
 
-  function insightCards() {
-    return `<div class="grid grid-3" style="margin-bottom:18px">
-      <div class="card">
-        <div class="card-head">
-          <div><h3>Agenda Ekonomi</h3><div class="hint">High impact · WIB</div></div>
-          <a class="btn btn-sm btn-ghost" href="#/tools?tab=kalender">Semua</a>
+      <section class="section">
+        <div class="section-head">
+          <h2>Harga Pasar</h2>
+          <a class="link-more" href="#/market?tab=harga">Semua ${icons.chevronRight}</a>
         </div>
-        <div id="dash-agenda-body"><div class="skeleton" style="height:110px"></div></div>
-      </div>
-      <div class="card">
-        <div class="card-head">
-          <div><h3>Analisa</h3><div class="hint">Signal KVB Analyst</div></div>
-          <a class="btn btn-sm btn-ghost" href="#/market?tab=analisa">Semua</a>
-        </div>
-        <div id="dash-analysis-body"><div class="skeleton" style="height:110px"></div></div>
-      </div>
-      <div class="card">
-        <div class="card-head">
-          <div><h3>Berita Pasar</h3><div class="hint">Sumber global & lokal</div></div>
-          <a class="btn btn-sm btn-ghost" href="#/tools?tab=berita">Semua</a>
-        </div>
-        <div id="dash-news-body"><div class="skeleton" style="height:110px"></div></div>
-      </div>
-    </div>`;
-  }
+        <div class="ticker-strip" id="dash-ticker"><div class="skeleton" style="height:64px;border-radius:14px"></div></div>
+      </section>
 
-  function marketCard(quotes) {
-    return `<div class="card dark" style="margin-bottom:18px">
-      <div class="card-head">
-        <div>
-          <h3>Harga Pasar</h3>
-          <div class="hint">Realtime via Twelve Data</div>
+      <section class="section">
+        <div class="section-head">
+          <h2>Analisis Hari Ini</h2>
+          <a class="link-more" href="#/market?tab=analisa">Analisis ${icons.chevronRight}</a>
         </div>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span class="chip" style="font-size:11px"><span class="live-dot"></span> Live</span>
-          <a class="btn btn-sm btn-ghost" href="#/market?tab=harga">Semua</a>
+        <div class="analysis-scroll" id="dash-analysis-list"><div class="skeleton" style="height:110px;border-radius:14px"></div></div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>Agenda Ekonomi</h2>
+          <a class="link-more" href="#/tools?tab=kalender">Kalender ${icons.chevronRight}</a>
         </div>
-      </div>
-      <div class="ticker">
-        ${quotes.map((q) => `
-          <div class="tick">
-            <div class="sym">${esc(q.short)} <span class="live-dot" style="opacity:${q.isOpen ? 1 : 0.25}"></span></div>
-            <div class="px">${q.price ? q.price.toLocaleString('en-US', { minimumFractionDigits: q.price < 10 ? 4 : 2, maximumFractionDigits: q.price < 10 ? 4 : 2 }) : '—'}</div>
-            <div class="ch ${q.percent >= 0 ? 'up' : 'down'}">${q.percent >= 0 ? '+' : ''}${q.percent.toFixed(2)}%</div>
-          </div>`).join('') || '<div class="empty" style="color:rgba(255,255,255,.4)">Memuat harga…</div>'}
-      </div>
+        <div class="card" id="dash-calendar"><div class="skeleton" style="height:110px;border-radius:10px"></div></div>
+      </section>
+
+      <section class="section" style="margin-bottom:4px">
+        <div class="section-head">
+          <h2>Berita Terbaru</h2>
+          <a class="link-more" href="#/tools?tab=berita">Semua ${icons.chevronRight}</a>
+        </div>
+        <div id="dash-news"><div class="skeleton" style="height:140px;border-radius:14px"></div></div>
+      </section>
     </div>`;
   }
 
