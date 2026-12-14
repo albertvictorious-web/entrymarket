@@ -11,8 +11,16 @@ function signTrader(user) {
   return jwt.sign({ id: String(user._id), scope: 'trader' }, SECRET, { expiresIn: '30d' });
 }
 
+function subStatus(u) {
+  const s = u?.subscription;
+  if (!s) return 'none';
+  if (s.status === 'active' && s.expiresAt && new Date(s.expiresAt) <= new Date()) return 'expired';
+  return s.status || 'none';
+}
+
 function traderUser(u) {
   if (!u) return null;
+  const s = u.subscription || {};
   return {
     id: String(u._id),
     name: u.name,
@@ -21,7 +29,28 @@ function traderUser(u) {
     country: u.country || '',
     experience: u.experience || '',
     joinedAt: u.joinedAt,
+    subscription: {
+      status: subStatus(u),
+      plan: s.plan || null,
+      startedAt: s.startedAt || null,
+      expiresAt: s.expiresAt || null,
+      requestedAt: s.requestedAt || null,
+    },
   };
+}
+
+/* Akses Entry AI hanya untuk langganan aktif yang disetujui admin. */
+export function aiSubscriberRequired(req, res, next) {
+  const status = subStatus(req.trader);
+  if (status !== 'active') {
+    return res.status(403).json({
+      error: status === 'pending'
+        ? 'Langganan Entry AI menunggu persetujuan admin'
+        : 'Langganan Entry AI belum aktif',
+      subscription: traderUser(req.trader)?.subscription || { status },
+    });
+  }
+  next();
 }
 
 function readToken(req) {
@@ -80,6 +109,8 @@ r.post('/register', async (req, res) => {
   ]);
   if (existingTrader || existingStaff) return res.status(409).json({ error: 'Email sudah terdaftar' });
 
+  const source = req.body?.source === 'copytrade' ? 'copytrade' : 'ai';
+  const now = new Date();
   const doc = {
     name: name.slice(0, 80),
     email,
@@ -88,7 +119,11 @@ r.post('/register', async (req, res) => {
     experience,
     role: 'trader',
     active: true,
-    joinedAt: new Date(),
+    source,
+    subscription: source === 'ai'
+      ? { status: 'pending', plan: 'monthly', requestedAt: now, startedAt: null, expiresAt: null }
+      : { status: 'none', plan: null, requestedAt: null, startedAt: null, expiresAt: null },
+    joinedAt: now,
   };
   try {
     const { insertedId } = await db.collection('traders').insertOne(doc);

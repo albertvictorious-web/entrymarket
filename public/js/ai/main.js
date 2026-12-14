@@ -148,7 +148,7 @@ function renderAuth(mode = 'login') {
             <button class="auth-tab${isLogin ? '' : ' active'}" data-mode="register">Daftar</button>
           </div>
           <h1>${isLogin ? 'Masuk ke Entry AI Trader' : 'Buat akun Entry AI Trader'}</h1>
-          <p class="auth-sub">${isLogin ? 'Gunakan akun trader Anda untuk mengakses AI Trading System.' : 'Akun trader untuk mengakses AI Trading System.'}</p>
+          <p class="auth-sub">${isLogin ? 'Gunakan akun trader Anda untuk mengakses AI Trading System.' : 'Pendaftaran Entry AI memerlukan langganan. Akun aktif setelah disetujui admin.'}</p>
           <form id="auth-form">
             ${isLogin ? '' : `
             <div class="field"><label>Nama Lengkap</label><input name="name" placeholder="Nama Anda" required autocomplete="name" /></div>
@@ -181,6 +181,7 @@ function renderAuth(mode = 'login') {
     btn.textContent = 'Memproses…';
     try {
       const data = Object.fromEntries(new FormData(e.currentTarget).entries());
+      if (!isLogin) data.source = 'ai';
       const res = await api.post(isLogin ? '/traders/login' : '/traders/register', data);
       store.token = res.token;
       store.user = res.user;
@@ -194,6 +195,50 @@ function renderAuth(mode = 'login') {
   });
 }
 
+
+function renderBlocked(sub) {
+  const status = sub?.status || 'none';
+  const info = {
+    pending: {
+      title: 'Menunggu persetujuan admin',
+      text: 'Pendaftaran langganan Entry AI Anda sudah diterima. Akses aktif setelah admin menyetujui.',
+    },
+    expired: {
+      title: 'Langganan berakhir',
+      text: 'Masa langganan Entry AI Anda sudah berakhir. Hubungi admin untuk perpanjangan.',
+    },
+    rejected: {
+      title: 'Pengajuan langganan ditolak',
+      text: 'Pengajuan langganan tidak disetujui. Hubungi admin Entry Market untuk informasi lanjutan.',
+    },
+    none: {
+      title: 'Langganan diperlukan',
+      text: 'Akun ini belum memiliki langganan Entry AI. Hubungi admin untuk aktivasi.',
+    },
+  }[status] || {
+    title: 'Langganan belum aktif',
+    text: 'Hubungi admin Entry Market untuk mengaktifkan langganan Entry AI.',
+  };
+
+  root.innerHTML = `
+    <div class="auth">
+      <div class="auth-panel" style="grid-column:1 / -1; max-width:520px; margin:0 auto; width:100%">
+        <div class="auth-card">
+          <div class="auth-tabs"><span class="auth-tab active">Status Langganan</span></div>
+          <h1>${info.title}</h1>
+          <p class="auth-sub">${info.text}</p>
+          <p class="auth-sub">Status: <strong>${esc(status)}</strong>${sub?.expiresAt ? ` · berakhir ${new Date(sub.expiresAt).toLocaleDateString('id-ID')}` : ''}</p>
+          <button class="btn btn-primary btn-block" type="button" id="gate-check" style="margin-top:14px">Cek Status</button>
+          <button class="btn btn-ghost btn-block" type="button" id="gate-logout" style="margin-top:8px">Keluar</button>
+          <div class="auth-foot">Entry Market | PT. Sosial Grow Media Connection</div>
+        </div>
+      </div>
+    </div>`;
+
+  root.querySelector('#gate-check').addEventListener('click', () => boot());
+  root.querySelector('#gate-logout').addEventListener('click', () => logout());
+}
+
 async function boot() {
   if (!store.token) { renderAuth(); return; }
   try {
@@ -201,6 +246,10 @@ async function boot() {
   } catch {
     store.clear();
     renderAuth();
+    return;
+  }
+  if (store.user?.subscription?.status !== 'active') {
+    renderBlocked(store.user?.subscription);
     return;
   }
   root.innerHTML = shell(store.user);

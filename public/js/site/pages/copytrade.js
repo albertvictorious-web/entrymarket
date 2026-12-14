@@ -81,7 +81,9 @@ function openRegister(onDone) {
         if (!form.reportValidity()) return;
         const fd = new FormData(form);
         try {
-          const { token, user } = await api.post('/traders/register', Object.fromEntries(fd.entries()));
+          const body = Object.fromEntries(fd.entries());
+          body.source = 'copytrade';
+          const { token, user } = await api.post('/traders/register', body);
           store.token = token;
           store.user = user;
           toast('Akun berhasil dibuat', 'success');

@@ -17,6 +17,7 @@ import { renderProfile } from './pages/profile.js';
 import { renderNotes } from './pages/notes.js';
 import { renderMaster } from './pages/master.js';
 import { renderCopyAdmin } from './pages/copytrade.js';
+import { renderAiSubs } from './pages/aisubs.js';
 import { mountAiAssistant } from './ai.js';
 
 /** Pengaturan broker partner — diisi admin, dipakai di sidebar & profil. */
@@ -55,6 +56,7 @@ const ROUTES = {
   admin: { title: 'Manajemen Marketing', sub: 'Kelola akun & akses', icon: 'users', render: renderAdmin, group: 'Admin', adminOnly: true },
   tenants: { title: 'Master Admin', sub: 'Broker, tenant & langganan', icon: 'building', render: renderMaster, group: 'Platform', masterOnly: true },
   copytrade: { title: 'Copy Trade', sub: 'Verifikasi master & invoice', icon: 'users', render: renderCopyAdmin, group: 'Platform', masterOnly: true },
+  aisubs: { title: 'Entry AI', sub: 'Langganan & persetujuan trader', icon: 'sparkle', render: renderAiSubs, group: 'Platform', masterOnly: true },
   profile: { title: 'Profil', sub: 'Keanggotaan & akun', icon: 'shield', render: renderProfile, group: 'Akun' },
 };
 
@@ -83,7 +85,7 @@ function navGroups(user) {
 function shell(user) {
   const isMaster = user.role === 'master';
   const groups = navGroups(user);
-  const mobileNav = isMaster ? ['tenants', 'copytrade'] : MOBILE_NAV;
+  const mobileNav = isMaster ? ['tenants', 'copytrade', 'aisubs'] : MOBILE_NAV;
   return `
     <div class="shell">
       <aside class="sidebar">
