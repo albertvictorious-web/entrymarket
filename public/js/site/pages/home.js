@@ -17,36 +17,109 @@ const SIGNAL = {
 export const PROMO_URL = 'https://user-id.doofinancial.com/signup/N2278348-a06';
 export const AI_APP_URL = '/ai';
 
-const AI_FEATURES = [
-  { icon: 'chart', title: 'Analisis Multi-Timeframe', desc: 'M15 dengan konfirmasi H1 & H4' },
-  { icon: 'target', title: 'Signal Scoring', desc: '6 komponen berbobot, transparan' },
-  { icon: 'shield', title: 'Risk Engine', desc: 'Lot otomatis & batas kerugian' },
-  { icon: 'globe', title: 'Multi-Akun', desc: 'Kelola banyak akun dalam satu layar' },
+const COVER_SLIDES = [
+  {
+    id: 'app',
+    href: '/',
+    image: '/img/cover-team.jpg',
+    badge: 'Platform',
+    icon: 'globe',
+    kicker: 'Entry Market',
+    title: 'Aplikasi kerja tim sales dalam satu dashboard',
+    sub: 'Pantau NMI, kelola leads, atur appointment, dan raih reward — semua real-time.',
+    cta: 'Buka Aplikasi',
+    ctaIcon: 'chevronRight',
+    alt: 'Entry Market Dashboard',
+  },
+  {
+    id: 'ai',
+    href: AI_APP_URL,
+    image: '/img/ai-trading-cover.jpg',
+    badge: 'AI Trading System',
+    icon: 'sparkle',
+    kicker: 'Entry AI',
+    title: 'Keputusan trading terukur, bukan tebakan',
+    sub: 'Analisis multi-timeframe, skor sinyal, dan ukuran lot sesuai risiko Anda.',
+    cta: 'Coba AI Trading',
+    ctaIcon: 'sparkle',
+    alt: 'Entry AI Trading System',
+  },
+  {
+    id: 'copy',
+    href: '#/copy',
+    image: '/img/cover-chart.jpg',
+    badge: 'Copy Trade',
+    icon: 'user',
+    kicker: 'Ikuti Trader',
+    title: 'Ikuti strategi trader profesional',
+    sub: 'Pilih master, atur risiko, dan mulai copy trade dengan biaya transparan.',
+    cta: 'Lihat Master',
+    ctaIcon: 'chevronRight',
+    alt: 'Copy Trade Entry Market',
+  },
 ];
 
-function aiCoverSection() {
-  return `<section class="section ai-cover-section">
-    <a class="ai-cover" href="${AI_APP_URL}" aria-label="${t('Buka AI Trading System')}">
-      <img class="ai-cover-img" src="/img/ai-trading-cover.jpg" alt="${t('AI Trading System Entry Market')}" loading="lazy" />
-      <span class="ai-cover-shade"></span>
-      <span class="ai-cover-top">
-        <span class="ai-cover-badge">${icons.sparkle} ${t('AI Trading System')}</span>
-      </span>
-      <span class="ai-cover-body">
-        <span class="ai-cover-title">${t('Trading dengan keputusan yang terukur, bukan tebakan.')}</span>
-        <span class="ai-cover-sub">${t('Hybrid AI menganalisis tren, struktur pasar, momentum, dan volatilitas — lalu menyusun skor sinyal serta ukuran lot yang sesuai risiko Anda.')}</span>
-        <span class="ai-cover-feats">
-          ${AI_FEATURES.map((f) => `<span class="ai-feat">
-            <span class="ai-feat-ico">${icons[f.icon]}</span>
-            <span class="ai-feat-txt"><strong>${t(f.title)}</strong><em>${t(f.desc)}</em></span>
-          </span>`).join('')}
-        </span>
-        <span class="ai-cover-cta">
-          <span class="btn btn-primary btn-sm">${icons.sparkle} ${t('Buka AI Trading System')}</span>
-        </span>
-      </span>
-    </a>
+function coverSection() {
+  return `<section class="section cover-section">
+    <div class="cover-slider" id="cover-slider">
+      <div class="cover-track" id="cover-track">
+        ${COVER_SLIDES.map((s) => `
+          <a class="cover-slide" href="${s.href}" aria-label="${t(s.title)}">
+            <img class="cs-img" src="${s.image}" alt="${t(s.alt)}" loading="lazy" />
+            <span class="cs-shade"></span>
+            <span class="cs-top"><span class="cs-badge">${icons[s.icon]} ${t(s.badge)}</span></span>
+            <span class="cs-body">
+              <span class="cs-kicker">${t(s.kicker)}</span>
+              <span class="cs-title">${t(s.title)}</span>
+              <span class="cs-sub">${t(s.sub)}</span>
+              <span class="cs-cta">${t(s.cta)} ${icons[s.ctaIcon]}</span>
+            </span>
+          </a>`).join('')}
+      </div>
+      <button class="cover-arrow prev" type="button" data-prev aria-label="${t('Sebelumnya')}">${icons.chevronLeft}</button>
+      <button class="cover-arrow next" type="button" data-next aria-label="${t('Berikutnya')}">${icons.chevronRight}</button>
+      <div class="cover-dots" id="cover-dots"></div>
+    </div>
   </section>`;
+}
+
+function mountCoverSlider(view) {
+  const slider = view.querySelector('#cover-slider');
+  const track = view.querySelector('#cover-track');
+  if (!slider || !track) return () => {};
+  const slides = [...track.querySelectorAll('.cover-slide')];
+  const dotsBox = view.querySelector('#cover-dots');
+  dotsBox.innerHTML = slides.map((_, i) => `<button type="button" data-dot="${i}" aria-label="Slide ${i + 1}"></button>`).join('');
+  const dots = [...dotsBox.querySelectorAll('[data-dot]')];
+  let index = 0;
+  let timer = null;
+
+  const paint = () => dots.forEach((d, i) => d.classList.toggle('active', i === index));
+  const go = (i) => {
+    index = (i + slides.length) % slides.length;
+    track.scrollTo({ left: index * track.clientWidth, behavior: 'smooth' });
+    paint();
+  };
+  const stop = () => { if (timer) clearInterval(timer); timer = null; };
+  const start = () => { stop(); timer = setInterval(() => go(index + 1), 6500); };
+
+  dots.forEach((d) => d.addEventListener('click', () => { go(Number(d.dataset.dot)); start(); }));
+  slider.querySelector('[data-prev]')?.addEventListener('click', () => { go(index - 1); start(); });
+  slider.querySelector('[data-next]')?.addEventListener('click', () => { go(index + 1); start(); });
+  track.addEventListener('scroll', () => {
+    const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+    if (i !== index) { index = i; paint(); }
+  }, { passive: true });
+  slider.addEventListener('pointerenter', stop);
+  slider.addEventListener('pointerleave', start);
+  slider.addEventListener('touchstart', stop, { passive: true });
+  slider.addEventListener('touchend', start, { passive: true });
+  slider.addEventListener('focusin', stop);
+  slider.addEventListener('focusout', start);
+
+  paint();
+  start();
+  return stop;
 }
 
 export function openPromo() {
@@ -119,7 +192,7 @@ export async function renderHome(view, ctx) {
 
     ${tradingTerminal()}
 
-    ${aiCoverSection()}
+    ${coverSection()}
 
     <section class="section">
       <div class="section-head">
@@ -185,6 +258,7 @@ export async function renderHome(view, ctx) {
   view.querySelector('[data-promo]')?.addEventListener('click', openPromo);
   const stopTerminal = mountTradingTerminal(view);
   mountShorts(view);
+  const stopCover = mountCoverSlider(view);
 
   paintSessions(view);
   const timer = setInterval(() => paintSessions(view), 30000);
@@ -199,6 +273,7 @@ export async function renderHome(view, ctx) {
     stopTerminal();
     if (typeof view.__tickerOff === 'function') view.__tickerOff();
     stopLive();
+    stopCover();
   };
 }
 
