@@ -153,6 +153,29 @@ function mountCoverSlider(view) {
   return stop;
 }
 
+const SOCIALS = [
+  { id: 'tiktok', label: 'TikTok', href: 'https://www.tiktok.com/@entrymarket.id', icon: 'tiktok' },
+  { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/entrymarket.id?dmpr=eG10bXNieWc1ejlr&utm_source=qr', icon: 'instagram' },
+  { id: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/share/1A4spKTcde/?mibextid=wwXIfr', icon: 'facebook' },
+  { id: 'youtube', label: 'YouTube', href: 'https://youtube.com/@entrymarket-id?si=o7p7TEPBbfsKxBjV', icon: 'youtube' },
+];
+
+function socialSection() {
+  return `<section class="section social-section">
+    <div class="section-head">
+      <h2>${t('Sosial Media')}</h2>
+      <span class="hint">@entrymarket.id</span>
+    </div>
+    <div class="social-row">
+      ${SOCIALS.map((s) => `
+        <a class="social-btn ${s.id}" href="${s.href}" target="_blank" rel="noopener" aria-label="${s.label}">
+          ${icons[s.icon]}
+          <span>${s.label}</span>
+        </a>`).join('')}
+    </div>
+  </section>`;
+}
+
 export function openPromo() {
   openSheet({
     title: t('Iklan'),
@@ -282,6 +305,8 @@ export async function renderHome(view, ctx) {
       <p>${t('Data harga dan berita berasal dari pihak ketiga (Twelve Data, MQL5, dan media terpercaya) dan dapat tertunda atau tidak akurat. Selalu lakukan riset mandiri dan konsultasikan dengan penasihat keuangan berlisensi sebelum mengambil keputusan.')}</p>
       <p class="rn-strong">${t('Entry Market tidak bertanggung jawab atas kerugian yang timbul dari penggunaan informasi di situs ini.')}</p>
     </section>
+
+    ${socialSection()}
 
     <div class="site-foot">Entry Market | PT. Sosial Grow Media Connection</div>
   </div>`;
