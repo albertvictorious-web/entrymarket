@@ -2131,6 +2131,7 @@ html[dir="rtl"] .pill { direction: rtl; }
 .shorts-section { padding-top: 0; }
 .shorts-rail {
   display: flex;
+  align-items: flex-start;
   gap: 10px;
   overflow-x: auto;
   padding: 2px 2px 6px;
@@ -2141,6 +2142,8 @@ html[dir="rtl"] .pill { direction: rtl; }
 .shorts-rail::-webkit-scrollbar { display: none; }
 .short-card {
   flex: 0 0 132px;
+  min-width: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 6px;
