@@ -51,16 +51,16 @@ function aiCoverSection() {
 const COVER_SLIDES = [
   {
     id: 'app',
-    href: '/',
+    href: '/site',
     image: '/img/slide-entrymarket.jpg',
-    badge: 'Platform',
-    icon: 'globe',
+    badge: 'Terminal Trader',
+    icon: 'chart',
     kicker: 'Entry Market',
-    title: 'Aplikasi kerja tim sales dalam satu dashboard',
-    sub: 'Pantau NMI, kelola leads, atur appointment, dan raih reward — semua real-time.',
-    cta: 'Buka Aplikasi',
+    title: 'Terminal trader untuk analisis pasar harian',
+    sub: 'Harga realtime, berita global & lokal, kalender ekonomi, technical rating, dan Entry AI dalam satu tempat.',
+    cta: 'Buka Terminal',
     ctaIcon: 'chevronRight',
-    alt: 'Entry Market Dashboard',
+    alt: 'Entry Market Terminal Trader',
   },
   {
     id: 'ai',
