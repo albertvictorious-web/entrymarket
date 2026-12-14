@@ -8,7 +8,7 @@ const SYMBOLS = [
   { id: 'BTCUSD', base: 96420, digits: 0, step: 26 },
 ];
 
-const CANDLES = 26;
+const CANDLES = 42;
 const TICK_MS = 560;
 const CYCLE = 16;
 
@@ -120,7 +120,7 @@ export function mountTradingTerminal(root) {
   function draw() {
     const b = bounds();
     const slot = W / CANDLES;
-    const bodyW = Math.max(2.4, slot * 0.52);
+    const bodyW = Math.max(1.6, slot * 0.4);
     let out = '';
     candles.forEach((k, i) => {
       const x = i * slot + slot / 2;

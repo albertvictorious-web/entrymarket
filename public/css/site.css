@@ -40,6 +40,7 @@ html, body {
   padding: 0;
   min-height: 100%;
   background: var(--ink);
+  touch-action: pan-x pan-y;
 }
 
 body {
@@ -48,7 +49,9 @@ body {
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  overscroll-behavior-y: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior-y: auto;
 }
 
 button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
@@ -2806,3 +2809,32 @@ html[dir="rtl"] .pill { direction: rtl; }
 .tb-txt strong { font-size: 13.5px; }
 .tb-txt span { font-size: 11px; color: var(--text-3); }
 .tb-arrow { width: 16px; height: 16px; color: var(--text-3); flex: none; }
+
+
+/* Chart trading fullscreen (tanpa header/footer) */
+body.route-chart { background: #08080c; }
+body.route-chart .topbar,
+body.route-chart .tabbar { display: none; }
+body.route-chart .app { padding-bottom: 0; min-height: 100vh; }
+body.route-chart .view { min-height: 100vh; }
+.chart-full { position: fixed; inset: 0; z-index: 30; background: #08080c; }
+.chart-full-body { position: absolute; inset: 0; }
+.chart-back {
+  position: absolute; z-index: 3;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: calc(12px + env(safe-area-inset-left, 0px));
+  width: 38px; height: 38px; border-radius: 50%;
+  display: grid; place-items: center;
+  color: #fff; background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(6px);
+}
+.chart-back svg { width: 18px; height: 18px; }
+
+/* Desktop: chart animasi lebih ringkas */
+@media (min-width: 720px) { .tt-chart { height: 104px; } }
+
+@supports (min-height: 100dvh) {
+  .app { min-height: 100dvh; }
+  body.route-chart .app, body.route-chart .view { min-height: 100dvh; }
+}

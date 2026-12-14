@@ -117,6 +117,7 @@ async function navigate(route) {
   const key = String(route).split('/')[0];
   const def = ROUTES[key] || ROUTES.home;
   current = route;
+  document.body.classList.toggle('route-chart', key === 'chart');
   if (location.hash !== `#/${route}`) history.replaceState(null, '', `#/${route}`);
   if (typeof cleanup === 'function') { cleanup(); cleanup = null; }
   paintNav(key);
