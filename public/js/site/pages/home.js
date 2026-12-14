@@ -52,7 +52,7 @@ const COVER_SLIDES = [
   {
     id: 'app',
     href: '/',
-    image: '/img/cover-team.jpg',
+    image: '/img/slide-entrymarket.jpg',
     badge: 'Platform',
     icon: 'globe',
     kicker: 'Entry Market',
@@ -65,7 +65,7 @@ const COVER_SLIDES = [
   {
     id: 'ai',
     href: AI_APP_URL,
-    image: '/img/ai-trading-cover.jpg',
+    image: '/img/slide-ai-trading.jpg',
     badge: 'AI Trading System',
     icon: 'sparkle',
     kicker: 'Entry AI',
@@ -78,7 +78,7 @@ const COVER_SLIDES = [
   {
     id: 'copy',
     href: '#/copy',
-    image: '/img/cover-chart.jpg',
+    image: '/img/slide-copy-trade.jpg',
     badge: 'Copy Trade',
     icon: 'user',
     kicker: 'Ikuti Trader',
