@@ -4,7 +4,6 @@ import { esc, fmtPrice, timeAgo } from '../utils.js';
 import { skeleton, openSheet } from '../ui.js';
 import { openSignal } from '../signal.js';
 import { t, i18n } from '../i18n.js';
-import { tradingTerminal, mountTradingTerminal } from '../terminal.js';
 import { shortsSection, mountShorts } from '../shorts.js';
 import { startLive, stopLive, subscribe, fmtLive } from '../live.js';
 
@@ -47,6 +46,111 @@ function aiCoverSection() {
       </span>
     </a>
   </section>`;
+}
+
+const COVER_SLIDES = [
+  {
+    id: 'app',
+    href: '/',
+    image: '/img/cover-team.jpg',
+    badge: 'Platform',
+    icon: 'globe',
+    kicker: 'Entry Market',
+    title: 'Aplikasi kerja tim sales dalam satu dashboard',
+    sub: 'Pantau NMI, kelola leads, atur appointment, dan raih reward — semua real-time.',
+    cta: 'Buka Aplikasi',
+    ctaIcon: 'chevronRight',
+    alt: 'Entry Market Dashboard',
+  },
+  {
+    id: 'ai',
+    href: AI_APP_URL,
+    image: '/img/ai-trading-cover.jpg',
+    badge: 'AI Trading System',
+    icon: 'sparkle',
+    kicker: 'Entry AI',
+    title: 'Keputusan trading terukur, bukan tebakan',
+    sub: 'Analisis multi-timeframe, skor sinyal, dan ukuran lot sesuai risiko Anda.',
+    cta: 'Coba AI Trading',
+    ctaIcon: 'sparkle',
+    alt: 'Entry AI Trading System',
+  },
+  {
+    id: 'copy',
+    href: '#/copy',
+    image: '/img/cover-chart.jpg',
+    badge: 'Copy Trade',
+    icon: 'user',
+    kicker: 'Ikuti Trader',
+    title: 'Ikuti strategi trader profesional',
+    sub: 'Pilih master, atur risiko, dan mulai copy trade dengan biaya transparan.',
+    cta: 'Lihat Master',
+    ctaIcon: 'chevronRight',
+    alt: 'Copy Trade Entry Market',
+  },
+];
+
+function coverSection() {
+  return `<section class="section cover-section">
+    <div class="cover-slider" id="cover-slider">
+      <div class="cover-track" id="cover-track">
+        ${COVER_SLIDES.map((s) => `
+          <a class="cover-slide" href="${s.href}" aria-label="${t(s.title)}">
+            <img class="cs-img" src="${s.image}" alt="${t(s.alt)}" loading="lazy" />
+            <span class="cs-shade"></span>
+            <span class="cs-top"><span class="cs-badge">${icons[s.icon]} ${t(s.badge)}</span></span>
+            <span class="cs-body">
+              <span class="cs-kicker">${t(s.kicker)}</span>
+              <span class="cs-title">${t(s.title)}</span>
+              <span class="cs-sub">${t(s.sub)}</span>
+              <span class="cs-cta">${t(s.cta)} ${icons[s.ctaIcon]}</span>
+            </span>
+          </a>`).join('')}
+      </div>
+      <button class="cover-arrow prev" type="button" data-prev aria-label="${t('Sebelumnya')}">${icons.chevronLeft}</button>
+      <button class="cover-arrow next" type="button" data-next aria-label="${t('Berikutnya')}">${icons.chevronRight}</button>
+      <div class="cover-dots" id="cover-dots"></div>
+    </div>
+  </section>`;
+}
+
+function mountCoverSlider(view) {
+  const slider = view.querySelector('#cover-slider');
+  const track = view.querySelector('#cover-track');
+  if (!slider || !track) return () => {};
+  const slides = [...track.querySelectorAll('.cover-slide')];
+  const dotsBox = view.querySelector('#cover-dots');
+  dotsBox.innerHTML = slides.map((_, i) => `<button type="button" data-dot="${i}" aria-label="Slide ${i + 1}"></button>`).join('');
+  const dots = [...dotsBox.querySelectorAll('[data-dot]')];
+  let index = 0;
+  let timer = null;
+
+  const paint = () => dots.forEach((d, i) => d.classList.toggle('active', i === index));
+  const go = (i) => {
+    index = (i + slides.length) % slides.length;
+    track.scrollTo({ left: index * track.clientWidth, behavior: 'smooth' });
+    paint();
+  };
+  const stop = () => { if (timer) clearInterval(timer); timer = null; };
+  const start = () => { stop(); timer = setInterval(() => go(index + 1), 6500); };
+
+  dots.forEach((d) => d.addEventListener('click', () => { go(Number(d.dataset.dot)); start(); }));
+  slider.querySelector('[data-prev]')?.addEventListener('click', () => { go(index - 1); start(); });
+  slider.querySelector('[data-next]')?.addEventListener('click', () => { go(index + 1); start(); });
+  track.addEventListener('scroll', () => {
+    const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+    if (i !== index) { index = i; paint(); }
+  }, { passive: true });
+  slider.addEventListener('pointerenter', stop);
+  slider.addEventListener('pointerleave', start);
+  slider.addEventListener('touchstart', stop, { passive: true });
+  slider.addEventListener('touchend', start, { passive: true });
+  slider.addEventListener('focusin', stop);
+  slider.addEventListener('focusout', start);
+
+  paint();
+  start();
+  return stop;
 }
 
 export function openPromo() {
@@ -117,7 +221,7 @@ export async function renderHome(view, ctx) {
       <span class="ad-strip-tag">${t('Iklan')}</span>
     </a>
 
-    ${tradingTerminal()}
+    ${coverSection()}
 
     ${aiCoverSection()}
 
@@ -183,7 +287,7 @@ export async function renderHome(view, ctx) {
   </div>`;
 
   view.querySelector('[data-promo]')?.addEventListener('click', openPromo);
-  const stopTerminal = mountTradingTerminal(view);
+  const stopCover = mountCoverSlider(view);
   mountShorts(view);
 
   paintSessions(view);
@@ -196,7 +300,7 @@ export async function renderHome(view, ctx) {
 
   return () => {
     clearInterval(timer);
-    stopTerminal();
+    stopCover();
     if (typeof view.__tickerOff === 'function') view.__tickerOff();
     stopLive();
   };
